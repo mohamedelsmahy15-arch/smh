@@ -1,0 +1,6 @@
+{
+  "name": "وقيد — نظام قوالب المطاعم والكافيهات",
+  "description": "نظام قوالب لاندينج بيدج احترافي للمطاعم والكافيهات في مصر والإسكندرية مع منيو تفاعلي وسلة وطلب مباشر عبر واتساب، يبدأ بقالب وقيد للمشويات على الفحم.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

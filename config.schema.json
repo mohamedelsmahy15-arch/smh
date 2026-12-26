@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/config.schema.json",
+  "title": "Storefront & Booking Template Config",
+  "type": "object",
+  "required": ["business", "theme", "hero", "menu", "delivery", "whatsapp", "seo", "ui"],
+  "properties": {
+    "business": {
+      "type": "object",
+      "required": ["name", "whatsapp", "currencyLabel", "workingHours"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["order", "booking"] },
+        "name": { "type": "string", "minLength": 1 },
+        "latinName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "description": { "type": "string" },
+        "businessType": { "type": "string" },
+        "city": { "type": "string" },
+        "areaHighlight": { "type": "string" },
+        "branchAddress": { "type": "string" },
+        "whatsapp": { "type": "string", "pattern": "^(20|0)?1[0125][0-9]{8}$" },
+        "phoneDisplay": { "type": "string" },
+        "currency": { "type": "string" },
+        "currencyLabel": { "type": "string", "minLength": 1 },
+        "workingHours": {
+          "type": "object",
+          "required": ["display", "schedule"],
+          "properties": {
+            "timezone": { "type": "string" },
+            "display": { "type": "string" },
+            "schedule": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["day", "open", "close"],
+                "properties": {
+                  "day": { "type": "integer", "minimum": 0, "maximum": 6 },
+                  "open": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+                  "close": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["hero", "trust", "featured", "menu", "offers", "story", "reviews", "delivery", "faq"]
+      }
+    },
+    "theme": {
+      "type": "object",
+      "required": ["preset", "presets"],
+      "properties": {
+        "preset": { "type": "string", "minLength": 1 },
+        "presets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["label", "mode", "colors", "fonts", "radius"],
+            "properties": {
+              "label": { "type": "string" },
+              "layout": { "type": "string", "enum": ["editorial", "street-bold", "minimal-clean"] },
+              "mode": { "type": "string", "enum": ["dark", "light"] },
+              "colors": { "type": "object" },
+              "fonts": { "type": "object" },
+              "radius": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+    "booking": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "sectionTitle": { "type": "string" },
+        "sectionSubtitle": { "type": "string" },
+        "availableSlots": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "hero": {
+      "type": "object",
+      "required": ["headline", "subheadline", "primaryCta"],
+      "properties": {
+        "headline": { "type": "string", "minLength": 1 },
+        "subheadline": { "type": "string" },
+        "image": { "type": "string" },
+        "primaryCta": { "type": "string" },
+        "secondaryCta": { "type": "string" }
+      }
+    },
+    "menu": {
+      "type": "object",
+      "required": ["categories", "items"],
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "bannerImage": { "type": "string" }
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "categoryId", "name", "price"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "categoryId": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "price": { "type": "number", "minimum": 0 },
+              "soldOut": { "type": "boolean" },
+              "sizes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "label", "price"],
+                  "properties": {
+                    "id": { "type": "string" },
+                    "label": { "type": "string" },
+                    "price": { "type": "number", "minimum": 0 }
+                  }
+                }
+              },
+              "addons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "label", "price"],
+                  "properties": {
+                    "id": { "type": "string" },
+                    "label": { "type": "string" },
+                    "price": { "type": "number", "minimum": 0 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "offers": {
+      "type": "object",
+      "properties": {
+        "combos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "price"],
+            "properties": {
+              "price": { "type": "number", "minimum": 0 },
+              "originalPrice": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "promoCodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code", "type", "value"],
+            "properties": {
+              "code": { "type": "string" },
+              "type": { "type": "string", "enum": ["percent", "fixed"] },
+              "value": { "type": "number", "minimum": 0 },
+              "minOrder": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "required": ["fee", "freeOver", "zones"],
+      "properties": {
+        "fee": { "type": "number", "minimum": 0 },
+        "freeOver": { "type": "number", "minimum": 0 },
+        "minOrder": { "type": "number", "minimum": 0 },
+        "zones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "fee"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "fee": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "whatsapp": { "type": "object" },
+    "seo": { "type": "object", "required": ["title", "description"] },
+    "ui": { "type": "object" }
+  }
+}

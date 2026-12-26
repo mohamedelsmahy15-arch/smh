@@ -1,0 +1,1197 @@
+{
+  "business": {
+    "mode": "order",
+    "name": "وقيد",
+    "latinName": "WAQID",
+    "tagline": "نار واحدة، من ١٩٦٢.",
+    "description": "مشويات بلدي على فحم طبيعي في الإسكندرية، متتبلة صح وبتتعمل وقت الطلب عشان توصلك سخنة وجاهزة على السفرة.",
+    "businessType": "مطعم مشويات على الفحم",
+    "city": "الإسكندرية",
+    "areaHighlight": "سموحة",
+    "branchAddress": "سموحة، شارع فوزي معاذ — الإسكندرية (عنوان توضيحي للتجربة)",
+    "whatsapp": "201000000000",
+    "phoneDisplay": "01000000000",
+    "currency": "EGP",
+    "currencyLabel": "ج",
+    "establishedYear": "1962",
+    "badgeNote": "نسخة تجريبية للعرض — غيّر البيانات من config.json لتناسب نشاطك.",
+    "workingHours": {
+      "timezone": "Africa/Cairo",
+      "display": "يومياً من 12 الضهر لحد 1 بالليل",
+      "schedule": [
+        {
+          "day": 0,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 1,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 2,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 3,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 4,
+          "open": "12:00",
+          "close": "02:00"
+        },
+        {
+          "day": 5,
+          "open": "13:00",
+          "close": "02:00"
+        },
+        {
+          "day": 6,
+          "open": "12:00",
+          "close": "01:00"
+        }
+      ]
+    },
+    "social": {
+      "instagram": "https://instagram.com",
+      "facebook": "https://facebook.com",
+      "tiktok": "https://tiktok.com",
+      "mapUrl": "https://maps.google.com/?q=Smouha,Alexandria,Egypt"
+    },
+    "story": {
+      "eyebrow": "قصتنا",
+      "title": "الفحم هو الوصفة اللي ما بتتغيرش",
+      "paragraphs": [
+        "في وقيد، الحكاية مش بهارات كتير ولا أسرار معقدة. الحكاية لحمة بلدي طازة بتتفرم بالسكينة كل يوم، تتبيلة بسيطة تحترم طعم اللحمة، ونار فحم هادية تاخد وقتها.",
+        "كل سيخ بيطلع من على الجريل وقت طلبك بس، بيتلف حراري عشان يوصل لك في سموحة أو سيدي بشر أو ستانلي أو المنتزه بنفس الريحة والطراوة كأنك قاعد قدام الشواية."
+      ],
+      "quote": "الفحم هو الوصفة.",
+      "image": "assets/menu/fire-banner.webp",
+      "imageAlt": "أسياخ مشوية فوق فحم مشتعل داخل مطبخ وقيد",
+      "stats": [
+        {
+          "value": "+60",
+          "label": "سنة خبرة في الشوي"
+        },
+        {
+          "value": "35",
+          "label": "دقيقة متوسط التوصيل"
+        },
+        {
+          "value": "100%",
+          "label": "لحمة بلدي يومية"
+        }
+      ]
+    }
+  },
+  "sections": [
+    "hero",
+    "trust",
+    "featured",
+    "offers",
+    "menu",
+    "reviews",
+    "story",
+    "delivery",
+    "faq"
+  ],
+  "theme": {
+    "preset": "dark-grill",
+    "presets": {
+      "dark-grill": {
+        "label": "مشويات داكن",
+        "layout": "editorial",
+        "mode": "dark",
+        "colors": {
+          "bg": "#0b0a09",
+          "surface": "#151210",
+          "surfaceElevated": "#1d1916",
+          "line": "rgba(243, 236, 226, 0.14)",
+          "ink": "#f3ece2",
+          "inkMuted": "#a89d91",
+          "accent": "#d9541a",
+          "accentHover": "#e66227",
+          "accentInk": "#140c08",
+          "secondary": "#b5965f",
+          "danger": "#ef6652",
+          "success": "#4ab772",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(11, 10, 9, 0.96)"
+        },
+        "fonts": {
+          "display": "'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif",
+          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "4px",
+          "button": "4px",
+          "input": "4px",
+          "tab": "2px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "street-bold": {
+        "label": "جريء (ستريت)",
+        "layout": "street-bold",
+        "mode": "light",
+        "colors": {
+          "bg": "#fffae8",
+          "surface": "#ffffff",
+          "surfaceElevated": "#ffe375",
+          "line": "#18130d",
+          "ink": "#18130d",
+          "inkMuted": "#4a3f30",
+          "accent": "#d62317",
+          "accentHover": "#b3190f",
+          "accentInk": "#fffef7",
+          "secondary": "#18130d",
+          "danger": "#b91c1c",
+          "success": "#146c35",
+          "whatsapp": "#16a34a",
+          "whatsappInk": "#052010",
+          "heroVeil": "rgba(24, 19, 13, 0.85)"
+        },
+        "fonts": {
+          "display": "'Cairo', 'Readex Pro', sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Readex+Pro:wght@600;700&display=swap"
+        },
+        "radius": {
+          "card": "0px",
+          "button": "0px",
+          "input": "0px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "offers",
+          "menu",
+          "featured",
+          "trust",
+          "reviews",
+          "delivery",
+          "story",
+          "faq"
+        ]
+      },
+      "minimal-clean": {
+        "label": "مينيمال فاخر",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#faf9f7",
+          "surface": "#ffffff",
+          "surfaceElevated": "#f1efeb",
+          "line": "rgba(24, 24, 22, 0.12)",
+          "ink": "#181816",
+          "inkMuted": "#66645e",
+          "accent": "#181816",
+          "accentHover": "#32322d",
+          "accentInk": "#faf9f7",
+          "secondary": "#8b7355",
+          "danger": "#b42318",
+          "success": "#1f6a3d",
+          "whatsapp": "#1f7a44",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(24, 24, 22, 0.78)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif",
+          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Readex+Pro:wght@400;500;600&display=swap"
+        },
+        "radius": {
+          "card": "2px",
+          "button": "2px",
+          "input": "2px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "delivery",
+          "reviews",
+          "faq"
+        ]
+      },
+      "warm-street": {
+        "label": "ستريت فود دافئ",
+        "layout": "editorial",
+        "mode": "light",
+        "colors": {
+          "bg": "#fff7ec",
+          "surface": "#ffffff",
+          "surfaceElevated": "#ffeed6",
+          "line": "rgba(43, 22, 13, 0.14)",
+          "ink": "#2b160d",
+          "inkMuted": "#6e4d3d",
+          "accent": "#c8281d",
+          "accentHover": "#ad1f15",
+          "accentInk": "#fffaf3",
+          "secondary": "#c98600",
+          "danger": "#b91c1c",
+          "success": "#15803d",
+          "whatsapp": "#15803d",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(28, 12, 6, 0.9)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'Cairo', sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Readex+Pro:wght@500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "12px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "8px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "light-cafe": {
+        "label": "كافيه هادئ",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#f8f4ee",
+          "surface": "#ffffff",
+          "surfaceElevated": "#efe9df",
+          "line": "rgba(35, 31, 27, 0.12)",
+          "ink": "#231f1b",
+          "inkMuted": "#695f56",
+          "accent": "#4d6150",
+          "accentHover": "#3f5042",
+          "accentInk": "#faf8f4",
+          "secondary": "#9e774e",
+          "danger": "#c24136",
+          "success": "#2e6f46",
+          "whatsapp": "#1d7a42",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(26, 22, 18, 0.88)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'Tajawal', sans-serif",
+          "body": "'Tajawal', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap"
+        },
+        "radius": {
+          "card": "14px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "10px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "alex-sea": {
+        "label": "بحر إسكندرية",
+        "layout": "editorial",
+        "mode": "light",
+        "colors": {
+          "bg": "#f5f2eb",
+          "surface": "#ffffff",
+          "surfaceElevated": "#eae4d7",
+          "line": "#d6cebe",
+          "ink": "#0d2436",
+          "inkMuted": "#465f73",
+          "accent": "#0f5c78",
+          "accentHover": "#0b465c",
+          "accentInk": "#ffffff",
+          "secondary": "#c2852a",
+          "danger": "#b43c2a",
+          "success": "#1c7c54",
+          "whatsapp": "#1f8a4c",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(10, 29, 44, 0.84)"
+        },
+        "fonts": {
+          "display": "'Amiri', 'Cairo', serif",
+          "body": "'IBM Plex Sans Arabic', 'Cairo', sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "12px",
+          "button": "8px",
+          "input": "8px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "alex-retro": {
+        "label": "كورنيش زمان",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#f7f0e3",
+          "surface": "#fffbf4",
+          "surfaceElevated": "#eee4d1",
+          "line": "#d8cab0",
+          "ink": "#1c3a32",
+          "inkMuted": "#5e665c",
+          "accent": "#b84426",
+          "accentHover": "#96341b",
+          "accentInk": "#fffaf2",
+          "secondary": "#c2923e",
+          "danger": "#a62626",
+          "success": "#266b47",
+          "whatsapp": "#1f8a4c",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(28, 58, 50, 0.78)"
+        },
+        "fonts": {
+          "display": "'Amiri', 'Cairo', serif",
+          "body": "'Cairo', 'IBM Plex Sans Arabic', sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;500;600;700;800&display=swap"
+        },
+        "radius": {
+          "card": "16px",
+          "button": "9999px",
+          "input": "10px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      }
+    }
+  },
+  "booking": {
+    "enabled": false,
+    "sectionTitle": "احجز موعدك",
+    "sectionSubtitle": "اختار الخدمة واليوم والوقت المناسب ليك.",
+    "availableSlots": [],
+    "specialistLabel": "مع",
+    "durationLabel": "المدة"
+  },
+  "announcement": {
+    "enabled": true,
+    "text": "خصم 10% على أول طلب بكود",
+    "code": "WAQID10",
+    "ctaText": "اطلب العرض",
+    "ctaTarget": "#offers"
+  },
+  "hero": {
+    "eyebrow": "مشويات على الفحم · الإسكندرية",
+    "headline": "مشويات بلدي على الفحم توصلك سخنة لباب بيتك",
+    "subheadline": "لحمة يومية متتبلة صح، بتتشوي وقت الطلب، وتوصيل مجاني لأي أوردر فوق 300 ج.",
+    "image": "assets/menu/hero.webp",
+    "imageAlt": "شيف يشوي أسياخ الكفتة والكباب على الفحم المشتعل في مطبخ وقيد",
+    "primaryCta": "اطلب دلوقتي",
+    "secondaryCta": "شوف المنيو",
+    "trustNote": "الدفع كاش عند الاستلام · من غير حساب أو تسجيل"
+  },
+  "trustBar": [
+    {
+      "id": "time",
+      "icon": "clock",
+      "title": "توصيل سريع",
+      "subtitle": "30–45 دقيقة جوه إسكندرية"
+    },
+    {
+      "id": "free",
+      "icon": "truck",
+      "title": "توصيل مجاني",
+      "subtitle": "لأي طلب 300 ج أو أكتر"
+    },
+    {
+      "id": "fresh",
+      "icon": "flame",
+      "title": "خامات طازة",
+      "subtitle": "بتتشوي على الفحم وقت الطلب"
+    },
+    {
+      "id": "cash",
+      "icon": "banknote",
+      "title": "دفع كاش",
+      "subtitle": "عند الاستلام أو انستاباي"
+    }
+  ],
+  "menu": {
+    "categories": [
+      {
+        "id": "grill",
+        "name": "المشاوي",
+        "description": "لحوم بلدي بتتشوي وقت الطلب على فحم طبيعي.",
+        "bannerImage": "",
+        "bannerAlt": ""
+      },
+      {
+        "id": "mezze",
+        "name": "المقبلات",
+        "description": "سلطات ومقبلات بيتي تكمل السفرة.",
+        "bannerImage": "assets/menu/mezze-banner.webp",
+        "bannerAlt": "طبق طحينة كريمي بالصنوبر المحمص وزيت الزيتون مع بابا غنوج"
+      },
+      {
+        "id": "sides",
+        "name": "العيش والجنب",
+        "description": "حاجات سخنة طالعة جنب المشاوي.",
+        "bannerImage": "",
+        "bannerAlt": ""
+      }
+    ],
+    "items": [
+      {
+        "id": "kofta",
+        "categoryId": "grill",
+        "name": "كفتة بلدي",
+        "desc": "لحمة مفرومة بالسكينة، ملح وفلفل وبقدونس وبس، بتتسيخ وقت الطلب.",
+        "price": 220,
+        "image": "assets/menu/kofta.webp",
+        "imageAlt": "أسياخ كفتة بلدي مشوية على الفحم في طبق حجري داكن",
+        "badge": "الأكثر طلباً",
+        "featured": true,
+        "soldOut": false,
+        "duration": "",
+        "specialist": "",
+        "sizes": [
+          {
+            "id": "quarter",
+            "label": "ربع كيلو",
+            "price": 120
+          },
+          {
+            "id": "half",
+            "label": "نص كيلو",
+            "price": 220
+          },
+          {
+            "id": "kilo",
+            "label": "كيلو كامل",
+            "price": 420
+          }
+        ],
+        "addons": [
+          {
+            "id": "tahina-cup",
+            "label": "علبة طحينة إضافية",
+            "price": 20,
+            "image": "assets/menu/tahina.webp"
+          },
+          {
+            "id": "spicy-pepper",
+            "label": "فلفل مشوي حار",
+            "price": 0,
+            "image": "assets/menu/grilled-veg.webp"
+          },
+          {
+            "id": "baladi-bread-2",
+            "label": "2 رغيف عيش بلدي سخن",
+            "price": 15,
+            "image": "assets/menu/baladi-bread.webp"
+          },
+          {
+            "id": "sumac-onion",
+            "label": "بصل بالسماق",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "kebab",
+        "categoryId": "grill",
+        "name": "كباب لحم",
+        "desc": "قطع لحم بلدي متقطعة يدوي ومتشوية على نار هادية عشان تفضل طرية.",
+        "price": 260,
+        "image": "assets/menu/kebab.webp",
+        "imageAlt": "سيخ كباب لحم مشوي مع طماطم وفلفل مشوي وبصل بالسماق",
+        "badge": "الأكثر طلباً",
+        "featured": true,
+        "soldOut": false,
+        "duration": "",
+        "specialist": "",
+        "sizes": [
+          {
+            "id": "quarter",
+            "label": "ربع كيلو",
+            "price": 145
+          },
+          {
+            "id": "half",
+            "label": "نص كيلو",
+            "price": 260
+          },
+          {
+            "id": "kilo",
+            "label": "كيلو كامل",
+            "price": 500
+          }
+        ],
+        "addons": [
+          {
+            "id": "grilled-veg",
+            "label": "طماطم وبصل مشوي زيادة",
+            "price": 20,
+            "image": "assets/menu/grilled-veg.webp"
+          },
+          {
+            "id": "tahina-cup",
+            "label": "علبة طحينة إضافية",
+            "price": 20,
+            "image": "assets/menu/tahina.webp"
+          },
+          {
+            "id": "no-salt",
+            "label": "ملح خفيف",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "chops",
+        "categoryId": "grill",
+        "name": "ريش ضاني",
+        "desc": "ريش ضاني بلدي بتتشوي لحد ما الطرف يقرمش وتفضل جوسي من جوه.",
+        "price": 340,
+        "image": "assets/menu/lamb-chops.webp",
+        "imageAlt": "ريش ضاني مشوية على الفحم مع ملح بحري خشن",
+        "badge": "اختيار الشيف",
+        "featured": true,
+        "soldOut": false,
+        "duration": "",
+        "specialist": "",
+        "sizes": [
+          {
+            "id": "half",
+            "label": "نص كيلو",
+            "price": 340
+          },
+          {
+            "id": "kilo",
+            "label": "كيلو كامل",
+            "price": 660
+          }
+        ],
+        "addons": [
+          {
+            "id": "sea-salt",
+            "label": "رشة ملح بحري وزعتر",
+            "price": 0
+          },
+          {
+            "id": "baba-cup",
+            "label": "بابا غنوج صغير",
+            "price": 30,
+            "image": "assets/menu/baba-ghanoush.webp"
+          },
+          {
+            "id": "rice-side",
+            "label": "طبق أرز بالشعرية",
+            "price": 35,
+            "image": "assets/menu/rice-vermicelli.webp"
+          }
+        ]
+      },
+      {
+        "id": "mixed",
+        "categoryId": "grill",
+        "name": "مشكل وقيد",
+        "desc": "صينية فيها كفتة بلدي وكباب لحم وريش ضاني مع خضار مشوي — تكفي اتنين مرتاحين.",
+        "price": 480,
+        "image": "assets/menu/mixed-grill.webp",
+        "imageAlt": "صينية مشويات مشكلة تضم كفتة وكباب وريش ضاني وطاووق",
+        "badge": "توصيل مجاني",
+        "featured": true,
+        "soldOut": false,
+        "duration": "",
+        "specialist": "",
+        "sizes": [
+          {
+            "id": "for-2",
+            "label": "تكفي 2 أفراد",
+            "price": 480
+          },
+          {
+            "id": "for-4",
+            "label": "تكفي 4 أفراد",
+            "price": 920
+          }
+        ],
+        "addons": [
+          {
+            "id": "extra-tahina",
+            "label": "2 علبة طحينة وسلطة بلدي",
+            "price": 45,
+            "image": "assets/menu/tahina.webp"
+          },
+          {
+            "id": "extra-bread",
+            "label": "4 أرغفة عيش بلدي سخن",
+            "price": 25,
+            "image": "assets/menu/baladi-bread.webp"
+          },
+          {
+            "id": "no-spicy",
+            "label": "من غير شطة",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "tawook",
+        "categoryId": "grill",
+        "name": "شيش طاووق",
+        "desc": "مكعبات فراخ متتبلة ليلة كاملة بليمون وتوم وزبادي وبهارات خفيفة.",
+        "price": 180,
+        "image": "assets/menu/shish-tawook.webp",
+        "imageAlt": "أسياخ شيش طاووق مشوية مع ليمون مشوي وبصل بالسماق",
+        "badge": "",
+        "featured": false,
+        "soldOut": true,
+        "duration": "",
+        "specialist": "",
+        "sizes": [
+          {
+            "id": "half",
+            "label": "نص كيلو",
+            "price": 180
+          },
+          {
+            "id": "kilo",
+            "label": "كيلو كامل",
+            "price": 340
+          }
+        ],
+        "addons": [
+          {
+            "id": "toumeya",
+            "label": "ثومية إضافية",
+            "price": 20,
+            "image": "assets/menu/toumeya.webp"
+          }
+        ]
+      },
+      {
+        "id": "tahina",
+        "categoryId": "mezze",
+        "name": "طحينة بالصنوبر",
+        "desc": "سمسم بلدي ناعم مع لمسة ليمون وتوم ورشة صنوبر محمص.",
+        "price": 50,
+        "image": "assets/menu/tahina.webp",
+        "imageAlt": "طبق طحينة كريمي بالصنوبر المحمص وزيت الزيتون",
+        "badge": "الأكثر طلباً",
+        "featured": false,
+        "soldOut": false,
+        "duration": "",
+        "specialist": "",
+        "sizes": [],
+        "addons": [
+          {
+            "id": "olive-oil",
+            "label": "زيت زيتون بكر زيادة",
+            "price": 15
+          },
+          {
+            "id": "no-garlic",
+            "label": "من غير توم",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "baba",
+        "categoryId": "mezze",
+        "name": "بابا غنوج",
+        "desc": "باذنجان مشوي على نفس الفحم لحد ما ياخد ريحة الدخان المميزة.",
+        "price": 55,
+        "image": "assets/menu/baba-ghanoush.webp",
+        "imageAlt": "بابا غنوج مشوي على الفحم مع دبس الرمان وزيت الزيتون",
+        "badge": "",
+        "featured": false,
+        "soldOut": false,
+        "duration": "",
+        "specialist": "",
+        "sizes": [],
+        "addons": [
+          {
+            "id": "pomegranate",
+            "label": "دبس رمان",
+            "price": 10
+          }
+        ]
+      },
+      {
+        "id": "salata",
+        "categoryId": "mezze",
+        "name": "سلطة بلدي",
+        "desc": "طماطم وخيار وبصل وجرجير، تقطيع كبير مع دقة ليمون وكمون.",
+        "price": 40,
+        "image": "assets/menu/baladi-salad.webp",
+        "imageAlt": "سلطة بلدي طازجة بالطماطم والخيار والجرجير والليمون",
+        "badge": "",
+        "featured": false,
+        "soldOut": false,
+        "duration": "",
+        "specialist": "",
+        "sizes": [],
+        "addons": [
+          {
+            "id": "spicy-dressing",
+            "label": "شطة زيادة",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "warak",
+        "categoryId": "mezze",
+        "name": "ورق عنب",
+        "desc": "ملفوف على الإيد بزيت زيتون وليمون، بيتقدم دافي.",
+        "price": 70,
+        "image": "assets/menu/warak-enab.webp",
+        "imageAlt": "ورق عنب ملفوف على الإيد مع ليمون مشوي",
+        "badge": "",
+        "featured": false,
+        "soldOut": false,
+        "duration": "",
+        "specialist": "",
+        "sizes": [],
+        "addons": []
+      },
+      {
+        "id": "bread",
+        "categoryId": "sides",
+        "name": "عيش بلدي",
+        "desc": "طالع سخن من الفرن مع كل أوردر.",
+        "price": 10,
+        "image": "assets/menu/baladi-bread.webp",
+        "imageAlt": "عيش بلدي سخن طالع من الفرن",
+        "badge": "",
+        "featured": false,
+        "soldOut": false,
+        "duration": "",
+        "specialist": "",
+        "sizes": [],
+        "addons": []
+      },
+      {
+        "id": "rice",
+        "categoryId": "sides",
+        "name": "أرز بالشعرية",
+        "desc": "مفلفل بالسمنة البلدي — بيكمل الكفتة والريش.",
+        "price": 35,
+        "image": "assets/menu/rice-vermicelli.webp",
+        "imageAlt": "أرز بالشعرية مفلفل بالسمنة البلدي",
+        "badge": "",
+        "featured": false,
+        "soldOut": false,
+        "duration": "",
+        "specialist": "",
+        "sizes": [],
+        "addons": []
+      },
+      {
+        "id": "potato",
+        "categoryId": "sides",
+        "name": "بطاطس مشوية",
+        "desc": "بطاطس بقشرها على الفحم مع زبدة خفيفة وملح وكمون.",
+        "price": 45,
+        "image": "assets/menu/grilled-potatoes.webp",
+        "imageAlt": "بطاطس مشوية على الفحم بالزبدة والكمون",
+        "badge": "",
+        "featured": false,
+        "soldOut": false,
+        "duration": "",
+        "specialist": "",
+        "sizes": [],
+        "addons": []
+      }
+    ]
+  },
+  "offers": {
+    "sectionTitle": "عروض وكومبو اليوم",
+    "sectionSubtitle": "وفر مع تجميعات العيلة والصحاب — جاهزة تدخل السلة بضغطة واحدة.",
+    "promoBanner": {
+      "eyebrow": "عرض محدود",
+      "title": "خصم 10% على أول أوردر",
+      "desc": "استخدم كود WAQID10 جوه السلة لأي طلب فوق 200 ج، ومعاه توصيل مجاني فوق 300 ج.",
+      "code": "WAQID10",
+      "image": "assets/menu/fire-banner.webp",
+      "imageAlt": "نار فحم مشتعلة وأسياخ مشويات"
+    },
+    "promoCodes": [
+      {
+        "code": "WAQID10",
+        "label": "خصم 10% أول طلب",
+        "type": "percent",
+        "value": 10,
+        "minOrder": 200,
+        "active": true
+      },
+      {
+        "code": "ALEX50",
+        "label": "خصم 50 ج لطلبات العيلة",
+        "type": "fixed",
+        "value": 50,
+        "minOrder": 600,
+        "active": true
+      }
+    ],
+    "combos": [
+      {
+        "id": "combo-family",
+        "name": "كومبو العيلة",
+        "desc": "كيلو مشكل (كفتة + كباب + ريش) + 2 طحينة + بابا غنوج + سلطة بلدي + 6 عيش بلدي سخن.",
+        "price": 890,
+        "originalPrice": 1060,
+        "badge": "وفر 170 ج",
+        "image": "assets/menu/mixed-grill.webp",
+        "imageAlt": "صينية كومبو العيلة مشويات مشكلة",
+        "itemsIncluded": [
+          "1 كيلو مشويات مشكلة",
+          "3 مقبلات بيتي",
+          "6 أرغفة عيش سخن"
+        ],
+        "expiresNote": "متاح يومياً حتى نفاد الكمية"
+      },
+      {
+        "id": "combo-duo",
+        "name": "كومبو الاتنين",
+        "desc": "نص كفتة بلدي + نص كباب لحم + علبة طحينة + سلطة بلدي + 4 عيش بلدي.",
+        "price": 470,
+        "originalPrice": 550,
+        "badge": "الأكثر مبيعاً",
+        "image": "assets/menu/kebab.webp",
+        "imageAlt": "كومبو الاتنين كباب وكفتة على الفحم",
+        "itemsIncluded": [
+          "نص كفتة + نص كباب",
+          "طحينة وسلطة بلدي",
+          "4 أرغفة عيش"
+        ],
+        "expiresNote": "توصيل مجاني داخل العرض"
+      }
+    ]
+  },
+  "delivery": {
+    "sectionTitle": "مناطق التوصيل وساعات العمل",
+    "sectionSubtitle": "بنغطي أهم مناطق الإسكندرية بتغليف حراري يحافظ على السخونة.",
+    "fee": 30,
+    "freeOver": 300,
+    "minOrder": 100,
+    "estimatedTime": "30–45 دقيقة",
+    "pickupEnabled": true,
+    "pickupLabel": "استلام من الفرع",
+    "pickupNote": "سموحة — جاهز خلال 25 دقيقة تقريباً",
+    "zones": [
+      {
+        "id": "smouha",
+        "name": "سموحة",
+        "fee": 25,
+        "eta": "25–35 دقيقة",
+        "active": true
+      },
+      {
+        "id": "sidi-bishr",
+        "name": "سيدي بشر",
+        "fee": 30,
+        "eta": "35–45 دقيقة",
+        "active": true
+      },
+      {
+        "id": "stanley",
+        "name": "ستانلي",
+        "fee": 30,
+        "eta": "30–40 دقيقة",
+        "active": true
+      },
+      {
+        "id": "montaza",
+        "name": "المنتزه",
+        "fee": 40,
+        "eta": "40–55 دقيقة",
+        "active": true
+      },
+      {
+        "id": "agami",
+        "name": "العجمي",
+        "fee": 50,
+        "eta": "50–70 دقيقة",
+        "active": true
+      }
+    ],
+    "paymentMethods": [
+      {
+        "id": "cash",
+        "label": "كاش عند الاستلام",
+        "sub": "ادفع للمندوب أول ما الأوردر يوصلك"
+      },
+      {
+        "id": "instapay",
+        "label": "إنستاباي",
+        "sub": "تحويل قبل التحرك من الفرع"
+      }
+    ],
+    "mapEmbedUrl": "https://www.openstreetmap.org/export/embed.html?bbox=29.932%2C31.204%2C29.962%2C31.224&layer=mapnik&marker=31.214%2C29.947",
+    "mapDirectionsUrl": "https://maps.google.com/?q=Smouha,Alexandria,Egypt"
+  },
+  "whatsapp": {
+    "headerTitle": "طلب جديد",
+    "greeting": "أهلاً، عايز أطلب الأوردر ده:",
+    "includeUtm": true,
+    "floatingEnabled": true,
+    "floatingLabel": "اطلب على واتساب",
+    "floatingMessage": "أهلاً، عايز أستفسر عن المنيو والتوصيل",
+    "footerNote": "هنأكد عليك الوقت والتفاصيل فور استلام الرسالة.",
+    "labels": {
+      "customer": "بيانات العميل",
+      "name": "الاسم",
+      "phone": "الموبايل",
+      "mode": "طريقة الاستلام",
+      "deliveryMode": "توصيل",
+      "pickupMode": "استلام من الفرع",
+      "area": "المنطقة",
+      "address": "العنوان",
+      "payment": "الدفع",
+      "orderNote": "ملاحظة على الطلب",
+      "items": "الأصناف",
+      "size": "الحجم",
+      "addons": "إضافات",
+      "itemNote": "ملاحظة",
+      "subtotal": "المجموع الفرعي",
+      "discount": "الخصم",
+      "deliveryFee": "التوصيل",
+      "free": "مجاني",
+      "total": "الإجمالي النهائي",
+      "source": "مصدر الزيارة",
+      "service": "الخدمة",
+      "date": "التاريخ المفضل",
+      "time": "الموعد المفضل"
+    }
+  },
+  "social_proof": {
+    "sectionTitle": "كلام الناس في إسكندرية",
+    "rating": "4.9",
+    "reviewCount": "نموذج آراء توضيحي",
+    "disclaimer": "التقييمات والأسماء التالية تجريبية للعرض فقط — استبدلها بآراء عملائك الحقيقية في config.json.",
+    "reviews": [
+      {
+        "id": "rev-1",
+        "name": "أحمد م.",
+        "area": "سموحة",
+        "rating": 5,
+        "order": "مشكل وقيد + طحينة",
+        "text": "الكفتة وصلت سخنة وطعم الفحم باين فيها بجد، والتغليف الحراري حافظ عليها كأنها لسه نازلة من السيخ."
+      },
+      {
+        "id": "rev-2",
+        "name": "سارة ك.",
+        "area": "ستانلي",
+        "rating": 5,
+        "order": "ريش ضاني + ورق عنب",
+        "text": "الطلب من الموبايل على واتساب خد أقل من دقيقة من غير تسجيل ولا مكالمات، والريش كانت مستوية صح جداً."
+      },
+      {
+        "id": "rev-3",
+        "name": "كريم ع.",
+        "area": "سيدي بشر",
+        "rating": 5,
+        "order": "كومبو العيلة",
+        "text": "طلبنا كومبو العيلة يوم الجمعة، الكمية كفت وزادت والتوصيل كان مجاني ومظبوط في ميعاده."
+      }
+    ]
+  },
+  "faq": {
+    "sectionTitle": "أسئلة بتتكرر كتير",
+    "items": [
+      {
+        "id": "faq-1",
+        "question": "التوصيل بياخد قد إيه وبيكلف كام؟",
+        "answer": "التوصيل عادة بين 30 و45 دقيقة حسب منطقتك في إسكندرية، والرسوم بتبدأ من 25 ج — ومجاني تماماً لأي أوردر 300 ج أو أكتر."
+      },
+      {
+        "id": "faq-2",
+        "question": "إزاي أأكد طلبي بعد ما أختار من المنيو؟",
+        "answer": "بعد ما تضيف أصنافك في السلة، اكتب اسمك وموبايلك ومنطقتك ودوس «ابعت الطلب على واتساب». رسالتك بتتبعت جاهزة ومترتبة، وبنأكد عليك في ثواني."
+      },
+      {
+        "id": "faq-3",
+        "question": "إيه طرق الدفع المتاحة؟",
+        "answer": "الدفع كاش عند الاستلام هو الأساسي، ومتاح كمان الدفع بإنستاباي لو حابب تحوّل قبل ما المندوب يتحرك."
+      },
+      {
+        "id": "faq-4",
+        "question": "ممكن أطلب تعديل زي بدون شطة أو زيادة طحينة؟",
+        "answer": "أكيد! كل صنف فيه اختيارات وإضافات مجانية وبسعر، وكمان خانة ملاحظات تكتب فيها أي تفاصيل تحبها."
+      }
+    ]
+  },
+  "ctaBanner": {
+    "headline": "جاهز تطلب عشاك النهاردة؟",
+    "subheadline": "اختار من المشاوي ووصل طلبك على واتساب في ثواني — والتوصيل مجاني فوق 300 ج.",
+    "buttonText": "اطلب دلوقتي",
+    "image": "assets/menu/fire-banner.webp",
+    "imageAlt": "مشويات طازة على الفحم"
+  },
+  "seo": {
+    "title": "وقيد | مشويات على الفحم في الإسكندرية — اطلب عبر واتساب",
+    "description": "اطلب مشويات بلدي على الفحم من وقيد في الإسكندرية (سموحة، سيدي بشر، ستانلي، المنتزه، العجمي). توصيل سريع ومجاني فوق 300 ج ودفع كاش عند الاستلام.",
+    "keywords": "مشويات اسكندرية, كفتة بلدي, كباب, ريش ضاني, توصيل مشويات سموحة, طلب واتساب",
+    "ogImage": "assets/menu/hero.webp",
+    "siteName": "وقيد WAQID",
+    "locale": "ar_EG",
+    "canonicalUrl": "",
+    "priceRange": "$$",
+    "servesCuisine": "Egyptian Charcoal Grill"
+  },
+  "tracking": {
+    "metaPixelId": "",
+    "gaMeasurementId": "",
+    "tiktokPixelId": "",
+    "debug": false
+  },
+  "pwa": {
+    "name": "وقيد — مشويات على الفحم",
+    "shortName": "وقيد",
+    "description": "اطلب مشوياتك على الفحم في الإسكندرية مباشرة عبر واتساب.",
+    "themeColor": "#0b0a09",
+    "backgroundColor": "#0b0a09"
+  },
+  "ui": {
+    "navMenu": "المنيو",
+    "navOffers": "العروض",
+    "navDelivery": "التوصيل",
+    "navReviews": "الآراء",
+    "cartLabel": "السلة",
+    "orderNow": "اطلب",
+    "addToOrder": "ضيف للطلب",
+    "addButtonAria": "أضف إلى السلة",
+    "soldOutLabel": "خلص المخزون",
+    "featuredTitle": "الأكثر طلباً",
+    "featuredSubtitle": "الأصناف اللي الناس بترجع تطلبها كل مرة.",
+    "menuTitle": "المنيو الكامل",
+    "menuSubtitle": "اختار القسم أو ابحث عن الصنف اللي في بالك.",
+    "searchPlaceholder": "دوّر في المنيو... كفتة، كباب، طحينة",
+    "clearSearch": "مسح البحث",
+    "noSearchResults": "مفيش أصناف مطابقة لبحثك",
+    "allCategories": "الكل",
+    "openNow": "مفتوح الآن",
+    "closedNow": "مغلق الآن",
+    "freeDeliveryRemainingPrefix": "فاضل لك",
+    "freeDeliveryRemainingSuffix": "على التوصيل المجاني",
+    "freeDeliveryUnlocked": "التوصيل مجاني 🎉",
+    "minOrderWarningPrefix": "أقل قيمة للطلب",
+    "cartEmptyTitle": "سلتك لسه فاضية",
+    "cartEmptyText": "ابدأ من الأكثر طلباً أو اختار من المنيو والطلب هيكون جاهز في ثواني.",
+    "browseMenu": "تصفح المنيو",
+    "promoLabel": "كود الخصم",
+    "promoPlaceholder": "مثلاً WAQID10",
+    "promoApply": "تطبيق",
+    "promoRemove": "إزالة",
+    "promoInvalid": "الكود غير صالح أو مش متاح للطلب ده",
+    "promoMinErrorPrefix": "الكود متاح لطلبات فوق",
+    "promoAppliedPrefix": "تم تطبيق خصم",
+    "stepCart": "السلة",
+    "stepDetails": "البيانات",
+    "stepReview": "المراجعة",
+    "continueToDetails": "كمّل بيانات الطلب",
+    "reviewOrder": "مراجعة رسالة واتساب",
+    "sendWhatsApp": "ابعت الطلب على واتساب",
+    "copyOrder": "نسخ الطلب",
+    "copiedOrder": "تم نسخ الطلب",
+    "savedInfoNotice": "تم ملء آخر عنوان محفوظ ليك تلقائياً",
+    "clearSavedInfo": "مسح البيانات المحفوظة",
+    "editCart": "تعديل السلة",
+    "editDetails": "تعديل البيانات",
+    "removeItem": "حذف",
+    "itemNotePlaceholder": "مثال: بدون شطة، مستوية زيادة...",
+    "orderNoteLabel": "ملاحظات على الطلب (اختياري)",
+    "orderNotePlaceholder": "علامة مميزة للعنوان أو وقت توصيل مفضل",
+    "nameLabel": "الاسم",
+    "namePlaceholder": "الاسم اللي هنناديك بيه",
+    "nameError": "اكتب اسمك (حرفين على الأقل)",
+    "phoneLabel": "رقم الموبايل",
+    "phonePlaceholder": "01xxxxxxxxx",
+    "phoneError": "اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)",
+    "areaLabel": "المنطقة",
+    "areaPlaceholder": "اختار منطقتك",
+    "areaError": "اختار منطقة التوصيل",
+    "addressLabel": "العنوان بالتفصيل",
+    "addressPlaceholder": "الشارع، رقم العمارة، الدور، الشقة",
+    "addressError": "اكتب العنوان بالتفصيل عشان المندوب يوصلك بسرعة",
+    "paymentLabel": "طريقة الدفع",
+    "subtotalLabel": "المجموع الفرعي",
+    "discountLabel": "الخصم",
+    "deliveryLabel": "التوصيل",
+    "freeLabel": "مجاني",
+    "totalLabel": "الإجمالي",
+    "requiredSizeLabel": "اختار الحجم (مطلوب)",
+    "addonsLabel": "إضافات اختيارية",
+    "modalNoteLabel": "ملاحظة على الصنف (اختياري)",
+    "modalClose": "إغلاق",
+    "addCombo": "ضيف العرض للسلة",
+    "copyCode": "نسخ الكود",
+    "copiedCode": "اتنسخ",
+    "viewMap": "افتح على الخريطة",
+    "workingHoursTitle": "ساعات العمل",
+    "zonesTitle": "مناطق التوصيل",
+    "templateSwitchTitle": "معاينة سريعة لنظام القوالب",
+    "templateSwitchDesc": "غيّر الشكل أو نوع النشاط الكامل فوراً — نفس الكود بملف config مختلف.",
+    "demoBadgePrefix": "قالب نشط:",
+    "installApp": "ثبّت التطبيق",
+    "offlineBanner": "أنت غير متصل بالإنترنت — المنيو محفوظ ومتاح للتصفح.",
+    "bookNow": "احجز الآن",
+    "bookingDateLabel": "التاريخ المفضل",
+    "bookingTimeLabel": "الموعد المفضل",
+    "bookingDateError": "اختار تاريخ الحجز",
+    "bookingTimeError": "اختار الموعد المناسب",
+    "sendBooking": "تأكيد الحجز على واتساب",
+    "copyBooking": "نسخ بيانات الحجز"
+  }
+}

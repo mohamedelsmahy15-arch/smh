@@ -1,0 +1,906 @@
+{
+  "business": {
+    "mode": "order",
+    "name": "سُكّر وقهوة",
+    "latinName": "SUKKAR & QAHWA",
+    "tagline": "قهوة مختصة وحلويات يومية على الرايق.",
+    "description": "كافيه ومخبوزات يومية في الإسكندرية — حبوب محمصة طازة، مخبوزات فرنسية طالعة سخنة من الفرن، وتوصيل سريع لحد باب بيتك.",
+    "businessType": "كافيه وحلويات",
+    "city": "الإسكندرية",
+    "areaHighlight": "ستانلي",
+    "branchAddress": "ستانلي، شارع الكورنيش — الإسكندرية (عنوان توضيحي)",
+    "whatsapp": "201000000000",
+    "phoneDisplay": "01000000000",
+    "currency": "EGP",
+    "currencyLabel": "ج",
+    "establishedYear": "2021",
+    "badgeNote": "مثال لنشاط مختلف (كافيه) باستخدام نفس القالب بدون تغيير سطر كود واحد.",
+    "workingHours": {
+      "timezone": "Africa/Cairo",
+      "display": "يومياً من 8 الصبح لحد 12 بالليل",
+      "schedule": [
+        {
+          "day": 0,
+          "open": "08:00",
+          "close": "00:00"
+        },
+        {
+          "day": 1,
+          "open": "08:00",
+          "close": "00:00"
+        },
+        {
+          "day": 2,
+          "open": "08:00",
+          "close": "00:00"
+        },
+        {
+          "day": 3,
+          "open": "08:00",
+          "close": "00:00"
+        },
+        {
+          "day": 4,
+          "open": "08:00",
+          "close": "01:00"
+        },
+        {
+          "day": 5,
+          "open": "09:00",
+          "close": "01:00"
+        },
+        {
+          "day": 6,
+          "open": "08:00",
+          "close": "00:00"
+        }
+      ]
+    },
+    "social": {
+      "instagram": "https://instagram.com",
+      "facebook": "https://facebook.com",
+      "tiktok": "https://tiktok.com",
+      "mapUrl": "https://maps.google.com/?q=Stanley,Alexandria,Egypt"
+    },
+    "story": {
+      "eyebrow": "حكايتنا",
+      "title": "صباحك بيبدأ مظبوط لما القهوة تتعمل بحب",
+      "paragraphs": [
+        "بنحمص حبوب القهوة بدفعات صغيرة كل أسبوع عشان الكوباية توصلك بنفس العبق والقوام الغني.",
+        "جنب القهوة، مخبوزاتنا بتتخبز يومياً الصبح بدري بزبدة طبيعي ومكونات بسيطة واضحة."
+      ],
+      "quote": "كوباية على الرايق، يوم أحلى.",
+      "image": "assets/cafe/v60.webp",
+      "imageAlt": "تحضير قهوة مقطرة V60 يدوياً في كافيه سكّر وقهوة",
+      "stats": [
+        {
+          "value": "100%",
+          "label": "أرابيكا مختصة"
+        },
+        {
+          "value": "25",
+          "label": "دقيقة توصيل داخل ستانلي"
+        },
+        {
+          "value": "يومياً",
+          "label": "خبز وحلويات طازة"
+        }
+      ]
+    }
+  },
+  "sections": [
+    "hero",
+    "trust",
+    "featured",
+    "offers",
+    "menu",
+    "reviews",
+    "story",
+    "delivery",
+    "faq"
+  ],
+  "theme": {
+    "preset": "light-cafe",
+    "presets": {
+      "dark-grill": {
+        "label": "مشويات داكن",
+        "layout": "editorial",
+        "mode": "dark",
+        "colors": {
+          "bg": "#0b0a09",
+          "surface": "#151210",
+          "surfaceElevated": "#1d1916",
+          "line": "rgba(243, 236, 226, 0.14)",
+          "ink": "#f3ece2",
+          "inkMuted": "#a89d91",
+          "accent": "#d9541a",
+          "accentHover": "#e66227",
+          "accentInk": "#140c08",
+          "secondary": "#b5965f",
+          "danger": "#ef6652",
+          "success": "#4ab772",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(11, 10, 9, 0.96)"
+        },
+        "fonts": {
+          "display": "'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif",
+          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "4px",
+          "button": "4px",
+          "input": "4px",
+          "tab": "2px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "street-bold": {
+        "label": "جريء (ستريت)",
+        "layout": "street-bold",
+        "mode": "light",
+        "colors": {
+          "bg": "#fffae8",
+          "surface": "#ffffff",
+          "surfaceElevated": "#ffe375",
+          "line": "#18130d",
+          "ink": "#18130d",
+          "inkMuted": "#4a3f30",
+          "accent": "#d62317",
+          "accentHover": "#b3190f",
+          "accentInk": "#fffef7",
+          "secondary": "#18130d",
+          "danger": "#b91c1c",
+          "success": "#146c35",
+          "whatsapp": "#16a34a",
+          "whatsappInk": "#052010",
+          "heroVeil": "rgba(24, 19, 13, 0.85)"
+        },
+        "fonts": {
+          "display": "'Cairo', 'Readex Pro', sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Readex+Pro:wght@600;700&display=swap"
+        },
+        "radius": {
+          "card": "0px",
+          "button": "0px",
+          "input": "0px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "offers",
+          "menu",
+          "featured",
+          "trust",
+          "reviews",
+          "delivery",
+          "story",
+          "faq"
+        ]
+      },
+      "minimal-clean": {
+        "label": "مينيمال فاخر",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#faf9f7",
+          "surface": "#ffffff",
+          "surfaceElevated": "#f1efeb",
+          "line": "rgba(24, 24, 22, 0.12)",
+          "ink": "#181816",
+          "inkMuted": "#66645e",
+          "accent": "#181816",
+          "accentHover": "#32322d",
+          "accentInk": "#faf9f7",
+          "secondary": "#8b7355",
+          "danger": "#b42318",
+          "success": "#1f6a3d",
+          "whatsapp": "#1f7a44",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(24, 24, 22, 0.78)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif",
+          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Readex+Pro:wght@400;500;600&display=swap"
+        },
+        "radius": {
+          "card": "2px",
+          "button": "2px",
+          "input": "2px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "delivery",
+          "reviews",
+          "faq"
+        ]
+      },
+      "warm-street": {
+        "label": "ستريت فود دافئ",
+        "layout": "editorial",
+        "mode": "light",
+        "colors": {
+          "bg": "#fff7ec",
+          "surface": "#ffffff",
+          "surfaceElevated": "#ffeed6",
+          "line": "rgba(43, 22, 13, 0.14)",
+          "ink": "#2b160d",
+          "inkMuted": "#6e4d3d",
+          "accent": "#c8281d",
+          "accentHover": "#ad1f15",
+          "accentInk": "#fffaf3",
+          "secondary": "#c98600",
+          "danger": "#b91c1c",
+          "success": "#15803d",
+          "whatsapp": "#15803d",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(28, 12, 6, 0.9)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'Cairo', sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Readex+Pro:wght@500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "12px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "8px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "light-cafe": {
+        "label": "كافيه هادئ",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#f8f4ee",
+          "surface": "#ffffff",
+          "surfaceElevated": "#efe9df",
+          "line": "rgba(35, 31, 27, 0.12)",
+          "ink": "#231f1b",
+          "inkMuted": "#695f56",
+          "accent": "#4d6150",
+          "accentHover": "#3f5042",
+          "accentInk": "#faf8f4",
+          "secondary": "#9e774e",
+          "danger": "#c24136",
+          "success": "#2e6f46",
+          "whatsapp": "#1d7a42",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(26, 22, 18, 0.88)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'Tajawal', sans-serif",
+          "body": "'Tajawal', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap"
+        },
+        "radius": {
+          "card": "14px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "10px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "alex-sea": {
+        "label": "بحر إسكندرية",
+        "layout": "editorial",
+        "mode": "light",
+        "colors": {
+          "bg": "#f5f2eb",
+          "surface": "#ffffff",
+          "surfaceElevated": "#eae4d7",
+          "line": "#d6cebe",
+          "ink": "#0d2436",
+          "inkMuted": "#465f73",
+          "accent": "#0f5c78",
+          "accentHover": "#0b465c",
+          "accentInk": "#ffffff",
+          "secondary": "#c2852a",
+          "danger": "#b43c2a",
+          "success": "#1c7c54",
+          "whatsapp": "#1f8a4c",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(10, 29, 44, 0.84)"
+        },
+        "fonts": {
+          "display": "'Amiri', 'Cairo', serif",
+          "body": "'IBM Plex Sans Arabic', 'Cairo', sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "12px",
+          "button": "8px",
+          "input": "8px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "alex-retro": {
+        "label": "كورنيش زمان",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#f7f0e3",
+          "surface": "#fffbf4",
+          "surfaceElevated": "#eee4d1",
+          "line": "#d8cab0",
+          "ink": "#1c3a32",
+          "inkMuted": "#5e665c",
+          "accent": "#b84426",
+          "accentHover": "#96341b",
+          "accentInk": "#fffaf2",
+          "secondary": "#c2923e",
+          "danger": "#a62626",
+          "success": "#266b47",
+          "whatsapp": "#1f8a4c",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(28, 58, 50, 0.78)"
+        },
+        "fonts": {
+          "display": "'Amiri', 'Cairo', serif",
+          "body": "'Cairo', 'IBM Plex Sans Arabic', sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;500;600;700;800&display=swap"
+        },
+        "radius": {
+          "card": "16px",
+          "button": "9999px",
+          "input": "10px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      }
+    }
+  },
+  "booking": {
+    "enabled": false,
+    "sectionTitle": "احجز موعدك",
+    "sectionSubtitle": "اختار الخدمة واليوم والوقت المناسب ليك.",
+    "availableSlots": [],
+    "specialistLabel": "مع",
+    "durationLabel": "المدة"
+  },
+  "announcement": {
+    "enabled": true,
+    "text": "قهوتك + كرواسون طازة الصبح مع خصم 15% بكود",
+    "code": "MORNING15",
+    "ctaText": "شوف العروض",
+    "ctaTarget": "#offers"
+  },
+  "hero": {
+    "eyebrow": "كافيه وحلويات · الإسكندرية",
+    "headline": "قهوة مختصة ومخبوزات دافية بتوصلك في دقايق",
+    "subheadline": "اطلب مشروباتك الباردة والساخنة وحلوياتنا اليومية مباشرة على واتساب — وتوصيل مجاني فوق 300 ج.",
+    "image": "assets/cafe/hero.webp",
+    "imageAlt": "آيس سبانش لاتيه وكرواسون لوز طازج على طاولة صباحية مشمسة",
+    "primaryCta": "اطلب دلوقتي",
+    "secondaryCta": "شوف المنيو",
+    "trustNote": "الدفع كاش عند الاستلام · صور توضيحية للعرض",
+    "secondaryCtaTarget": "#menu"
+  },
+  "trustBar": [
+    {
+      "id": "time",
+      "icon": "clock",
+      "title": "توصيل سريع",
+      "subtitle": "25–35 دقيقة"
+    },
+    {
+      "id": "free",
+      "icon": "truck",
+      "title": "توصيل مجاني",
+      "subtitle": "لأي طلب 300 ج أو أكتر"
+    },
+    {
+      "id": "fresh",
+      "icon": "flame",
+      "title": "مخبوز يومياً",
+      "subtitle": "بزبدة طبيعي ومكونات طازة"
+    },
+    {
+      "id": "cash",
+      "icon": "banknote",
+      "title": "دفع كاش",
+      "subtitle": "عند الاستلام أو إنستاباي"
+    }
+  ],
+  "menu": {
+    "categories": [
+      {
+        "id": "hot",
+        "name": "مشروبات ساخنة",
+        "description": "إسبريسو ولاتيه بتحميص طازج.",
+        "bannerImage": "assets/cafe/v60.webp",
+        "bannerAlt": "مشروبات القهوة المختصة الساخنة"
+      },
+      {
+        "id": "cold",
+        "name": "مشروبات باردة",
+        "description": "منعشة لصيف الإسكندرية.",
+        "bannerImage": "",
+        "bannerAlt": ""
+      },
+      {
+        "id": "bakery",
+        "name": "مخبوزات وحلويات",
+        "description": "بتتخبز الصبح بدري كل يوم.",
+        "bannerImage": "assets/cafe/morning-box.webp",
+        "bannerAlt": "مخبوزات وحلويات يومية طازجة"
+      }
+    ],
+    "items": [
+      {
+        "id": "spanish-latte",
+        "categoryId": "cold",
+        "name": "آيس سبانش لاتيه",
+        "desc": "دبل شوت إسبريسو مع لبن بارد ولمسة حليب مكثف محلى.",
+        "price": 95,
+        "image": "assets/cafe/spanish-latte.webp",
+        "imageAlt": "كوب آيس سبانش لاتيه بارد بإسبريسو دبل وحليب مكثف",
+        "badge": "الأكثر طلباً",
+        "featured": true,
+        "soldOut": false,
+        "sizes": [
+          {
+            "id": "reg",
+            "label": "وسط",
+            "price": 95
+          },
+          {
+            "id": "lg",
+            "label": "كبير",
+            "price": 115
+          }
+        ],
+        "addons": [
+          {
+            "id": "oat-milk",
+            "label": "لبن شوفان",
+            "price": 25
+          },
+          {
+            "id": "extra-shot",
+            "label": "شوت إسبريسو زيادة",
+            "price": 20,
+            "image": "assets/cafe/flat-white.webp"
+          },
+          {
+            "id": "less-sweet",
+            "label": "سكر خفيف",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "flat-white",
+        "categoryId": "hot",
+        "name": "فلات وايت",
+        "desc": "قوام كريمي متوازن ونكهة بن واضحة.",
+        "price": 80,
+        "image": "assets/cafe/flat-white.webp",
+        "imageAlt": "فلات وايت ساخن برسمة لاتيه ناعمة في فنجان خزفي",
+        "badge": "اختيار الباريستا",
+        "featured": true,
+        "soldOut": false,
+        "sizes": [
+          {
+            "id": "single",
+            "label": "عادي",
+            "price": 80
+          },
+          {
+            "id": "double",
+            "label": "دبل",
+            "price": 100
+          }
+        ],
+        "addons": [
+          {
+            "id": "caramel",
+            "label": "سيرب كراميل",
+            "price": 15,
+            "image": "assets/cafe/spanish-latte.webp"
+          }
+        ]
+      },
+      {
+        "id": "croissant-almond",
+        "categoryId": "bakery",
+        "name": "كرواسون لوز",
+        "desc": "مورّق بالزبدة الطبيعي ومحشو كريمة لوز خفيفة.",
+        "price": 85,
+        "image": "assets/cafe/croissant-almond.webp",
+        "imageAlt": "كرواسون لوز ذهبي مقرمش محشو بكريمة اللوز",
+        "badge": "طازة",
+        "featured": true,
+        "soldOut": false,
+        "sizes": [],
+        "addons": [
+          {
+            "id": "warm-up",
+            "label": "تسخين قبل التوصيل",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "san-sebastian",
+        "categoryId": "bakery",
+        "name": "تشيز كيك سان سباستيان",
+        "desc": "كريمية من جوه مع صوص شوكولاتة بلجيكي دافي.",
+        "price": 125,
+        "image": "assets/cafe/san-sebastian.webp",
+        "imageAlt": "قطعة تشيز كيك سان سباستيان بصوص شوكولاتة داكنة",
+        "badge": "",
+        "featured": false,
+        "soldOut": true,
+        "sizes": [],
+        "addons": []
+      },
+      {
+        "id": "v60",
+        "categoryId": "hot",
+        "name": "قهوة مقطرة V60",
+        "desc": "حبوب إثيوبية مختارة بنكهات فاكهية نظيفة.",
+        "price": 110,
+        "image": "assets/cafe/v60.webp",
+        "imageAlt": "قهوة مقطرة V60 طازجة بتحضير يدوي",
+        "badge": "",
+        "featured": false,
+        "soldOut": false,
+        "sizes": [],
+        "addons": []
+      }
+    ]
+  },
+  "offers": {
+    "sectionTitle": "بوكسات وعروض الكافيه",
+    "sectionSubtitle": "مثالية للفطار أو لمّة المكتب والصحاب.",
+    "promoBanner": {
+      "eyebrow": "عرض الصبح",
+      "title": "خصم 15% على طلبات الفطار",
+      "desc": "استخدم كود MORNING15 لأي أوردر فوق 180 ج.",
+      "code": "MORNING15",
+      "image": "assets/cafe/morning-box.webp",
+      "imageAlt": "بوكس الصباح من سكّر وقهوة"
+    },
+    "promoCodes": [
+      {
+        "code": "MORNING15",
+        "label": "خصم 15% صباحي",
+        "type": "percent",
+        "value": 15,
+        "minOrder": 180,
+        "active": true
+      }
+    ],
+    "combos": [
+      {
+        "id": "combo-morning",
+        "name": "بوكس الصباح",
+        "desc": "2 قهوة من اختيارك (ساخنة أو باردة) + 2 كرواسون لوز طازة.",
+        "price": 310,
+        "originalPrice": 360,
+        "badge": "وفر 50 ج",
+        "image": "assets/cafe/morning-box.webp",
+        "imageAlt": "بوكس الصباح: قهوتين وكرواسون طازج",
+        "itemsIncluded": [
+          "2 مشروب قهوة",
+          "2 كرواسون لوز",
+          "توصيل مجاني"
+        ],
+        "expiresNote": "متاح يومياً حتى 2 الضهر"
+      }
+    ]
+  },
+  "delivery": {
+    "sectionTitle": "مناطق التوصيل وساعات العمل",
+    "sectionSubtitle": "المشروبات الباردة بتوصلك في أكياس معزولة عشان تفضل متلجة.",
+    "fee": 25,
+    "freeOver": 300,
+    "minOrder": 80,
+    "estimatedTime": "25–35 دقيقة",
+    "pickupEnabled": true,
+    "pickupLabel": "استلام من الفرع",
+    "pickupNote": "ستانلي — جاهز خلال 15 دقيقة",
+    "zones": [
+      {
+        "id": "stanley",
+        "name": "ستانلي",
+        "fee": 20,
+        "eta": "20–25 دقيقة",
+        "active": true
+      },
+      {
+        "id": "smouha",
+        "name": "سموحة",
+        "fee": 25,
+        "eta": "25–35 دقيقة",
+        "active": true
+      },
+      {
+        "id": "sidi-bishr",
+        "name": "سيدي بشر",
+        "fee": 30,
+        "eta": "30–40 دقيقة",
+        "active": true
+      },
+      {
+        "id": "montaza",
+        "name": "المنتزه",
+        "fee": 35,
+        "eta": "35–45 دقيقة",
+        "active": true
+      }
+    ],
+    "paymentMethods": [
+      {
+        "id": "cash",
+        "label": "كاش عند الاستلام",
+        "sub": "ادفع للمندوب عند الباب"
+      },
+      {
+        "id": "instapay",
+        "label": "إنستاباي",
+        "sub": "تحويل سريع قبل التوصيل"
+      }
+    ],
+    "mapEmbedUrl": "https://www.openstreetmap.org/export/embed.html?bbox=29.935%2C31.225%2C29.965%2C31.245&layer=mapnik&marker=31.235%2C29.95",
+    "mapDirectionsUrl": "https://maps.google.com/?q=Stanley,Alexandria,Egypt"
+  },
+  "whatsapp": {
+    "headerTitle": "طلب كافيه جديد",
+    "greeting": "أهلاً، عايز أطلب:",
+    "includeUtm": true,
+    "floatingEnabled": true,
+    "floatingLabel": "اطلب على واتساب",
+    "floatingMessage": "أهلاً، عايز أسأل عن مشروبات اليوم",
+    "footerNote": "هنأكد عليك وقت التحضير والتوصيل فوراً.",
+    "labels": {
+      "customer": "بيانات العميل",
+      "name": "الاسم",
+      "phone": "الموبايل",
+      "mode": "طريقة الاستلام",
+      "deliveryMode": "توصيل",
+      "pickupMode": "استلام من الفرع",
+      "area": "المنطقة",
+      "address": "العنوان",
+      "payment": "الدفع",
+      "orderNote": "ملاحظة على الطلب",
+      "items": "الطلبات",
+      "size": "الحجم",
+      "addons": "إضافات",
+      "itemNote": "ملاحظة",
+      "subtotal": "المجموع الفرعي",
+      "discount": "الخصم",
+      "deliveryFee": "التوصيل",
+      "free": "مجاني",
+      "total": "الإجمالي",
+      "source": "مصدر الزيارة",
+      "service": "الخدمة",
+      "date": "التاريخ المفضل",
+      "time": "الموعد المفضل"
+    }
+  },
+  "social_proof": {
+    "sectionTitle": "آراء عملاء الكافيه",
+    "rating": "4.8",
+    "reviewCount": "نموذج آراء توضيحي",
+    "disclaimer": "بيانات توضيحية لقالب الكافيه.",
+    "reviews": [
+      {
+        "id": "c-1",
+        "name": "ندى ح.",
+        "area": "ستانلي",
+        "rating": 5,
+        "order": "آيس سبانش لاتيه",
+        "text": "أحلى سبانش لاتيه في المنطقة وبيوصل متلج ومظبوط."
+      },
+      {
+        "id": "c-2",
+        "name": "عمر س.",
+        "area": "سموحة",
+        "rating": 5,
+        "order": "بوكس الصباح",
+        "text": "طلبنا بوكس الصباح للمكتب، الكرواسون سخن ومقرمش جداً."
+      }
+    ]
+  },
+  "faq": {
+    "sectionTitle": "أسئلة شائعة",
+    "items": [
+      {
+        "id": "cf-1",
+        "question": "القهوة بتوصل سخنة أو متلجة؟",
+        "answer": "أيوه، بنستخدم تغليف حراري للساخن وأكياس معزولة للبارد."
+      },
+      {
+        "id": "cf-2",
+        "question": "فيه لبن بديل؟",
+        "answer": "متاح لبن شوفان كإضافة في معظم المشروبات."
+      }
+    ]
+  },
+  "ctaBanner": {
+    "headline": "محتاج قهوتك دلوقتي؟",
+    "subheadline": "اطلبها في دقيقة عبر واتساب وتوصلك لحد مكتبك أو بيتك.",
+    "buttonText": "اطلب الآن",
+    "image": "assets/cafe/hero.webp",
+    "imageAlt": "اطلب قهوتك المختصة الآن من سكّر وقهوة"
+  },
+  "seo": {
+    "title": "سكّر وقهوة | كافيه وحلويات في الإسكندرية",
+    "description": "اطلب قهوة مختصة ومخبوزات يومية من سكّر وقهوة في الإسكندرية عبر واتساب.",
+    "keywords": "كافيه اسكندرية, قهوة مختصة ستانلي, كرواسون, حلويات",
+    "ogImage": "assets/cafe/hero.webp",
+    "siteName": "سكّر وقهوة",
+    "locale": "ar_EG",
+    "canonicalUrl": "",
+    "priceRange": "$$",
+    "servesCuisine": "Specialty Coffee & Bakery"
+  },
+  "tracking": {
+    "metaPixelId": "",
+    "gaMeasurementId": "",
+    "tiktokPixelId": "",
+    "debug": false
+  },
+  "pwa": {
+    "name": "سكّر وقهوة",
+    "shortName": "سكّر",
+    "description": "اطلب قهوتك ومخبوزاتك عبر واتساب.",
+    "themeColor": "#f8f4ee",
+    "backgroundColor": "#f8f4ee"
+  },
+  "ui": {
+    "navMenu": "المنيو",
+    "navOffers": "البوكسات",
+    "navDelivery": "التوصيل",
+    "navReviews": "الآراء",
+    "cartLabel": "السلة",
+    "orderNow": "اطلب",
+    "addToOrder": "ضيف للطلب",
+    "addButtonAria": "أضف إلى السلة",
+    "soldOutLabel": "خلص المخزون",
+    "featuredTitle": "الأكثر طلباً",
+    "featuredSubtitle": "أكتر مشروبات ومخبوزات بتتطلب كل يوم.",
+    "menuTitle": "المنيو",
+    "menuSubtitle": "اختار مشروبك أو الحلو المفضل ليك.",
+    "searchPlaceholder": "دوّر في المنيو... لاتيه، كرواسون",
+    "clearSearch": "مسح البحث",
+    "noSearchResults": "مفيش نتائج مطابقة",
+    "allCategories": "الكل",
+    "openNow": "مفتوح الآن",
+    "closedNow": "مغلق الآن",
+    "freeDeliveryRemainingPrefix": "فاضل لك",
+    "freeDeliveryRemainingSuffix": "على التوصيل المجاني",
+    "freeDeliveryUnlocked": "التوصيل مجاني 🎉",
+    "minOrderWarningPrefix": "أقل قيمة للطلب",
+    "cartEmptyTitle": "سلتك فاضية",
+    "cartEmptyText": "اختار قهوتك وحلوك واطلب في ثواني.",
+    "browseMenu": "تصفح المنيو",
+    "promoLabel": "كود الخصم",
+    "promoPlaceholder": "مثلاً MORNING15",
+    "promoApply": "تطبيق",
+    "promoRemove": "إزالة",
+    "promoInvalid": "الكود غير صالح",
+    "promoMinErrorPrefix": "الكود متاح لطلبات فوق",
+    "promoAppliedPrefix": "تم تطبيق خصم",
+    "stepCart": "السلة",
+    "stepDetails": "البيانات",
+    "stepReview": "المراجعة",
+    "continueToDetails": "كمّل البيانات",
+    "reviewOrder": "مراجعة رسالة واتساب",
+    "sendWhatsApp": "ابعت الطلب على واتساب",
+    "copyOrder": "نسخ الطلب",
+    "copiedOrder": "تم نسخ الطلب",
+    "savedInfoNotice": "تم ملء آخر عنوان محفوظ ليك تلقائياً",
+    "clearSavedInfo": "مسح البيانات المحفوظة",
+    "editCart": "تعديل السلة",
+    "editDetails": "تعديل البيانات",
+    "removeItem": "حذف",
+    "itemNotePlaceholder": "مثلاً: ثلج قليل أو سكر زيادة",
+    "orderNoteLabel": "ملاحظات (اختياري)",
+    "orderNotePlaceholder": "أي تفاصيل تحب نعرفها",
+    "nameLabel": "الاسم",
+    "namePlaceholder": "اكتب اسمك",
+    "nameError": "اكتب اسمك",
+    "phoneLabel": "الموبايل",
+    "phonePlaceholder": "01xxxxxxxxx",
+    "phoneError": "رقم موبايل مصري غير صحيح",
+    "areaLabel": "المنطقة",
+    "areaPlaceholder": "اختار المنطقة",
+    "areaError": "اختار منطقتك",
+    "addressLabel": "العنوان",
+    "addressPlaceholder": "الشارع ورقم العمارة والدور",
+    "addressError": "اكتب العنوان بالتفصيل",
+    "paymentLabel": "طريقة الدفع",
+    "subtotalLabel": "المجموع الفرعي",
+    "discountLabel": "الخصم",
+    "deliveryLabel": "التوصيل",
+    "freeLabel": "مجاني",
+    "totalLabel": "الإجمالي",
+    "requiredSizeLabel": "اختار الحجم (مطلوب)",
+    "addonsLabel": "إضافات",
+    "modalNoteLabel": "ملاحظة (اختياري)",
+    "modalClose": "إغلاق",
+    "addCombo": "ضيف البوكس للسلة",
+    "copyCode": "نسخ الكود",
+    "copiedCode": "اتنسخ",
+    "viewMap": "الخريطة",
+    "workingHoursTitle": "ساعات العمل",
+    "zonesTitle": "مناطق التوصيل",
+    "templateSwitchTitle": "معاينة سريعة لنظام القوالب",
+    "templateSwitchDesc": "نفس القالب بيتغير بالكامل بتبديل config.json.",
+    "demoBadgePrefix": "قالب نشط:",
+    "installApp": "ثبّت التطبيق",
+    "offlineBanner": "أنت غير متصل — التصفح شغال من الكاش.",
+    "bookNow": "احجز الآن",
+    "bookingDateLabel": "التاريخ المفضل",
+    "bookingTimeLabel": "الموعد المفضل",
+    "bookingDateError": "اختار تاريخ الحجز",
+    "bookingTimeError": "اختار الموعد المناسب",
+    "sendBooking": "تأكيد الحجز على واتساب",
+    "copyBooking": "نسخ بيانات الحجز"
+  }
+}

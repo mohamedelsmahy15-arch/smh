@@ -1,0 +1,2190 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
+  Eye,
+  FileJson,
+  Home,
+  ImagePlus,
+  Info,
+  Layers,
+  Palette,
+  Plus,
+  Printer,
+  QrCode,
+  RotateCcw,
+  Save,
+  Search,
+  Settings2,
+  Sparkles,
+  Store,
+  Trash2,
+  Upload,
+  UserCheck,
+  X,
+} from 'lucide-react';
+import QRCode from 'qrcode';
+import type { AppConfig } from '../types';
+import {
+  SMH_CATALOG,
+  type SampleKey,
+  type SmhCatalogGroup,
+} from '../config/smhCatalog';
+import {
+  addMerchantItem,
+  applyMerchantBusinessPatch,
+  applyMerchantItemPatch,
+  applyMerchantSizePricePatch,
+  buildDemoShareUrl,
+  buildMerchantHubUrl,
+  buildQrTargetUrl,
+  computeMerchantStats,
+  removeMerchantItem,
+  serializeConfigForDownload,
+  validateMerchantConfig,
+} from '../../js/merchant.js';
+import { buildChallengeShareUrl, getChallengeVocabulary } from '../../js/challenge.js';
+import { copyTextSafely } from '../../js/whatsapp.js';
+import { compressImageFileToDataUrl } from '../utils/imageUpload';
+
+export type SmhHubRole = 'agency' | 'merchant';
+export type SmhHubTab = 'showcase' | 'overview' | 'brand' | 'menu' | 'qr';
+
+interface SmhControlHubProps {
+  isOpen: boolean;
+  initialRole?: SmhHubRole;
+  initialTab?: SmhHubTab;
+  config: AppConfig;
+  activeSample: SampleKey;
+  activePreset: string;
+  hasLocalOverride: boolean;
+  onClose: () => void;
+  onPreviewSample: (sample: SampleKey, themeKey?: string) => Promise<void> | void;
+  onOpenSampleInMerchant?: (sample: SampleKey) => Promise<void> | void;
+  onSwitchPreset: (preset: string) => void;
+  onApplyConfig: (next: AppConfig, persistLocally?: boolean) => boolean;
+  onResetConfig: () => Promise<void> | void;
+  challengeActive?: boolean;
+  allowAgencySwitch?: boolean;
+  onMenuSaved?: (itemName?: string, detail?: string) => void;
+  onQrAction?: () => void;
+  onStartChallenge?: () => void;
+  onRequestProject?: () => void;
+}
+
+const FILTER_TABS: Array<{ key: SmhCatalogGroup; label: string }> = [
+  { key: 'all', label: 'الكل' },
+  { key: 'food', label: 'مطاعم وكافيهات' },
+  { key: 'booking', label: 'خدمات وحجوزات' },
+  { key: 'retail', label: 'متاجر' },
+];
+
+export function SmhControlHub({
+  isOpen,
+  initialRole = 'agency',
+  initialTab,
+  config,
+  activeSample,
+  activePreset,
+  hasLocalOverride,
+  onClose,
+  onPreviewSample,
+  onOpenSampleInMerchant,
+  onSwitchPreset,
+  onApplyConfig,
+  onResetConfig,
+  challengeActive = false,
+  allowAgencySwitch = true,
+  onMenuSaved,
+  onQrAction,
+  onStartChallenge,
+  onRequestProject,
+}: SmhControlHubProps) {
+  const [role, setRole] = useState<SmhHubRole>(initialRole);
+  const [tab, setTab] = useState<SmhHubTab>(
+    initialTab || (initialRole === 'merchant' ? 'overview' : 'showcase')
+  );
+
+  // Showcase state
+  const [catalogQuery, setCatalogQuery] = useState('');
+  const [catalogGroup, setCatalogGroup] = useState<SmhCatalogGroup>('all');
+  const [copiedKey, setCopiedKey] = useState<string>('');
+  const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
+  const [loadingKey, setLoadingKey] = useState<string>('');
+
+  // Editable draft config
+  const [draft, setDraft] = useState<AppConfig>(config);
+  const [dirty, setDirty] = useState(false);
+  const [feedback, setFeedback] = useState<{ text: string; tone: 'ok' | 'warn' | 'err' } | null>(
+    null
+  );
+
+  // Menu editor filters + add item form
+  const [menuQuery, setMenuQuery] = useState('');
+  const [menuCatFilter, setMenuCatFilter] = useState<string>('all');
+  const [missingPhotoOnly, setMissingPhotoOnly] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newPrice, setNewPrice] = useState('');
+  const [newCat, setNewCat] = useState(config.menu.categories[0]?.id || '');
+  const [newDesc, setNewDesc] = useState('');
+  const [newImage, setNewImage] = useState('');
+  const [uploadingTarget, setUploadingTarget] = useState<string>('');
+
+  // QR Builder state
+  const [tableNumber, setTableNumber] = useState('1');
+  const [tableLabel, setTableLabel] = useState('امسح الكود لتصفح المنيو والطلب');
+  const [qrSource, setQrSource] = useState<'qr_table' | 'qr_menu' | 'qr_flyer'>('qr_table');
+  const [useBrandColor, setUseBrandColor] = useState(true);
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [copiedQrUrl, setCopiedQrUrl] = useState(false);
+
+  // Config JSON Import state
+  const importInputRef = useRef<HTMLInputElement | null>(null);
+  const heroUploadRef = useRef<HTMLInputElement | null>(null);
+  const newItemUploadRef = useRef<HTMLInputElement | null>(null);
+  const itemUploadRef = useRef<HTMLInputElement | null>(null);
+  const pendingUploadItemIdRef = useRef<string | null>(null);
+
+  const [importPreview, setImportPreview] = useState<{
+    fileName: string;
+    config: AppConfig;
+  } | null>(null);
+  const [importErrors, setImportErrors] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setRole(initialRole);
+    setTab(initialTab || (initialRole === 'merchant' ? 'overview' : 'showcase'));
+  }, [isOpen, initialRole, initialTab]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setDraft(config);
+    setDirty(false);
+    setNewCat(config.menu.categories[0]?.id || '');
+    setMenuCatFilter('all');
+    setImportPreview(null);
+    setImportErrors([]);
+    setTableLabel(getChallengeVocabulary(config.business.businessType, config.business.mode).qrDefaultLabel);
+  }, [isOpen, config]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, onClose]);
+
+  const baseUrl =
+    typeof window !== 'undefined'
+      ? window.location.origin + window.location.pathname
+      : 'https://smh-digital.example.com/';
+
+  const draftThemeKey = draft.theme?.preset || activePreset;
+  const stats = useMemo(() => computeMerchantStats(draft), [draft]);
+  const presetKeys = Object.keys(draft.theme?.presets || {});
+  const isBooking = draft.business.mode === 'booking';
+  const nicheVocab = useMemo(
+    () => getChallengeVocabulary(draft.business.businessType, draft.business.mode),
+    [draft.business.businessType, draft.business.mode]
+  );
+
+  const targetQrUrl = useMemo(
+    () =>
+      buildQrTargetUrl(baseUrl, {
+        demo: activeSample,
+        theme: draftThemeKey,
+        table: qrSource === 'qr_table' ? tableNumber.trim() : '',
+        source: qrSource,
+      }),
+    [baseUrl, activeSample, draftThemeKey, qrSource, tableNumber]
+  );
+
+  useEffect(() => {
+    if (!isOpen || tab !== 'qr') return;
+    let cancelled = false;
+    let darkHex = '#0f172a';
+    if (useBrandColor && typeof document !== 'undefined') {
+      const resolved =
+        draft.theme?.presets?.[draftThemeKey]?.colors?.accent ||
+        getComputedStyle(document.documentElement).getPropertyValue('--t-accent').trim();
+      if (/^#[0-9a-fA-F]{3,8}$/.test(resolved)) {
+        darkHex = resolved;
+      }
+    }
+
+    QRCode.toDataURL(targetQrUrl, {
+      width: 600,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: { dark: darkHex, light: '#ffffff' },
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl('');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, tab, targetQrUrl, useBrandColor, draftThemeKey, draft.theme?.presets]);
+
+  const filteredCatalog = useMemo(() => {
+    const q = catalogQuery.trim().toLowerCase();
+    return SMH_CATALOG.filter((item) => {
+      if (catalogGroup !== 'all' && item.group !== catalogGroup) return false;
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.latinName.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.tagline.toLowerCase().includes(q)
+      );
+    });
+  }, [catalogQuery, catalogGroup]);
+
+  const filteredDraftItems = useMemo(() => {
+    const q = menuQuery.trim().toLowerCase();
+    return draft.menu.items.filter((item) => {
+      if (menuCatFilter !== 'all' && item.categoryId !== menuCatFilter) return false;
+      if (missingPhotoOnly && String(item.image || '').trim()) return false;
+      if (!q) return true;
+      return item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+    });
+  }, [draft.menu.items, menuQuery, menuCatFilter, missingPhotoOnly]);
+
+  if (!isOpen) return null;
+
+  const notify = (text: string, tone: 'ok' | 'warn' | 'err' = 'ok') => {
+    setFeedback({ text, tone });
+    setTimeout(() => setFeedback(null), 3200);
+  };
+
+  const updateDraft = (updater: (prev: AppConfig) => AppConfig) => {
+    setDraft((prev) => updater(prev));
+    setDirty(true);
+  };
+
+  const handleSwitchRole = (nextRole: SmhHubRole) => {
+    setRole(nextRole);
+    if (nextRole === 'merchant' && tab === 'showcase') {
+      setTab('overview');
+    } else if (nextRole === 'agency' && tab === 'overview') {
+      setTab('showcase');
+    }
+  };
+
+  const handleCopy = async (key: string, text: string) => {
+    const ok = await copyTextSafely(text);
+    if (ok) {
+      setCopiedKey(key);
+      notify('تم نسخ الرابط بنجاح ✓', 'ok');
+      setTimeout(() => setCopiedKey(''), 1800);
+    }
+  };
+
+  const handlePreview = async (key: SampleKey, themeKey?: string) => {
+    setLoadingKey(key);
+    try {
+      await onPreviewSample(key, themeKey);
+    } finally {
+      setLoadingKey('');
+    }
+  };
+
+  const handleOpenClientView = async (key: SampleKey) => {
+    if (key !== activeSample && onOpenSampleInMerchant) {
+      setLoadingKey(`client-${key}`);
+      try {
+        await onOpenSampleInMerchant(key);
+      } finally {
+        setLoadingKey('');
+      }
+    }
+    setRole('merchant');
+    setTab('overview');
+  };
+
+  const handleSaveDraft = () => {
+    const prevById = new Map(config.menu.items.map((item) => [item.id, item]));
+    const modifiedItem = draft.menu.items.find((item) => {
+      const prev = prevById.get(item.id);
+      if (!prev) return true;
+      return (
+        prev.name !== item.name ||
+        prev.price !== item.price ||
+        prev.soldOut !== item.soldOut ||
+        prev.desc !== item.desc ||
+        prev.image !== item.image ||
+        JSON.stringify(prev.sizes || []) !== JSON.stringify(item.sizes || [])
+      );
+    });
+    const prevItem = modifiedItem ? prevById.get(modifiedItem.id) : undefined;
+    const currencyLabel = draft.business.currencyLabel || 'ج';
+    let modifiedDetail: string | undefined;
+    if (modifiedItem && prevItem) {
+      if (prevItem.price !== modifiedItem.price) {
+        modifiedDetail = `${prevItem.price} ${currencyLabel} ← ${modifiedItem.price} ${currencyLabel}`;
+      } else if (prevItem.soldOut !== modifiedItem.soldOut) {
+        modifiedDetail = modifiedItem.soldOut ? 'اتغيّر إلى «نفد»' : 'اتغيّر إلى «متاح»';
+      } else if (prevItem.image !== modifiedItem.image) {
+        modifiedDetail = 'اتحدثت صورة الصنف';
+      } else if (prevItem.name !== modifiedItem.name) {
+        modifiedDetail = `${prevItem.name} ← ${modifiedItem.name}`;
+      }
+    } else if (modifiedItem && !prevItem) {
+      modifiedDetail = 'صنف جديد اتضاف للمنيو';
+    }
+    const savedOk = onApplyConfig(draft, true);
+    onMenuSaved?.(modifiedItem?.name, modifiedDetail);
+    if (savedOk) {
+      setDirty(false);
+      notify('تم حفظ التعديلات وتطبيقها على محلك فوراً ✓', 'ok');
+    } else {
+      setDirty(false);
+      notify(
+        'اتطبّقت التعديلات مؤقتاً لكن مساحة المتصفح امتلأت بسبب حجم الصور — حمّل config.json للاحتفاظ بيها.',
+        'warn'
+      );
+    }
+  };
+
+  const handleDownloadConfig = () => {
+    const blob = new Blob([serializeConfigForDownload(draft)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `config-${activeSample}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify(`تم تحميل ملف النسخة الاحتياطية config-${activeSample}.json`, 'ok');
+  };
+
+  const handleImportFile = (file: File | undefined) => {
+    if (!file) return;
+    setImportPreview(null);
+    setImportErrors([]);
+    const reader = new FileReader();
+    reader.onerror = () => {
+      setImportErrors(['تعذر قراءة الملف من جهازك — حاول تختار الملف تاني.']);
+    };
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        const result = validateMerchantConfig(parsed);
+        if (!result.valid || !result.config) {
+          setImportErrors(result.errors);
+          return;
+        }
+        setImportPreview({ fileName: file.name, config: result.config });
+      } catch {
+        setImportErrors(['الملف مش بصيغة JSON صحيحة — تأكد إنك اخترت ملف config.json الصحيح.']);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  };
+
+  const handleConfirmImport = () => {
+    if (!importPreview) return;
+    setDraft(importPreview.config);
+    setDirty(false);
+    const savedOk = onApplyConfig(importPreview.config, true);
+    setImportPreview(null);
+    if (savedOk) {
+      notify('تم استيراد الملف وتحديث محلك بالكامل ✓', 'ok');
+    } else {
+      notify('تم استيراد الملف مؤقتاً (مساحة المتصفح ممتلئة جزئياً).', 'warn');
+    }
+  };
+
+  const handleUploadHeroImage = async (file: File | undefined) => {
+    if (!file) return;
+    setUploadingTarget('hero');
+    try {
+      const { dataUrl, approxKb } = await compressImageFileToDataUrl(file, {
+        maxDimension: 1200,
+        quality: 0.78,
+      });
+      updateDraft((prev) => applyMerchantBusinessPatch(prev, { heroImage: dataUrl }));
+      notify(`تم رفع صورة الواجهة (${approxKb} KB) — اضغط حفظ وتطبيق`, 'ok');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'تعذر رفع الصورة.', 'err');
+    } finally {
+      setUploadingTarget('');
+    }
+  };
+
+  const handleUploadNewItemImage = async (file: File | undefined) => {
+    if (!file) return;
+    setUploadingTarget('new-item');
+    try {
+      const { dataUrl, approxKb } = await compressImageFileToDataUrl(file, {
+        maxDimension: 800,
+        quality: 0.78,
+      });
+      setNewImage(dataUrl);
+      notify(`تم تجهيز صورة الصنف (${approxKb} KB)`, 'ok');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'تعذر رفع الصورة.', 'err');
+    } finally {
+      setUploadingTarget('');
+    }
+  };
+
+  const handleUploadExistingItemImage = async (itemId: string, file: File | undefined) => {
+    if (!file) return;
+    setUploadingTarget(itemId);
+    try {
+      const { dataUrl, approxKb } = await compressImageFileToDataUrl(file, {
+        maxDimension: 800,
+        quality: 0.76,
+      });
+      updateDraft((prev) => applyMerchantItemPatch(prev, itemId, { image: dataUrl }));
+      notify(`تم تحديث صورة الصنف (${approxKb} KB) — اضغط حفظ وتطبيق`, 'ok');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'تعذر رفع الصورة.', 'err');
+    } finally {
+      setUploadingTarget('');
+    }
+  };
+
+  const handleAddDraftItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim() || !newPrice.trim()) return;
+    const priceNum = Number(newPrice);
+    if (!Number.isFinite(priceNum) || priceNum < 0) return;
+    updateDraft((prev) =>
+      addMerchantItem(prev, {
+        name: newName.trim(),
+        price: priceNum,
+        categoryId: newCat || prev.menu.categories[0]?.id || '',
+        desc: newDesc.trim(),
+        image: newImage.trim(),
+      })
+    );
+    setNewName('');
+    setNewPrice('');
+    setNewDesc('');
+    setNewImage('');
+    notify('اتضاف الصنف للمسودة — اضغط «حفظ وتطبيق» عشان يظهر للعملاء', 'ok');
+  };
+
+  const handleSelectTheme = (presetKey: string) => {
+    updateDraft((prev) => applyMerchantBusinessPatch(prev, { themePreset: presetKey }));
+    onSwitchPreset(presetKey);
+  };
+
+  const handleDownloadQrPng = () => {
+    if (!qrDataUrl) return;
+    const a = document.createElement('a');
+    a.href = qrDataUrl;
+    a.download = `smh-qr-${activeSample}${tableNumber.trim() ? `-t${tableNumber.trim()}` : ''}.png`;
+    a.click();
+    onQrAction?.();
+  };
+
+  const handleCopyQr = async () => {
+    const ok = await copyTextSafely(targetQrUrl);
+    if (ok) {
+      setCopiedQrUrl(true);
+      onQrAction?.();
+      setTimeout(() => setCopiedQrUrl(false), 1800);
+    }
+  };
+
+  const navItems: Array<{
+    key: SmhHubTab;
+    label: string;
+    shortLabel: string;
+    desc: string;
+    icon: typeof Layers;
+  }> =
+    role === 'merchant'
+      ? [
+          { key: 'overview', label: 'ملخص نشاطي', shortLabel: 'ملخصي', desc: `حالة ${nicheVocab.menuShort} والخطوات`, icon: Home },
+          { key: 'brand', label: 'النشاط والمظهر', shortLabel: 'المظهر', desc: 'الاسم والصور والألوان', icon: Store },
+          { key: 'menu', label: `${nicheVocab.menuShort} والصور`, shortLabel: nicheVocab.menuShort, desc: nicheVocab.menuNavDesc, icon: Settings2 },
+          { key: 'qr', label: 'QR والاستيراد', shortLabel: 'QR', desc: nicheVocab.qrNavDesc, icon: QrCode },
+        ]
+      : [
+          { key: 'showcase', label: 'معرض المنتجات', shortLabel: 'المعرض', desc: '6 نماذج جاهزة للعرض', icon: Layers },
+          { key: 'overview', label: 'ملخص النشاط', shortLabel: 'ملخص', desc: 'نظرة سريعة على النشاط', icon: Home },
+          { key: 'brand', label: 'النشاط والمظهر', shortLabel: 'المظهر', desc: 'بيانات وصور الواجهة', icon: Store },
+          { key: 'menu', label: `${nicheVocab.menuShort} والصور`, shortLabel: nicheVocab.menuShort, desc: nicheVocab.menuNavDesc, icon: Settings2 },
+          { key: 'qr', label: 'QR والاستيراد', shortLabel: 'QR', desc: 'توليد QR واستيراد JSON', icon: QrCode },
+        ];
+
+  const resolveImageSrc = (src?: string) => {
+    const clean = String(src || '').trim();
+    if (!clean) return '';
+    if (/^(data:|https?:\/\/|\/)/.test(clean)) return clean;
+    return `/${clean}`;
+  };
+
+  const heroSrc = resolveImageSrc(draft.hero.image);
+  const storeShareUrl = buildDemoShareUrl(baseUrl, activeSample, draftThemeKey);
+  const merchantHubShareUrl = buildMerchantHubUrl(baseUrl, activeSample, 'merchant');
+
+  return (
+    <div
+      dir="rtl"
+      role="dialog"
+      aria-modal="true"
+      aria-label={role === 'merchant' ? `لوحة إدارة ${draft.business.name}` : 'لوحة تحكم ومعرض منتجات SMH'}
+      className="fixed inset-0 z-50 flex flex-col bg-[#0f172a] text-slate-100"
+    >
+      {/* Hidden shared file inputs */}
+      <input
+        ref={heroUploadRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          handleUploadHeroImage(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+      <input
+        ref={newItemUploadRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          handleUploadNewItemImage(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+      <input
+        ref={itemUploadRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const itemId = pendingUploadItemIdRef.current;
+          if (itemId) handleUploadExistingItemImage(itemId, e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+      <input
+        ref={importInputRef}
+        type="file"
+        accept=".json,application/json"
+        className="hidden"
+        onChange={(e) => {
+          handleImportFile(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+
+      {/* Executive Top Bar */}
+      <header className="flex min-h-[64px] shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-[#0b1220] px-4 py-2 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <div
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-black tracking-tight ${
+              role === 'merchant'
+                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                : 'border-amber-500/40 bg-amber-500/15 text-amber-400'
+            }`}
+          >
+            {role === 'merchant' ? (
+              <Store className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              'SMH'
+            )}
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h1 className="truncate text-sm font-bold text-white sm:text-base">
+                {role === 'merchant'
+                  ? `لوحة إدارة «${draft.business.name}»`
+                  : 'لوحة العرض والتحكم'}
+              </h1>
+              {dirty && (
+                <span className="hidden rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-300 sm:inline-flex whitespace-nowrap">
+                  تعديلات غير محفوظة
+                </span>
+              )}
+            </div>
+            <p className="truncate text-xs text-slate-400">
+              {role === 'merchant'
+                ? `${draft.business.businessType} · عدّل بياناتك و${nicheVocab.menuShort} وصورك بسهولة`
+                : `SMH Digital Solutions · النموذج النشط: ${draft.business.name}`}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {/* Role Switcher: SMH Team only (hidden in pure merchant view) */}
+          {allowAgencySwitch && (
+            <div
+              className="hidden items-center rounded-xl border border-slate-700 bg-slate-900 p-1 md:flex"
+              role="group"
+              aria-label="تبديل وضع اللوحة"
+            >
+              <button
+                type="button"
+                onClick={() => handleSwitchRole('agency')}
+                className={`min-h-[34px] cursor-pointer rounded-lg px-3 text-xs font-bold transition whitespace-nowrap ${
+                  role === 'agency'
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                فريق SMH
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchRole('merchant')}
+                className={`min-h-[34px] cursor-pointer rounded-lg px-3 text-xs font-bold transition whitespace-nowrap ${
+                  role === 'merchant'
+                    ? 'bg-emerald-500 text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                لوحة صاحب المحل
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 text-xs font-bold text-white transition hover:border-amber-500/60 hover:bg-slate-800 sm:text-sm whitespace-nowrap"
+          >
+            <Eye className="h-4 w-4 text-amber-400" aria-hidden="true" />
+            <span>{role === 'merchant' ? 'شوف محلك الآن' : 'عرض الموقع'}</span>
+            <X className="h-4 w-4 text-slate-400" aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      {/* Main Split Workspace */}
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        {/* Sidebar / Mobile Tab Bar */}
+        <aside className="shrink-0 border-b border-slate-800 bg-[#11192c] lg:w-64 lg:border-b-0 lg:border-l">
+          {/* Compact mobile role toggle (agency mode only) */}
+          {allowAgencySwitch && (
+            <div className="flex items-center gap-1.5 border-b border-slate-800/80 p-2 md:hidden">
+              <button
+                type="button"
+                onClick={() => handleSwitchRole('agency')}
+                className={`min-h-[36px] flex-1 cursor-pointer rounded-lg border text-xs font-bold transition whitespace-nowrap ${
+                  role === 'agency'
+                    ? 'border-amber-500/60 bg-amber-500/15 text-amber-300'
+                    : 'border-slate-700 bg-slate-900/60 text-slate-400'
+                }`}
+              >
+                فريق SMH
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchRole('merchant')}
+                className={`min-h-[36px] flex-1 cursor-pointer rounded-lg border text-xs font-bold transition whitespace-nowrap ${
+                  role === 'merchant'
+                    ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
+                    : 'border-slate-700 bg-slate-900/60 text-slate-400'
+                }`}
+              >
+                لوحة صاحب المحل
+              </button>
+            </div>
+          )}
+
+          <nav
+            aria-label="أقسام لوحة التحكم"
+            className={`grid gap-1 p-2 lg:flex lg:flex-col lg:gap-1.5 lg:p-4 ${
+              navItems.length === 4 ? 'grid-cols-4' : 'grid-cols-5'
+            }`}
+          >
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.key;
+              const accentClass =
+                role === 'merchant'
+                  ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+                  : 'border-amber-500/50 bg-amber-500/15 text-amber-300';
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setTab(item.key)}
+                  className={`flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-center transition lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-3.5 lg:py-2.5 lg:text-right whitespace-nowrap ${
+                    active
+                      ? accentClass
+                      : 'border-transparent bg-transparent text-slate-300 hover:border-slate-700/80 hover:bg-slate-800/70 hover:text-white'
+                  }`}
+                >
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      active
+                        ? role === 'merchant'
+                          ? 'text-emerald-400'
+                          : 'text-amber-400'
+                        : 'text-slate-400'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold sm:text-xs lg:hidden">
+                      {item.shortLabel}
+                    </div>
+                    <div className="hidden text-sm font-bold lg:block">{item.label}</div>
+                    <div className="hidden text-[11px] font-normal text-slate-400 lg:block">
+                      {item.desc}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Desktop Sidebar Summary */}
+          <div className="hidden border-t border-slate-800 p-4 lg:block">
+            <div className="rounded-xl border border-slate-700/80 bg-[#1e293b]/70 p-3.5">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-slate-400">
+                  {role === 'merchant' ? 'نشاطك الحالي' : 'المنتج المعروض'}
+                </span>
+                <span className="inline-flex items-center gap-1 font-semibold text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                  نشط
+                </span>
+              </div>
+              <p className="mt-1.5 text-base font-bold text-white">{draft.business.name}</p>
+              <p className="text-xs text-slate-400">{draft.business.businessType}</p>
+
+              <div className="mt-3 flex items-center justify-between rounded-lg bg-slate-900/70 px-2.5 py-2 text-[11px]">
+                <span className="text-slate-400">{nicheVocab.menuShort} المتاحة</span>
+                <span dir="ltr" className="font-bold text-white tabular-nums">
+                  {stats.availableItems} / {stats.totalItems}
+                </span>
+              </div>
+
+              {hasLocalOverride && (
+                <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300">
+                  نسخة محلية معدّلة
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={() => handleCopy('sidebar-store', storeShareUrl)}
+                className="mt-3 inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800 px-3 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 whitespace-nowrap"
+              >
+                {copiedKey === 'sidebar-store' ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                    <span>اتنسخ رابط الصفحة</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{`نسخ رابط ${nicheVocab.menuShort}`}</span>
+                  </>
+                )}
+              </button>
+
+              {role === 'merchant' && onRequestProject && (
+                <button
+                  type="button"
+                  onClick={onRequestProject}
+                  className="mt-2 inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#e2c278] px-3 text-xs font-bold text-[#111214] transition hover:bg-[#ecd08b] whitespace-nowrap"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>اطلب تنفيذ موقعك من SMH</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </aside>
+
+        {/* Scrollable Content */}
+        <div
+          className={`min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 ${
+            challengeActive ? 'pb-56 sm:pb-52' : ''
+          }`}
+        >
+          <div className="mx-auto max-w-6xl space-y-6">
+            {/* Global Feedback Toast inside Hub */}
+            {feedback && (
+              <div
+                role="status"
+                className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-bold sm:text-sm ${
+                  feedback.tone === 'err'
+                    ? 'border-red-500/40 bg-red-500/15 text-red-200'
+                    : feedback.tone === 'warn'
+                      ? 'border-amber-500/40 bg-amber-500/15 text-amber-200'
+                      : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
+                }`}
+              >
+                {feedback.tone === 'err' ? (
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{feedback.text}</span>
+              </div>
+            )}
+
+            {/* Persistent Unsaved Changes Bar */}
+            {dirty && (tab === 'brand' || tab === 'menu' || tab === 'overview') && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-200 sm:text-sm">
+                  <Sparkles className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                  <span>عندك تعديلات لسه ما اتحفظتش — اضغط حفظ عشان تظهر في موقعك فوراً</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleSaveDraft}
+                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl bg-amber-500 px-4 text-xs font-bold text-slate-950 hover:bg-amber-400 whitespace-nowrap"
+                  >
+                    <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>حفظ وتطبيق</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraft(config);
+                      setDirty(false);
+                      notify('تم إلغاء التعديلات غير المحفوظة', 'warn');
+                    }}
+                    className="min-h-[38px] cursor-pointer rounded-xl border border-slate-600 px-3 text-xs font-semibold text-slate-200 hover:bg-slate-800 whitespace-nowrap"
+                  >
+                    تراجع
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ==================== SHOWCASE TAB (Agency Only) ==================== */}
+            {tab === 'showcase' && role === 'agency' && (
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
+                  <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-amber-200">
+                      معرض منتجات SMH التجريبية — تقدر تفتح لأي عميل «لوحته الخاصة»
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-amber-100/80 sm:text-sm">
+                      كل نموذج هنا مستقل تماماً. دوس <strong>لوحة العميل</strong> عشان تشوف الشكل اللي صاحب المطعم هيشوفه (محله هو بس بدون باقي النماذج)، أو انسخ له رابط لوحته المباشر.
+                    </p>
+                  </div>
+                  {onStartChallenge && (
+                    <button
+                      type="button"
+                      onClick={onStartChallenge}
+                      className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-[#e2c278] px-4 text-xs font-bold text-[#111214] shadow-sm transition hover:bg-[#ecd08b] whitespace-nowrap"
+                    >
+                      <Sparkles className="h-4 w-4" aria-hidden="true" />
+                      <span>شغّل تحدي صاحب المطعم</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Search + Filter */}
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                    {FILTER_TABS.map((f) => {
+                      const active = catalogGroup === f.key;
+                      return (
+                        <button
+                          key={f.key}
+                          type="button"
+                          onClick={() => setCatalogGroup(f.key)}
+                          className={`min-h-[40px] shrink-0 cursor-pointer rounded-xl border px-4 text-xs font-bold transition whitespace-nowrap ${
+                            active
+                              ? 'border-amber-500/60 bg-amber-500/15 text-amber-300'
+                              : 'border-slate-700 bg-[#1e293b] text-slate-300 hover:text-white'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="relative w-full sm:w-72">
+                    <Search
+                      className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="search"
+                      value={catalogQuery}
+                      onChange={(e) => setCatalogQuery(e.target.value)}
+                      placeholder="ابحث عن نموذج أو نشاط..."
+                      className="min-h-[42px] w-full rounded-xl border border-slate-700 bg-[#1e293b] pr-10 pl-4 text-sm text-white placeholder-slate-400 outline-none focus:border-amber-500"
+                    />
+                  </div>
+                </div>
+
+                {/* Cards Grid */}
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  {filteredCatalog.map((item) => {
+                    const isCurrent = activeSample === item.key;
+                    const imgFailed = imgErrors[item.key];
+                    return (
+                      <article
+                        key={item.key}
+                        className={`flex flex-col overflow-hidden rounded-2xl border bg-[#1e293b] transition ${
+                          isCurrent
+                            ? 'border-amber-500/70 ring-1 ring-amber-500/30'
+                            : 'border-slate-700/80 hover:border-slate-500'
+                        }`}
+                      >
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
+                          {!imgFailed ? (
+                            <img
+                              src={`/${item.heroImage}`}
+                              alt={`معاينة نموذج ${item.name}`}
+                              loading="lazy"
+                              decoding="async"
+                              onError={() =>
+                                setImgErrors((prev) => ({ ...prev, [item.key]: true }))
+                              }
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-slate-900 text-slate-500">
+                              <span className="text-lg font-bold">{item.name}</span>
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#0f172a]/90 via-transparent to-black/25" />
+
+                          <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                            <span className="rounded-lg border border-white/15 bg-slate-950/80 px-2.5 py-1 text-[11px] font-semibold text-slate-100">
+                              {item.mode === 'booking' ? 'حجز مواعيد' : 'طلب واتساب'}
+                            </span>
+                            {isCurrent && (
+                              <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-950/85 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                                مفتوح الآن
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="absolute bottom-3 right-3 left-3">
+                            <span
+                              dir="ltr"
+                              className="block truncate text-[10px] font-bold tracking-[0.16em] text-amber-300/90 uppercase"
+                            >
+                              {item.latinName}
+                            </span>
+                            <h3 className="text-lg font-bold leading-tight text-white">
+                              {item.name}
+                            </h3>
+                            <p className="truncate text-xs text-slate-200/90">{item.category}</p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-1 flex-col p-4">
+                          <p className="flex-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                            {item.tagline}
+                          </p>
+
+                          <div className="mt-4 grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              disabled={loadingKey === item.key}
+                              onClick={() => handlePreview(item.key, item.defaultPreset)}
+                              className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3 text-xs font-bold text-slate-950 transition hover:bg-amber-400 disabled:opacity-60 whitespace-nowrap"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>{loadingKey === item.key ? 'تحميل...' : 'معاينة الموقع'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={loadingKey === `client-${item.key}`}
+                              onClick={() => handleOpenClientView(item.key)}
+                              className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/25 disabled:opacity-60 whitespace-nowrap"
+                            >
+                              <UserCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>لوحة العميل</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleCopy(
+                                  `demo-${item.key}`,
+                                  buildDemoShareUrl(baseUrl, item.key, item.defaultPreset)
+                                )
+                              }
+                              className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/70 px-2 text-[11px] font-semibold text-slate-200 hover:bg-slate-800 whitespace-nowrap"
+                            >
+                              <Copy className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              <span>{copiedKey === `demo-${item.key}` ? 'اتنسخ' : 'رابط العرض'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleCopy(
+                                  `hub-${item.key}`,
+                                  buildMerchantHubUrl(baseUrl, item.key, 'merchant')
+                                )
+                              }
+                              className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/70 px-2 text-[11px] font-semibold text-slate-200 hover:bg-slate-800 whitespace-nowrap"
+                            >
+                              <Copy className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              <span>
+                                {copiedKey === `hub-${item.key}` ? 'اتنسخ' : 'رابط لوحة العميل'}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleCopy(
+                                  `challenge-${item.key}`,
+                                  buildChallengeShareUrl(baseUrl, item.key)
+                                )
+                              }
+                              className="col-span-2 inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#e2c278]/35 bg-[#e2c278]/10 px-3 text-[11px] font-bold text-[#e2c278] transition hover:bg-[#e2c278]/18 whitespace-nowrap"
+                            >
+                              {copiedKey === `challenge-${item.key}` ? (
+                                <>
+                                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span>اتنسخ رابط التحدي الجاهز للإعلان!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span>نسخ رابط تحدي تفاعلي للعميل</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* ==================== OVERVIEW TAB (Client Home) ==================== */}
+            {tab === 'overview' && (
+              <div className="space-y-6">
+                {/* Shop Hero Identity Summary Card */}
+                <section className="overflow-hidden rounded-2xl border border-slate-700/80 bg-[#1e293b]">
+                  <div className="grid grid-cols-1 md:grid-cols-12">
+                    <div className="relative aspect-[16/9] bg-slate-900 md:col-span-5 md:aspect-auto md:min-h-[210px]">
+                      {heroSrc ? (
+                        <img
+                          src={heroSrc}
+                          alt={draft.business.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-slate-500">
+                          <ImagePlus className="h-10 w-10" aria-hidden="true" />
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => heroUploadRef.current?.click()}
+                        className="absolute bottom-3 right-3 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-white/20 bg-slate-950/85 px-3 text-xs font-bold text-white backdrop-blur-sm hover:bg-slate-900"
+                      >
+                        <Upload className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                        <span>تغيير صورة الواجهة</span>
+                      </button>
+                    </div>
+
+                    <div className="flex flex-col justify-between p-5 md:col-span-7">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                            جاهز للمعاينة
+                          </span>
+                          <span className="text-xs text-slate-400">{draft.business.city}</span>
+                        </div>
+                        <h2 className="mt-2 text-2xl font-black text-white">
+                          {draft.business.name}
+                        </h2>
+                        <p className="mt-1 text-sm text-slate-300">
+                          {draft.hero.headline}
+                        </p>
+                        <p className="mt-2 text-xs text-slate-400">
+                          واتساب الطلبات:{' '}
+                          <span dir="ltr" className="font-mono text-slate-200">
+                            {draft.business.whatsapp}
+                          </span>{' '}
+                          · {draft.business.workingHours.display}
+                        </p>
+                      </div>
+
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={onClose}
+                          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-amber-500 px-5 text-sm font-bold text-slate-950 hover:bg-amber-400 whitespace-nowrap"
+                        >
+                          <Eye className="h-4 w-4" aria-hidden="true" />
+                          <span>شوف محلك الآن</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy('overview-store', storeShareUrl)}
+                          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 text-xs font-bold text-white hover:bg-slate-700 sm:text-sm whitespace-nowrap"
+                        >
+                          <Copy className="h-4 w-4" aria-hidden="true" />
+                          <span>{copiedKey === 'overview-store' ? 'اتنسخ الرابط!' : `نسخ رابط ${nicheVocab.menuShort}`}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopy('overview-hub', merchantHubShareUrl)
+                          }
+                          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 sm:text-sm whitespace-nowrap"
+                        >
+                          <Copy className="h-4 w-4" aria-hidden="true" />
+                          <span>
+                            {copiedKey === 'overview-hub' ? 'اتنسخ رابط لوحتك!' : 'نسخ رابط لوحة الإدارة'}
+                          </span>
+                        </button>
+                        {onStartChallenge && (
+                          <button
+                            type="button"
+                            onClick={onStartChallenge}
+                            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-amber-400/50 bg-amber-500/15 px-4 text-xs font-bold text-amber-200 hover:bg-amber-500/25 sm:text-sm whitespace-nowrap"
+                          >
+                            <Sparkles className="h-4 w-4" aria-hidden="true" />
+                            <span>ابدأ التحدي التفاعلي</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* KPI Stats Grid */}
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMissingPhotoOnly(false);
+                      setTab('menu');
+                    }}
+                    className="cursor-pointer rounded-2xl border border-slate-700/80 bg-[#1e293b] p-4 text-right transition hover:border-emerald-500/50"
+                  >
+                    <p className="text-xs font-semibold text-slate-400">{nicheVocab.menuShort} المتاحة</p>
+                    <p className="mt-2 text-3xl font-black text-emerald-400 tabular-nums">
+                      {stats.availableItems}
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-400">من إجمالي {stats.totalItems}</p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMissingPhotoOnly(false);
+                      setTab('menu');
+                    }}
+                    className="cursor-pointer rounded-2xl border border-slate-700/80 bg-[#1e293b] p-4 text-right transition hover:border-red-500/50"
+                  >
+                    <p className="text-xs font-semibold text-slate-400">أصناف خلصت (نفد)</p>
+                    <p className="mt-2 text-3xl font-black text-amber-300 tabular-nums">
+                      {stats.soldOutItems}
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-400">تقدر تعيد تفعيلها بضغطة</p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setTab('menu')}
+                    className="cursor-pointer rounded-2xl border border-slate-700/80 bg-[#1e293b] p-4 text-right transition hover:border-amber-500/50"
+                  >
+                    <p className="text-xs font-semibold text-slate-400">الأقسام</p>
+                    <p className="mt-2 text-3xl font-black text-white tabular-nums">
+                      {stats.totalCategories}
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-400">تصنيفات جاهزة في المنيو</p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMissingPhotoOnly(true);
+                      setTab('menu');
+                    }}
+                    className="cursor-pointer rounded-2xl border border-slate-700/80 bg-[#1e293b] p-4 text-right transition hover:border-amber-500/50"
+                  >
+                    <p className="text-xs font-semibold text-slate-400">أصناف بدون صورة</p>
+                    <p
+                      className={`mt-2 text-3xl font-black tabular-nums ${
+                        stats.itemsMissingImage > 0 ? 'text-amber-400' : 'text-emerald-400'
+                      }`}
+                    >
+                      {stats.itemsMissingImage}
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      {stats.itemsMissingImage > 0 ? 'دوس عشان ترفع صورها' : 'كل الأصناف ليها صور ✓'}
+                    </p>
+                  </button>
+                </div>
+
+                {/* Simple 3-Step Friendly Onboarding Guide */}
+                <section className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5">
+                  <h3 className="text-base font-bold text-white">إزاي تظبط موقعك في 3 خطوات بسيطة</h3>
+                  <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <button
+                      type="button"
+                      onClick={() => setTab('brand')}
+                      className="cursor-pointer rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-right transition hover:border-amber-500/50"
+                    >
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-xs font-black text-amber-300">
+                        1
+                      </span>
+                      <p className="mt-2 text-sm font-bold text-white">بيانات محلك والمظهر</p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                        عدّل الاسم والواتساب والمواعيد وارفع صورة الواجهة واختار الستايل اللي يليق ببراندك.
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setTab('menu')}
+                      className="cursor-pointer rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-right transition hover:border-amber-500/50"
+                    >
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-xs font-black text-amber-300">
+                        2
+                      </span>
+                      <p className="mt-2 text-sm font-bold text-white">المنيو والأسعار والصور</p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                        ضيف أو عدّل الأصناف، حدّث سعر كل مقاس، وارفع صور الأكل مباشرة من موبايلك.
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setTab('qr')}
+                      className="cursor-pointer rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-right transition hover:border-amber-500/50"
+                    >
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/20 text-xs font-black text-emerald-300">
+                        3
+                      </span>
+                      <p className="mt-2 text-sm font-bold text-white">كود QR واستيراد/حفظ الملف</p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                        اطبع كارت الطاولة وحمّل نسخة احتياطية من ملف بياناتك أو استورد ملف قديم بسهولة.
+                      </p>
+                    </button>
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ==================== BRAND & APPEARANCE TAB ==================== */}
+            {tab === 'brand' && (
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-700/80 bg-[#1e293b] p-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white">تعديل بيانات ومظهر «{draft.business.name}»</h2>
+                    <p className="text-xs text-slate-400">
+                      كل التعديلات بتتجهز في المسودة وتظهر على الموقع فور ما تضغط «حفظ وتطبيق».
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSaveDraft}
+                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-amber-500 px-5 text-sm font-bold text-slate-950 hover:bg-amber-400 whitespace-nowrap"
+                  >
+                    <Save className="h-4 w-4" aria-hidden="true" />
+                    <span>حفظ وتطبيق</span>
+                  </button>
+                </div>
+
+                {/* Theme Selector */}
+                {presetKeys.length > 0 && (
+                  <section className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5">
+                    <div className="flex items-center gap-2">
+                      <Palette className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                      <h3 className="text-sm font-bold text-white sm:text-base">ستايل وألوان محلك</h3>
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {presetKeys.map((key) => {
+                        const preset = draft.theme.presets[key];
+                        const active = draftThemeKey === key;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => handleSelectTheme(key)}
+                            className={`inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border px-4 text-xs font-bold transition whitespace-nowrap ${
+                              active
+                                ? 'border-amber-500 bg-amber-500 text-slate-950'
+                                : 'border-slate-700 bg-slate-900/70 text-slate-200 hover:border-slate-500'
+                            }`}
+                          >
+                            <span
+                              className={`h-3 w-3 rounded-full border ${
+                                active ? 'border-slate-950/35' : 'border-white/25'
+                              }`}
+                              style={{ backgroundColor: preset?.colors?.accent || '#f59e0b' }}
+                              aria-hidden="true"
+                            />
+                            <span>{preset?.label || key}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* Hero Cover Upload */}
+                <section className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5">
+                  <h3 className="text-base font-bold text-white">صورة وعنوان الواجهة الرئيسية</h3>
+                  <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
+                    <div className="lg:col-span-5">
+                      <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
+                        {heroSrc ? (
+                          <img
+                            src={heroSrc}
+                            alt="معاينة صورة الواجهة"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-500">
+                            <ImagePlus className="h-8 w-8" aria-hidden="true" />
+                            <span className="text-xs">مفيش صورة واجهة حالياً</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={uploadingTarget === 'hero'}
+                          onClick={() => heroUploadRef.current?.click()}
+                          className="inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-amber-500/15 border border-amber-500/50 px-3 text-xs font-bold text-amber-300 hover:bg-amber-500/25 disabled:opacity-60 whitespace-nowrap"
+                        >
+                          <Upload className="h-4 w-4" aria-hidden="true" />
+                          <span>{uploadingTarget === 'hero' ? 'جاري الضغط...' : 'رفع صورة من جهازك'}</span>
+                        </button>
+                        {draft.hero.image && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateDraft((prev) => applyMerchantBusinessPatch(prev, { heroImage: '' }))
+                            }
+                            className="min-h-[40px] cursor-pointer rounded-xl border border-slate-600 px-3 text-xs font-semibold text-slate-300 hover:border-red-500/50 hover:text-red-300"
+                          >
+                            إزالة
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-4 lg:col-span-7">
+                      <label className="block">
+                        <span className="mb-1.5 block text-xs font-semibold text-slate-300">
+                          العنوان الكبير في أول الصفحة
+                        </span>
+                        <input
+                          type="text"
+                          value={draft.hero.headline}
+                          onChange={(e) =>
+                            updateDraft((prev) =>
+                              applyMerchantBusinessPatch(prev, { heroHeadline: e.target.value })
+                            )
+                          }
+                          className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="mb-1.5 block text-xs font-semibold text-slate-300">
+                          الجملة التعريفية تحت العنوان
+                        </span>
+                        <textarea
+                          rows={2}
+                          value={draft.hero.subheadline}
+                          onChange={(e) =>
+                            updateDraft((prev) =>
+                              applyMerchantBusinessPatch(prev, { heroSubheadline: e.target.value })
+                            )
+                          }
+                          className="w-full rounded-xl border border-slate-600 bg-slate-900 p-3 text-sm text-white outline-none focus:border-amber-500"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="mb-1.5 block text-xs font-semibold text-slate-300">
+                          أو رابط صورة مباشرة (اختياري)
+                        </span>
+                        <input
+                          type="text"
+                          dir="ltr"
+                          value={draft.hero.image?.startsWith('data:') ? '' : draft.hero.image || ''}
+                          placeholder={
+                            draft.hero.image?.startsWith('data:')
+                              ? 'تم رفع صورة محلية مضغوطة ✓'
+                              : 'https://... أو assets/menu/hero.webp'
+                          }
+                          onChange={(e) =>
+                            updateDraft((prev) =>
+                              applyMerchantBusinessPatch(prev, { heroImage: e.target.value })
+                            )
+                          }
+                          className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-xs text-white placeholder-slate-400 outline-none focus:border-amber-500"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Business Contact & Delivery */}
+                <section className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5">
+                  <h3 className="text-base font-bold text-white">بيانات التواصل والتوصيل</h3>
+                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-semibold text-slate-300">اسم المحل</span>
+                      <input
+                        type="text"
+                        value={draft.business.name}
+                        onChange={(e) =>
+                          updateDraft((prev) =>
+                            applyMerchantBusinessPatch(prev, { name: e.target.value })
+                          )
+                        }
+                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-semibold text-slate-300">
+                        الاسم بالإنجليزية (للكارت واللوجو)
+                      </span>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={draft.business.latinName}
+                        onChange={(e) =>
+                          updateDraft((prev) =>
+                            applyMerchantBusinessPatch(prev, { latinName: e.target.value })
+                          )
+                        }
+                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-semibold text-slate-300">
+                        رقم واتساب الطلبات (بـ 20)
+                      </span>
+                      <input
+                        type="tel"
+                        dir="ltr"
+                        value={draft.business.whatsapp}
+                        onChange={(e) =>
+                          updateDraft((prev) =>
+                            applyMerchantBusinessPatch(prev, { whatsapp: e.target.value })
+                          )
+                        }
+                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white tabular-nums outline-none focus:border-amber-500"
+                      />
+                    </label>
+                    <label className="block sm:col-span-2">
+                      <span className="mb-1.5 block text-xs font-semibold text-slate-300">العنوان</span>
+                      <input
+                        type="text"
+                        value={draft.business.branchAddress}
+                        onChange={(e) =>
+                          updateDraft((prev) =>
+                            applyMerchantBusinessPatch(prev, { branchAddress: e.target.value })
+                          )
+                        }
+                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-semibold text-slate-300">
+                        مواعيد العمل (النص المعروض)
+                      </span>
+                      <input
+                        type="text"
+                        value={draft.business.workingHours.display}
+                        onChange={(e) =>
+                          updateDraft((prev) =>
+                            applyMerchantBusinessPatch(prev, {
+                              workingHoursDisplay: e.target.value,
+                            })
+                          )
+                        }
+                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                      />
+                    </label>
+
+                    {!isBooking && (
+                      <>
+                        <label className="block">
+                          <span className="mb-1.5 block text-xs font-semibold text-slate-300">
+                            سعر التوصيل الافتراضي ({draft.business.currencyLabel})
+                          </span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={draft.delivery.fee}
+                            onChange={(e) =>
+                              updateDraft((prev) =>
+                                applyMerchantBusinessPatch(prev, {
+                                  deliveryFee: Number(e.target.value),
+                                })
+                              )
+                            }
+                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white tabular-nums outline-none focus:border-amber-500"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="mb-1.5 block text-xs font-semibold text-slate-300">
+                            توصيل مجاني فوق
+                          </span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={draft.delivery.freeOver}
+                            onChange={(e) =>
+                              updateDraft((prev) =>
+                                applyMerchantBusinessPatch(prev, {
+                                  freeOver: Number(e.target.value),
+                                })
+                              )
+                            }
+                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white tabular-nums outline-none focus:border-amber-500"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="mb-1.5 block text-xs font-semibold text-slate-300">
+                            الحد الأدنى للطلب
+                          </span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={draft.delivery.minOrder}
+                            onChange={(e) =>
+                              updateDraft((prev) =>
+                                applyMerchantBusinessPatch(prev, {
+                                  minOrder: Number(e.target.value),
+                                })
+                              )
+                            }
+                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white tabular-nums outline-none focus:border-amber-500"
+                          />
+                        </label>
+                      </>
+                    )}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ==================== MENU & PHOTOS TAB ==================== */}
+            {tab === 'menu' && (
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-700/80 bg-[#1e293b] p-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleSaveDraft}
+                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-amber-500 px-4 text-xs font-bold text-slate-950 hover:bg-amber-400 sm:text-sm whitespace-nowrap"
+                    >
+                      <Save className="h-4 w-4" aria-hidden="true" />
+                      <span>حفظ وتطبيق المعاينة</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab('qr')}
+                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 text-xs font-semibold text-white hover:bg-slate-700 sm:text-sm whitespace-nowrap"
+                    >
+                      <FileJson className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                      <span>استيراد / تحميل ملف المنيو</span>
+                    </button>
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    الصور المرفوعة بتتضغط تلقائياً للمعاينة السريعة على جهازك
+                  </p>
+                </div>
+
+                {/* Add Item Card with Photo Upload */}
+                <form
+                  onSubmit={handleAddDraftItem}
+                  className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5"
+                >
+                  <h2 className="text-base font-bold text-white">
+                    {isBooking ? 'إضافة خدمة جديدة' : 'إضافة صنف جديد'}
+                  </h2>
+                  <div className="mt-4 flex flex-col gap-4 sm:flex-row">
+                    <button
+                      type="button"
+                      onClick={() => newItemUploadRef.current?.click()}
+                      className="flex h-24 w-24 shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-amber-500/50 bg-slate-900 text-amber-300 transition hover:bg-slate-800"
+                    >
+                      {newImage ? (
+                        <img
+                          src={resolveImageSrc(newImage)}
+                          alt="معاينة الصورة"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <>
+                          <ImagePlus className="h-6 w-6" aria-hidden="true" />
+                          <span className="mt-1 text-[10px] font-bold">
+                            {uploadingTarget === 'new-item' ? 'جاري...' : 'رفع صورة'}
+                          </span>
+                        </>
+                      )}
+                    </button>
+
+                    <div className="flex-1 space-y-3">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <input
+                          type="text"
+                          required
+                          value={newName}
+                          onChange={(e) => setNewName(e.target.value)}
+                          placeholder="اسم الصنف"
+                          className="min-h-[42px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white placeholder-slate-400 outline-none focus:border-amber-500"
+                        />
+                        <input
+                          type="number"
+                          required
+                          min={0}
+                          value={newPrice}
+                          onChange={(e) => setNewPrice(e.target.value)}
+                          placeholder={`السعر (${draft.business.currencyLabel})`}
+                          className="min-h-[42px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white placeholder-slate-400 tabular-nums outline-none focus:border-amber-500"
+                        />
+                        <select
+                          value={newCat}
+                          onChange={(e) => setNewCat(e.target.value)}
+                          className="min-h-[42px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                        >
+                          {draft.menu.categories.map((cat) => (
+                            <option key={cat.id} value={cat.id}>
+                              {cat.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="flex flex-col gap-3 sm:flex-row">
+                        <input
+                          type="text"
+                          value={newDesc}
+                          onChange={(e) => setNewDesc(e.target.value)}
+                          placeholder="وصف مختصر يفتح نفس العميل..."
+                          className="min-h-[42px] flex-1 rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white placeholder-slate-400 outline-none focus:border-amber-500"
+                        />
+                        <button
+                          type="submit"
+                          className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 px-5 text-sm font-bold text-amber-300 hover:bg-amber-500/25 whitespace-nowrap"
+                        >
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                          <span>إضافة للمسودة</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+
+                {/* Existing Items List */}
+                <section className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <h2 className="text-base font-bold text-white">
+                      الأصناف ({filteredDraftItems.length})
+                    </h2>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={menuCatFilter}
+                        onChange={(e) => setMenuCatFilter(e.target.value)}
+                        aria-label="فلترة حسب القسم"
+                        className="min-h-[40px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-xs font-semibold text-white outline-none focus:border-amber-500"
+                      >
+                        <option value="all">كل الأقسام</option>
+                        {draft.menu.categories.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name}
+                          </option>
+                        ))}
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() => setMissingPhotoOnly((v) => !v)}
+                        className={`min-h-[40px] cursor-pointer rounded-xl border px-3 text-xs font-bold transition whitespace-nowrap ${
+                          missingPhotoOnly
+                            ? 'border-amber-500/60 bg-amber-500/15 text-amber-300'
+                            : 'border-slate-600 bg-slate-900 text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        بدون صورة ({stats.itemsMissingImage})
+                      </button>
+
+                      <div className="relative w-full sm:w-52">
+                        <Search
+                          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                          aria-hidden="true"
+                        />
+                        <input
+                          type="search"
+                          value={menuQuery}
+                          onChange={(e) => setMenuQuery(e.target.value)}
+                          placeholder="ابحث..."
+                          className="min-h-[40px] w-full rounded-xl border border-slate-600 bg-slate-900 pr-9 pl-3 text-xs text-white placeholder-slate-400 outline-none focus:border-amber-500"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 space-y-3">
+                    {filteredDraftItems.map((item) => {
+                      const hasSizes = Array.isArray(item.sizes) && item.sizes.length > 0;
+                      const thumb = resolveImageSrc(item.image);
+                      const isUploading = uploadingTarget === item.id;
+
+                      return (
+                        <div
+                          key={item.id}
+                          className="rounded-xl border border-slate-700/80 bg-slate-900/60 p-3.5"
+                        >
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                            {/* Uploadable Thumbnail */}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                pendingUploadItemIdRef.current = item.id;
+                                itemUploadRef.current?.click();
+                              }}
+                              title="اضغط لرفع أو تغيير صورة الصنف"
+                              className="group relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-slate-600 bg-slate-950"
+                            >
+                              {thumb ? (
+                                <img
+                                  src={thumb}
+                                  alt={item.name}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <ImagePlus className="h-5 w-5 text-slate-500" aria-hidden="true" />
+                              )}
+                              <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-[10px] font-bold text-white opacity-0 transition group-hover:opacity-100">
+                                {isUploading ? '...' : 'تغيير'}
+                              </span>
+                            </button>
+
+                            <div className="min-w-0 flex-1 space-y-2">
+                              <input
+                                type="text"
+                                value={item.name}
+                                onChange={(e) =>
+                                  updateDraft((prev) =>
+                                    applyMerchantItemPatch(prev, item.id, { name: e.target.value })
+                                  )
+                                }
+                                aria-label={`اسم ${item.name}`}
+                                className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm font-bold text-white outline-none focus:border-amber-500"
+                              />
+                              <input
+                                type="text"
+                                value={item.desc}
+                                onChange={(e) =>
+                                  updateDraft((prev) =>
+                                    applyMerchantItemPatch(prev, item.id, { desc: e.target.value })
+                                  )
+                                }
+                                placeholder="وصف قصير للصنف"
+                                aria-label={`وصف ${item.name}`}
+                                className="min-h-[36px] w-full rounded-lg border border-slate-800 bg-slate-950/70 px-3 text-xs text-slate-300 outline-none focus:border-amber-500"
+                              />
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                              {!hasSizes && (
+                                <label className="flex items-center gap-1.5 text-xs text-slate-400">
+                                  <span>السعر</span>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    value={item.price}
+                                    onChange={(e) =>
+                                      updateDraft((prev) =>
+                                        applyMerchantItemPatch(prev, item.id, {
+                                          price: Number(e.target.value),
+                                        })
+                                      )
+                                    }
+                                    aria-label={`سعر ${item.name}`}
+                                    className="min-h-[40px] w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 text-center text-sm font-bold text-white tabular-nums outline-none focus:border-amber-500"
+                                  />
+                                </label>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateDraft((prev) =>
+                                    applyMerchantItemPatch(prev, item.id, {
+                                      soldOut: !item.soldOut,
+                                    })
+                                  )
+                                }
+                                className={`min-h-[40px] cursor-pointer rounded-lg border px-3 text-xs font-bold transition whitespace-nowrap ${
+                                  item.soldOut
+                                    ? 'border-red-500/40 bg-red-500/15 text-red-300'
+                                    : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                                }`}
+                              >
+                                {item.soldOut ? 'نفد' : 'متاح'}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  pendingUploadItemIdRef.current = item.id;
+                                  itemUploadRef.current?.click();
+                                }}
+                                aria-label={`رفع صورة لـ ${item.name}`}
+                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-amber-300 transition hover:border-amber-500/50"
+                              >
+                                <Upload className="h-4 w-4" aria-hidden="true" />
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateDraft((prev) => removeMerchantItem(prev, item.id))
+                                }
+                                aria-label={`حذف ${item.name}`}
+                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-400 transition hover:border-red-500/50 hover:text-red-400"
+                              >
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Multi-size prices */}
+                          {hasSizes && (
+                            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3">
+                              <span className="text-[11px] font-semibold text-amber-300">
+                                أسعار المقاسات:
+                              </span>
+                              {item.sizes!.map((sz) => (
+                                <label
+                                  key={sz.id}
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs"
+                                >
+                                  <span className="text-slate-300">{sz.label}</span>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    value={sz.price}
+                                    onChange={(e) =>
+                                      updateDraft((prev) =>
+                                        applyMerchantSizePricePatch(
+                                          prev,
+                                          item.id,
+                                          sz.id,
+                                          Number(e.target.value)
+                                        )
+                                      )
+                                    }
+                                    aria-label={`سعر ${item.name} - ${sz.label}`}
+                                    className="w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-center font-bold text-white tabular-nums outline-none focus:border-amber-500"
+                                  />
+                                  <span className="text-[10px] text-slate-400">
+                                    {draft.business.currencyLabel}
+                                  </span>
+                                </label>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    {filteredDraftItems.length === 0 && (
+                      <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-8 text-center text-sm text-slate-400">
+                        مفيش أصناف مطابقة للبحث أو الفلتر الحالي.
+                      </div>
+                    )}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ==================== QR & IMPORT/EXPORT TAB ==================== */}
+            {tab === 'qr' && (
+              <div className="space-y-6">
+                {/* Clear, Friendly Import & Export Guide */}
+                <section className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/15 text-amber-300">
+                      <FileJson className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-base font-bold text-white">
+                        الاستيراد والنسخ الاحتياطي لملف نشاطك (config.json)
+                      </h2>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                        كل بيانات نشاطك (الاسم، الواتساب، {nicheVocab.menuShort}، الأسعار، والصور المرفوعة) بتتجمع في ملف واحد اسمه{' '}
+                        <span dir="ltr" className="font-mono text-amber-300">
+                          config-{activeSample}.json
+                        </span>
+                        . تقدر تحفظه عندك أو تبعته لفريق SMH أو ترجع تستورده في أي وقت بضغطة واحدة.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <button
+                      type="button"
+                      onClick={() => importInputRef.current?.click()}
+                      className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-4 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/25 sm:text-sm whitespace-nowrap"
+                    >
+                      <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>استيراد ملف (.json)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadConfig}
+                      className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 text-xs font-bold text-slate-950 transition hover:bg-amber-400 sm:text-sm whitespace-nowrap"
+                    >
+                      <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>تحميل نسخة احتياطية</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await onResetConfig();
+                        setDirty(false);
+                        notify('تمت استعادة البيانات الأصلية بنجاح', 'ok');
+                      }}
+                      className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 text-xs font-semibold text-slate-200 transition hover:border-red-500/50 hover:text-red-300 sm:text-sm whitespace-nowrap"
+                    >
+                      <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>استعادة النسخة الأصلية</span>
+                    </button>
+                  </div>
+
+                  {/* Validation Errors on Import */}
+                  {importErrors.length > 0 && (
+                    <div className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 p-4">
+                      <p className="text-xs font-bold text-red-200 sm:text-sm">
+                        الملف اللي اخترته فيه ملاحظات محتاجة تتصلح الأول:
+                      </p>
+                      <ul className="mt-2 list-disc space-y-1 pr-5 text-xs text-red-100/90">
+                        {importErrors.map((err, i) => (
+                          <li key={i}>{err}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Safe Import Preview Before Overwriting */}
+                  {importPreview && (
+                    <div className="mt-4 rounded-xl border border-emerald-500/45 bg-emerald-500/10 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-bold text-emerald-200">
+                            الملف سليم وجاهز للاستيراد ✓ ({importPreview.fileName})
+                          </p>
+                          <p className="mt-1 text-xs text-emerald-100/90">
+                            النشاط: <strong>{importPreview.config.business.name}</strong> ·{' '}
+                            {importPreview.config.menu.categories.length} أقسام ·{' '}
+                            {importPreview.config.menu.items.length} صنف
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleConfirmImport}
+                            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-500 px-4 text-xs font-bold text-slate-950 hover:bg-emerald-400 whitespace-nowrap"
+                          >
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                            <span>تأكيد وتطبيق الملف</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setImportPreview(null)}
+                            className="min-h-[40px] cursor-pointer rounded-xl border border-slate-600 px-3 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+                          >
+                            إلغاء
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </section>
+
+                {/* QR Builder */}
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  <div className="space-y-5 lg:col-span-6">
+                    <div className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5">
+                      <h2 className="text-base font-bold text-white">
+                        كود QR خاص بـ «{draft.business.name}»
+                      </h2>
+                      <p className="mt-1 text-xs text-slate-400">
+                        {nicheVocab.qrBuilderDesc}
+                      </p>
+
+                      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <label className="block">
+                          <span className="mb-1.5 block text-xs font-semibold text-slate-300">
+                            مكان الاستخدام
+                          </span>
+                          <select
+                            value={qrSource}
+                            onChange={(e) =>
+                              setQrSource(e.target.value as 'qr_table' | 'qr_menu' | 'qr_flyer')
+                            }
+                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                          >
+                            <option value="qr_table">{nicheVocab.qrOptionPrimary}</option>
+                            <option value="qr_menu">{nicheVocab.qrOptionSecondary}</option>
+                            <option value="qr_flyer">{nicheVocab.qrOptionFlyer}</option>
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="mb-1.5 block text-xs font-semibold text-slate-300">
+                            {nicheVocab.qrUnitInputLabel}
+                          </span>
+                          <input
+                            type="text"
+                            disabled={qrSource !== 'qr_table'}
+                            value={tableNumber}
+                            onChange={(e) => {
+                              setTableNumber(e.target.value);
+                              onQrAction?.();
+                            }}
+                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white disabled:opacity-50 outline-none focus:border-amber-500"
+                          />
+                        </label>
+                      </div>
+
+                      <label className="mt-4 block">
+                        <span className="mb-1.5 block text-xs font-semibold text-slate-300">
+                          النص أسفل الكود
+                        </span>
+                        <input
+                          type="text"
+                          value={tableLabel}
+                          onChange={(e) => setTableLabel(e.target.value)}
+                          className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                        />
+                      </label>
+
+                      <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm text-slate-200">
+                        <input
+                          type="checkbox"
+                          checked={useBrandColor}
+                          onChange={(e) => setUseBrandColor(e.target.checked)}
+                          className="h-4 w-4 accent-amber-500"
+                        />
+                        <span>تلوين الكود بلون البراند الحالي</span>
+                      </label>
+
+                      <div className="mt-5 rounded-xl border border-slate-700 bg-slate-900/80 p-3">
+                        <span className="block text-[11px] font-semibold text-slate-400">
+                          الرابط داخل الكود:
+                        </span>
+                        <p dir="ltr" className="mt-1 break-all font-mono text-xs text-amber-300">
+                          {targetQrUrl}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={handleDownloadQrPng}
+                        disabled={!qrDataUrl}
+                        className="col-span-2 inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 text-sm font-bold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50 whitespace-nowrap"
+                      >
+                        <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>تحميل PNG عالي الجودة</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onQrAction?.();
+                          window.print();
+                        }}
+                        className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 text-xs font-bold text-white hover:bg-slate-700 sm:text-sm whitespace-nowrap"
+                      >
+                        <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>طباعة الكارت</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCopyQr}
+                        className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 text-xs font-bold text-white hover:bg-slate-700 sm:text-sm whitespace-nowrap"
+                      >
+                        {copiedQrUrl ? (
+                          <>
+                            <Check className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+                            <span>اتنسخ الرابط</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>نسخ الرابط</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Table Tent Preview */}
+                  <div className="flex items-start justify-center lg:col-span-6">
+                    <div
+                      id="qr-print-area"
+                      className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-8 text-center text-slate-900 shadow-2xl"
+                    >
+                      <p
+                        dir="ltr"
+                        className="text-xs font-bold tracking-[0.22em] text-slate-500 uppercase"
+                      >
+                        {draft.business.latinName}
+                      </p>
+                      <h3 className="mt-1 text-2xl font-black text-slate-950">
+                        {draft.business.name}
+                      </h3>
+                      {qrSource === 'qr_table' && tableNumber.trim() && (
+                        <div className="mt-2 inline-block rounded-full border border-slate-300 bg-slate-100 px-3.5 py-1 text-xs font-bold text-slate-800">
+                          {nicheVocab.qrBadgePrefix} {tableNumber.trim()}
+                        </div>
+                      )}
+                      <div className="mx-auto mt-5 flex aspect-square max-w-[240px] items-center justify-center rounded-2xl border border-slate-200 bg-white p-3">
+                        {qrDataUrl ? (
+                          <img
+                            src={qrDataUrl}
+                            alt={`QR Code لـ ${draft.business.name}`}
+                            className="h-full w-full object-contain"
+                          />
+                        ) : (
+                          <span className="text-xs text-slate-400">جاري تجهيز الكود...</span>
+                        )}
+                      </div>
+                      <p className="mt-4 text-sm font-bold text-slate-800">{tableLabel}</p>
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        {draft.business.city} · مدعوم بواسطة SMH Digital Solutions
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

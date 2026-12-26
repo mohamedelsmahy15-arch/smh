@@ -1,0 +1,773 @@
+{
+  "business": {
+    "mode": "order",
+    "name": "فَرِيد ستور",
+    "latinName": "FAREED DROP",
+    "tagline": "كاجوال مصري بخامات تقيلة وقَصّة صح.",
+    "description": "محل ملابس كاجوال وستريت وير في ستانلي، الإسكندرية — تيشرتات أوفرسايز، هوديز قطن 100%، وتوصيل سريع لحد باب بيتك.",
+    "businessType": "متجر ملابس كاجوال",
+    "city": "الإسكندرية",
+    "areaHighlight": "ستانلي",
+    "branchAddress": "ستانلي، شارع عبد السلام عارف — الإسكندرية (عنوان توضيحي)",
+    "whatsapp": "201000000000",
+    "phoneDisplay": "01000000000",
+    "currency": "EGP",
+    "currencyLabel": "ج",
+    "establishedYear": "2023",
+    "badgeNote": "مثال لمحل ملابس بثيم street-bold الجريء باستخدام نفس القالب.",
+    "workingHours": {
+      "timezone": "Africa/Cairo",
+      "display": "يومياً من 1 ظهراً حتى 11 مساءً",
+      "schedule": [
+        {
+          "day": 0,
+          "open": "13:00",
+          "close": "23:00"
+        },
+        {
+          "day": 1,
+          "open": "13:00",
+          "close": "23:00"
+        },
+        {
+          "day": 2,
+          "open": "13:00",
+          "close": "23:00"
+        },
+        {
+          "day": 3,
+          "open": "13:00",
+          "close": "23:00"
+        },
+        {
+          "day": 4,
+          "open": "13:00",
+          "close": "00:00"
+        },
+        {
+          "day": 5,
+          "open": "14:00",
+          "close": "00:00"
+        },
+        {
+          "day": 6,
+          "open": "13:00",
+          "close": "23:00"
+        }
+      ]
+    },
+    "social": {
+      "instagram": "https://instagram.com",
+      "facebook": "https://facebook.com",
+      "tiktok": "https://tiktok.com",
+      "mapUrl": "https://maps.google.com/?q=Stanley,Alexandria,Egypt"
+    },
+    "story": {
+      "eyebrow": "عن البراند",
+      "title": "خامات مصري تقيلة بتعيش غسلة ورا غسلة",
+      "paragraphs": [
+        "بنصمم وننفذ قطع كاجوال بسيطة وعملية بقطن مصري صافي وقصّة أوفرسايز مريحة.",
+        "الدفع عند الاستلام مع إمكانية المعاينة قبل ما تدفع — واستبدال مقاس سهل خلال 14 يوم."
+      ],
+      "quote": "البس الصح. ادفع عند الاستلام.",
+      "image": "assets/fashion/story.webp",
+      "imageAlt": "خامات قطن مصري تقيل بألوان موسمية من فَرِيد ستور",
+      "stats": [
+        {
+          "value": "100%",
+          "label": "قطن مصري ممشط"
+        },
+        {
+          "value": "14",
+          "label": "يوم استبدال مقاس"
+        },
+        {
+          "value": "24س",
+          "label": "شحن داخل الإسكندرية"
+        }
+      ]
+    }
+  },
+  "sections": [
+    "hero",
+    "trust",
+    "featured",
+    "offers",
+    "menu",
+    "reviews",
+    "story",
+    "delivery",
+    "faq"
+  ],
+  "theme": {
+    "preset": "street-bold",
+    "presets": {
+      "street-bold": {
+        "label": "جريء (ستريت)",
+        "layout": "street-bold",
+        "mode": "light",
+        "colors": {
+          "bg": "#fffae8",
+          "surface": "#ffffff",
+          "surfaceElevated": "#ffe375",
+          "line": "#18130d",
+          "ink": "#18130d",
+          "inkMuted": "#4a3f30",
+          "accent": "#d62317",
+          "accentHover": "#b3190f",
+          "accentInk": "#fffef7",
+          "secondary": "#18130d",
+          "danger": "#b91c1c",
+          "success": "#146c35",
+          "whatsapp": "#16a34a",
+          "whatsappInk": "#052010",
+          "heroVeil": "rgba(24, 19, 13, 0.85)"
+        },
+        "fonts": {
+          "display": "'Cairo', 'Readex Pro', sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Readex+Pro:wght@600;700&display=swap"
+        },
+        "radius": {
+          "card": "0px",
+          "button": "0px",
+          "input": "0px",
+          "tab": "0px"
+        }
+      },
+      "minimal-clean": {
+        "label": "مينيمال فاخر",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#faf9f7",
+          "surface": "#ffffff",
+          "surfaceElevated": "#f1efeb",
+          "line": "rgba(24, 24, 22, 0.12)",
+          "ink": "#181816",
+          "inkMuted": "#66645e",
+          "accent": "#181816",
+          "accentHover": "#32322d",
+          "accentInk": "#faf9f7",
+          "secondary": "#8b7355",
+          "danger": "#b42318",
+          "success": "#1f6a3d",
+          "whatsapp": "#1f7a44",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(24, 24, 22, 0.78)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif",
+          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Readex+Pro:wght@400;500;600&display=swap"
+        },
+        "radius": {
+          "card": "2px",
+          "button": "2px",
+          "input": "2px",
+          "tab": "0px"
+        }
+      },
+      "dark-grill": {
+        "label": "داكن فاخر",
+        "layout": "editorial",
+        "mode": "dark",
+        "colors": {
+          "bg": "#0b0a09",
+          "surface": "#151210",
+          "surfaceElevated": "#1d1916",
+          "line": "rgba(243, 236, 226, 0.14)",
+          "ink": "#f3ece2",
+          "inkMuted": "#a89d91",
+          "accent": "#d9541a",
+          "accentHover": "#e66227",
+          "accentInk": "#140c08",
+          "secondary": "#b5965f",
+          "danger": "#ef6652",
+          "success": "#4ab772",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(11, 10, 9, 0.96)"
+        },
+        "fonts": {
+          "display": "'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif",
+          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "4px",
+          "button": "4px",
+          "input": "4px",
+          "tab": "2px"
+        }
+      },
+      "alex-sea": {
+        "label": "بحر إسكندرية",
+        "layout": "editorial",
+        "mode": "light",
+        "colors": {
+          "bg": "#f5f2eb",
+          "surface": "#ffffff",
+          "surfaceElevated": "#eae4d7",
+          "line": "#d6cebe",
+          "ink": "#0d2436",
+          "inkMuted": "#465f73",
+          "accent": "#0f5c78",
+          "accentHover": "#0b465c",
+          "accentInk": "#ffffff",
+          "secondary": "#c2852a",
+          "danger": "#b43c2a",
+          "success": "#1c7c54",
+          "whatsapp": "#1f8a4c",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(10, 29, 44, 0.84)"
+        },
+        "fonts": {
+          "display": "'Amiri', 'Cairo', serif",
+          "body": "'IBM Plex Sans Arabic', 'Cairo', sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "12px",
+          "button": "8px",
+          "input": "8px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "alex-retro": {
+        "label": "كورنيش زمان",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#f7f0e3",
+          "surface": "#fffbf4",
+          "surfaceElevated": "#eee4d1",
+          "line": "#d8cab0",
+          "ink": "#1c3a32",
+          "inkMuted": "#5e665c",
+          "accent": "#b84426",
+          "accentHover": "#96341b",
+          "accentInk": "#fffaf2",
+          "secondary": "#c2923e",
+          "danger": "#a62626",
+          "success": "#266b47",
+          "whatsapp": "#1f8a4c",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(28, 58, 50, 0.78)"
+        },
+        "fonts": {
+          "display": "'Amiri', 'Cairo', serif",
+          "body": "'Cairo', 'IBM Plex Sans Arabic', sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;500;600;700;800&display=swap"
+        },
+        "radius": {
+          "card": "16px",
+          "button": "9999px",
+          "input": "10px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      }
+    }
+  },
+  "booking": {
+    "enabled": false,
+    "sectionTitle": "",
+    "sectionSubtitle": "",
+    "availableSlots": []
+  },
+  "announcement": {
+    "enabled": true,
+    "text": "توصيل مجاني لأي أوردر فوق 800 ج + خصم 10% بكود",
+    "code": "DROP10",
+    "ctaText": "شوف العروض",
+    "ctaTarget": "#offers"
+  },
+  "hero": {
+    "eyebrow": "كولكشن الشتاء · ستانلي، الإسكندرية",
+    "headline": "ستريت وير تقيل بقصّة أوفرسايز مضبوطة",
+    "subheadline": "عاين الأوردر قبل الدفع واطلب مقاسك مباشرة عبر واتساب في أقل من دقيقة.",
+    "image": "assets/fashion/hero.webp",
+    "imageAlt": "إطلالة ستريت وير بهودي أوفرسايز فحمي وبنطلون كارجو زيتي",
+    "primaryCta": "تسوّق الكولكشن",
+    "secondaryCta": "العروض والباكدج",
+    "trustNote": "استبدال مقاس مجاني خلال 14 يوم · كاش عند الاستلام",
+    "secondaryCtaTarget": "#offers"
+  },
+  "trustBar": [
+    {
+      "id": "f1",
+      "icon": "flame",
+      "title": "قطن تقيل",
+      "subtitle": "خامات 320–400 GSM"
+    },
+    {
+      "id": "f2",
+      "icon": "truck",
+      "title": "شحن سريع",
+      "subtitle": "خلال 24 ساعة في إسكندرية"
+    },
+    {
+      "id": "f3",
+      "icon": "banknote",
+      "title": "معاينة قبل الدفع",
+      "subtitle": "كاش عند الاستلام أو إنستاباي"
+    },
+    {
+      "id": "f4",
+      "icon": "clock",
+      "title": "استبدال سهل",
+      "subtitle": "خلال 14 يوم بدون تعقيد"
+    }
+  ],
+  "menu": {
+    "categories": [
+      {
+        "id": "hoodies",
+        "name": "هوديز وسويت شيرت",
+        "description": "ميلتون قطن تقيل مبطن.",
+        "bannerImage": "",
+        "bannerAlt": ""
+      },
+      {
+        "id": "tees",
+        "name": "تيشرتات أوفرسايز",
+        "description": "قطن سنجل جيرسي ثقيل.",
+        "bannerImage": "",
+        "bannerAlt": ""
+      },
+      {
+        "id": "pants",
+        "name": "بناطيل كارجو",
+        "description": "قصّة واسعة مريحة يومياً.",
+        "bannerImage": "",
+        "bannerAlt": ""
+      }
+    ],
+    "items": [
+      {
+        "id": "hoodie-black",
+        "categoryId": "hoodies",
+        "name": "هودي أوفرسايز فحمي",
+        "desc": "قطن 400 GSM مبطن بالكامل مع كابيشو مزدوج وخياطة قوية.",
+        "price": 750,
+        "image": "assets/fashion/hoodie-black.webp",
+        "imageAlt": "هودي أوفرسايز فحمي من قطن مصري تقيل",
+        "badge": "الأكثر مبيعاً",
+        "featured": true,
+        "soldOut": false,
+        "sizes": [
+          {
+            "id": "m",
+            "label": "M (ميديم)",
+            "price": 750
+          },
+          {
+            "id": "l",
+            "label": "L (لارج)",
+            "price": 750
+          },
+          {
+            "id": "xl",
+            "label": "XL (إكس لارج)",
+            "price": 750
+          }
+        ],
+        "addons": [
+          {
+            "id": "gift-box",
+            "label": "تغليف هدية",
+            "price": 45
+          },
+          {
+            "id": "extra-pin",
+            "label": "باكدج ستيكرز البراند",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "tee-cream",
+        "categoryId": "tees",
+        "name": "تيشرت بيسك أوف وايت",
+        "desc": "ياقة مقفولة ثابتة ما بتبوظش مع الغسيل، خامة تقيلة مش شفافة.",
+        "price": 380,
+        "image": "assets/fashion/tee-cream.webp",
+        "imageAlt": "تيشرت بيسك أوف وايت بقصة بوكسي مريحة",
+        "badge": "تريند",
+        "featured": true,
+        "soldOut": false,
+        "sizes": [
+          {
+            "id": "m",
+            "label": "M (ميديم)",
+            "price": 380
+          },
+          {
+            "id": "l",
+            "label": "L (لارج)",
+            "price": 380
+          },
+          {
+            "id": "xl",
+            "label": "XL (إكس لارج)",
+            "price": 380
+          }
+        ],
+        "addons": []
+      },
+      {
+        "id": "cargo-olive",
+        "categoryId": "pants",
+        "name": "بنطلون كارجو زيتي",
+        "desc": "جبردين قطن مرن مع جيوب جانبية ورباط عند الكاحل.",
+        "price": 690,
+        "image": "assets/fashion/cargo-olive.webp",
+        "imageAlt": "بنطلون كارجو زيتي بجيوب جانبية",
+        "badge": "جديد",
+        "featured": true,
+        "soldOut": false,
+        "sizes": [
+          {
+            "id": "32",
+            "label": "مقاس 32",
+            "price": 690
+          },
+          {
+            "id": "34",
+            "label": "مقاس 34",
+            "price": 690
+          },
+          {
+            "id": "36",
+            "label": "مقاس 36",
+            "price": 690
+          }
+        ],
+        "addons": []
+      },
+      {
+        "id": "sweat-navy",
+        "categoryId": "hoodies",
+        "name": "سويت شيرت كحلي",
+        "desc": "طبعة بارزة أمامية محدودة العدد.",
+        "price": 620,
+        "image": "assets/fashion/sweat-navy.webp",
+        "imageAlt": "سويت شيرت كحلي برقبة دائرية مبطن",
+        "badge": "",
+        "featured": false,
+        "soldOut": true,
+        "sizes": [],
+        "addons": []
+      }
+    ]
+  },
+  "offers": {
+    "sectionTitle": "باكدجات الدروب",
+    "sectionSubtitle": "وفّر في طقم كامل جاهز للخروج.",
+    "promoBanner": {
+      "eyebrow": "كود خصم",
+      "title": "خصم 10% على أول أوردر",
+      "desc": "استخدم كود DROP10 جوه السلة لأي أوردر فوق 500 ج.",
+      "code": "DROP10",
+      "image": "assets/fashion/bundle-winter.webp",
+      "imageAlt": "عروض وطقم الشتاء من فَرِيد ستور"
+    },
+    "promoCodes": [
+      {
+        "code": "DROP10",
+        "label": "خصم 10%",
+        "type": "percent",
+        "value": 10,
+        "minOrder": 500,
+        "active": true
+      }
+    ],
+    "combos": [
+      {
+        "id": "bundle-winter",
+        "name": "طقم الشتاء الكامل",
+        "desc": "هودي أوفرسايز فحمي + بنطلون كارجو زيتي + تيشرت بيسك.",
+        "price": 1590,
+        "originalPrice": 1820,
+        "badge": "وفر 230 ج",
+        "image": "assets/fashion/bundle-winter.webp",
+        "imageAlt": "طقم الشتاء الكامل: هودي وسويت شيرت وبنطلون كارجو",
+        "itemsIncluded": [
+          "هودي",
+          "بنطلون كارجو",
+          "تيشرت أوفرسايز"
+        ],
+        "expiresNote": "شحن مجاني جوه العرض"
+      }
+    ]
+  },
+  "delivery": {
+    "sectionTitle": "الشحن والاستلام",
+    "sectionSubtitle": "توصيل خلال 24 ساعة في الإسكندرية مع المعاينة قبل الدفع.",
+    "fee": 50,
+    "freeOver": 800,
+    "minOrder": 200,
+    "estimatedTime": "24 ساعة",
+    "pickupEnabled": true,
+    "pickupLabel": "استلام من الفرع",
+    "pickupNote": "ستانلي — متاح يومياً من 1 ظهراً",
+    "zones": [
+      {
+        "id": "stanley",
+        "name": "ستانلي / جليم",
+        "fee": 35,
+        "eta": "نفس اليوم",
+        "active": true
+      },
+      {
+        "id": "smouha",
+        "name": "سموحة",
+        "fee": 40,
+        "eta": "24 ساعة",
+        "active": true
+      },
+      {
+        "id": "sidi-bishr",
+        "name": "سيدي بشر / المنتزه",
+        "fee": 50,
+        "eta": "24 ساعة",
+        "active": true
+      },
+      {
+        "id": "cairo",
+        "name": "القاهرة والجيزة",
+        "fee": 70,
+        "eta": "2–3 أيام",
+        "active": true
+      }
+    ],
+    "paymentMethods": [
+      {
+        "id": "cash",
+        "label": "كاش عند الاستلام",
+        "sub": "معاينة قبل الدفع"
+      },
+      {
+        "id": "instapay",
+        "label": "إنستاباي",
+        "sub": "تحويل فوري"
+      }
+    ],
+    "mapEmbedUrl": "https://www.openstreetmap.org/export/embed.html?bbox=29.935%2C31.225%2C29.965%2C31.245&layer=mapnik&marker=31.235%2C29.95",
+    "mapDirectionsUrl": "https://maps.google.com/?q=Stanley,Alexandria,Egypt"
+  },
+  "whatsapp": {
+    "headerTitle": "طلب ملابس جديد",
+    "greeting": "أهلاً، عايز أطلب القطع دي:",
+    "includeUtm": true,
+    "floatingEnabled": true,
+    "floatingLabel": "اطلب على واتساب",
+    "floatingMessage": "أهلاً، عايز أستفسر عن المقاسات المتاحة",
+    "footerNote": "هنأكد عليك توفر المقاس وميعاد الشحن فوراً.",
+    "labels": {
+      "customer": "بيانات العميل",
+      "name": "الاسم",
+      "phone": "الموبايل",
+      "mode": "طريقة الاستلام",
+      "deliveryMode": "شحن",
+      "pickupMode": "استلام من الفرع",
+      "area": "المنطقة",
+      "address": "العنوان",
+      "payment": "الدفع",
+      "orderNote": "ملاحظة على المقاس",
+      "items": "القطع",
+      "size": "المقاس",
+      "addons": "إضافات",
+      "itemNote": "ملاحظة",
+      "subtotal": "المجموع الفرعي",
+      "discount": "الخصم",
+      "deliveryFee": "الشحن",
+      "free": "مجاني",
+      "total": "الإجمالي النهائي",
+      "source": "مصدر الزيارة"
+    }
+  },
+  "social_proof": {
+    "sectionTitle": "كلام العملاء",
+    "rating": "4.9",
+    "reviewCount": "بيانات توضيحية",
+    "disclaimer": "آراء تجريبية لعرض قالب الملابس.",
+    "reviews": [
+      {
+        "id": "f-r1",
+        "name": "مازن س.",
+        "area": "سموحة",
+        "rating": 5,
+        "order": "هودي أوفرسايز فحمي",
+        "text": "الخامة تقيلة بجد والقصّة مظبوطة جداً."
+      },
+      {
+        "id": "f-r2",
+        "name": "علي ر.",
+        "area": "القاهرة",
+        "rating": 5,
+        "order": "طقم الشتاء الكامل",
+        "text": "وصل في يومين وعاينت قبل ما أدفع."
+      }
+    ]
+  },
+  "faq": {
+    "sectionTitle": "أسئلة شائعة",
+    "items": [
+      {
+        "id": "fq1",
+        "question": "هل فيه معاينة قبل الدفع؟",
+        "answer": "أيوه تقدر تفتح الأوردر وتعاين الخامة والمقاس مع المندوب قبل الدفع."
+      },
+      {
+        "id": "fq2",
+        "question": "إيه سياسة الاستبدال؟",
+        "answer": "متاح استبدال المقاس خلال 14 يوم بشرط تكون القطعة بحالتها الأصلية."
+      }
+    ]
+  },
+  "ctaBanner": {
+    "headline": "الكمية محدودة — الحق مقاسك",
+    "subheadline": "اختار القطع واطلب مباشرة على واتساب.",
+    "buttonText": "تسوّق دلوقتي",
+    "image": "assets/fashion/bundle-winter.webp",
+    "imageAlt": "اطلب إطلالتك الآن من فَرِيد ستور"
+  },
+  "seo": {
+    "title": "فريد ستور | ستريت وير وكاجوال في الإسكندرية",
+    "description": "تيشرتات أوفرسايز وهوديز قطن 100% وبناطيل كارجو — معاينة قبل الدفع وشحن سريع.",
+    "keywords": "ملابس كاجوال اسكندرية, ستريت وير مصري, هودي أوفرسايز",
+    "ogImage": "assets/fashion/hero.webp",
+    "siteName": "فريد ستور",
+    "locale": "ar_EG",
+    "canonicalUrl": "",
+    "priceRange": "$$",
+    "servesCuisine": ""
+  },
+  "tracking": {
+    "metaPixelId": "",
+    "gaMeasurementId": "",
+    "tiktokPixelId": "",
+    "debug": false
+  },
+  "pwa": {
+    "name": "فريد ستور",
+    "shortName": "فريد",
+    "description": "متجر ملابس كاجوال وستريت وير.",
+    "themeColor": "#fffae8",
+    "backgroundColor": "#fffae8"
+  },
+  "ui": {
+    "navMenu": "المنتجات",
+    "navOffers": "الباكدجات",
+    "navDelivery": "الشحن",
+    "navReviews": "الآراء",
+    "cartLabel": "الشنطة",
+    "orderNow": "اطلب",
+    "addToOrder": "ضيف للشنطة",
+    "addButtonAria": "أضف للشنطة",
+    "soldOutLabel": "نفدت الكمية",
+    "featuredTitle": "الأكثر مبيعاً",
+    "featuredSubtitle": "القطع اللي بتخلص الأول.",
+    "menuTitle": "الكولكشن الكامل",
+    "menuSubtitle": "اختار القسم أو المقاس المناسب ليك.",
+    "searchPlaceholder": "دوّر عن هودي، تيشرت، كارجو...",
+    "clearSearch": "مسح البحث",
+    "noSearchResults": "مفيش قطع مطابقة",
+    "allCategories": "الكل",
+    "openNow": "مفتوح الآن",
+    "closedNow": "مغلق الآن",
+    "freeDeliveryRemainingPrefix": "فاضل لك",
+    "freeDeliveryRemainingSuffix": "على الشحن المجاني",
+    "freeDeliveryUnlocked": "الشحن مجاني 🎉",
+    "minOrderWarningPrefix": "أقل قيمة للطلب",
+    "cartEmptyTitle": "شنطتك فاضية",
+    "cartEmptyText": "اختار قطعك المفضلة من الكولكشن.",
+    "browseMenu": "شوف المنتجات",
+    "promoLabel": "كود الخصم",
+    "promoPlaceholder": "DROP10",
+    "promoApply": "تطبيق",
+    "promoRemove": "إزالة",
+    "promoInvalid": "الكود غير صالح",
+    "promoMinErrorPrefix": "الكود متاح لطلبات فوق",
+    "promoAppliedPrefix": "تم تطبيق خصم",
+    "stepCart": "الشنطة",
+    "stepDetails": "البيانات",
+    "stepReview": "المراجعة",
+    "continueToDetails": "كمّل بيانات الشحن",
+    "reviewOrder": "مراجعة رسالة واتساب",
+    "sendWhatsApp": "ابعت الطلب على واتساب",
+    "copyOrder": "نسخ الطلب",
+    "copiedOrder": "تم نسخ الطلب",
+    "savedInfoNotice": "تم ملء آخر عنوان محفوظ ليك تلقائياً",
+    "clearSavedInfo": "مسح البيانات المحفوظة",
+    "editCart": "تعديل الشنطة",
+    "editDetails": "تعديل البيانات",
+    "removeItem": "حذف",
+    "itemNotePlaceholder": "مثلاً: طولي 178 ووزني 75 كجم",
+    "orderNoteLabel": "ملاحظات الشحن (اختياري)",
+    "orderNotePlaceholder": "أنسب وقت لتواجدك",
+    "nameLabel": "الاسم",
+    "namePlaceholder": "اكتب اسمك",
+    "nameError": "اكتب اسمك",
+    "phoneLabel": "الموبايل",
+    "phonePlaceholder": "01xxxxxxxxx",
+    "phoneError": "رقم موبايل مصري غير صحيح",
+    "areaLabel": "المنطقة / المحافظة",
+    "areaPlaceholder": "اختار منطقتك",
+    "areaError": "اختار منطقة الشحن",
+    "addressLabel": "العنوان بالتفصيل",
+    "addressPlaceholder": "الشارع، العمارة، الشقة",
+    "addressError": "اكتب العنوان بالتفصيل",
+    "paymentLabel": "طريقة الدفع",
+    "subtotalLabel": "المجموع الفرعي",
+    "discountLabel": "الخصم",
+    "deliveryLabel": "الشحن",
+    "freeLabel": "مجاني",
+    "totalLabel": "الإجمالي",
+    "requiredSizeLabel": "اختار المقاس (مطلوب)",
+    "addonsLabel": "إضافات",
+    "modalNoteLabel": "ملاحظة على المقاس",
+    "modalClose": "إغلاق",
+    "addCombo": "ضيف الطقم",
+    "copyCode": "نسخ الكود",
+    "copiedCode": "اتنسخ",
+    "viewMap": "الخريطة",
+    "workingHoursTitle": "مواعيد الفرع",
+    "zonesTitle": "تكلفة الشحن",
+    "templateSwitchTitle": "معاينة سريعة لنظام القوالب",
+    "templateSwitchDesc": "نفس القالب يشتغل لمطعم أو كافيه أو ملابس أو عيادة.",
+    "demoBadgePrefix": "قالب نشط:",
+    "installApp": "ثبّت التطبيق",
+    "offlineBanner": "أنت غير متصل بالإنترنت.",
+    "bookNow": "احجز الآن",
+    "bookingDateLabel": "التاريخ",
+    "bookingTimeLabel": "الموعد",
+    "bookingDateError": "اختار التاريخ",
+    "bookingTimeError": "اختار الموعد",
+    "sendBooking": "تأكيد الحجز",
+    "copyBooking": "نسخ الحجز"
+  }
+}

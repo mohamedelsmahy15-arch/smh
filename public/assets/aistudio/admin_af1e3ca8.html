@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081c40">
+  <title>إعداد نموذج المطعم — أداة معاينة محلية</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { min-height: 100vh; background: #0b1220; }
+    .admin-wrap { width: min(920px, calc(100% - 30px)); margin: 34px auto 60px; display: grid; gap: 16px; }
+    .admin-card { padding: clamp(18px, 4vw, 30px); border: 1px solid rgba(255,255,255,.13); border-radius: 20px; background: #111c30; }
+    .admin-card h1, .admin-card h2 { margin: 0 0 10px; }
+    .admin-card p { margin: 0; color: #bcc7d8; }
+    .admin-toolbar { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 17px; }
+    .admin-toolbar button, .admin-toolbar a { min-height: 42px; padding: 8px 15px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: #1b2d4b; color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+    .admin-toolbar .gold { border-color: transparent; background: #e0ad50; color: #18140d; font-weight: 700; }
+    #configEditor { width: 100%; min-height: 62vh; margin-top: 12px; padding: 15px; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: #0b1220; color: #edf3fb; direction: ltr; text-align: left; font: 12px/1.65 Consolas, 'Cascadia Code', monospace; tab-size: 2; resize: vertical; }
+    #status { min-height: 22px; margin-top: 10px; color: #f3cd7d; font-size: 12px; }
+    .local-warning { padding: 12px 14px; border-inline-start: 3px solid #e0ad50; background: rgba(224,173,80,.08); color: #e8dfcf !important; font-size: 11px; }
+    code { direction: ltr; }
+  </style>
+</head>
+<body>
+  <header class="demo-banner"><span>SMH · تجهيز نسخة عرض المطعم</span><a href="index.html">رجوع إلى معاينة المطعم</a></header>
+  <main class="admin-wrap">
+    <section class="admin-card">
+      <span class="section-kicker">أداة داخلية للمعاينة</span>
+      <h1>جهّز نسخة مطعم جديدة من الإعدادات</h1>
+      <p>عدّل هوية المطعم، الأصناف، الأحجام، الإضافات، طرق الطلب، والأرقام. احفظ لمعاينة هذه النسخة على جهازك أو نزّل الإعدادات لتجهيز نسخة عميل.</p>
+      <div class="admin-toolbar"><button class="gold" id="saveBtn" type="button">تحقق واحفظ للمعاينة</button><button id="downloadBtn" type="button">نزّل إعدادات المطعم</button><button id="resetBtn" type="button">استرجع إعدادات النموذج</button><a href="index.html">افتح المعاينة</a></div>
+      <div id="status" role="status" aria-live="polite"></div>
+    </section>
+    <section class="admin-card">
+      <h2>إعدادات العرض بصيغة JSON</h2>
+      <p>تظل هذه الأداة محلية: الحفظ في هذا المتصفح فقط. لا توجد قاعدة بيانات أو حسابات مستخدمين أو حفظ لطلبات العملاء.</p>
+      <textarea id="configEditor" spellcheck="false" aria-label="ملف إعدادات العرض"></textarea>
+    </section>
+    <section class="admin-card"><p class="local-warning">هذه أداة إعداد وتجربة داخلية، وليست لوحة تشغيل إنتاجية. لا تضع فيها أسرارًا أو بيانات عملاء حقيقية، ولا تعرضها كميزة لوحة إدارة جاهزة ضمن الباقات.</p></section>
+  </main>
+  <script type="module">
+    const KEY = 'smh_offer_template_config_v2';
+    const editor = document.getElementById('configEditor');
+    const status = document.getElementById('status');
+    const show = (message) => { status.textContent = message; };
+    const validate = (value) => {
+      const cfg = JSON.parse(value);
+      if (!cfg.brand?.nameAr || !cfg.brand?.nameEn) throw new Error('أضف اسم المطعم بالعربية والإنجليزية.');
+      if (!Array.isArray(cfg.offers) || cfg.offers.length < 1) throw new Error('أضف صنفًا واحدًا على الأقل.');
+      if (!Array.isArray(cfg.serviceModes) || !cfg.serviceModes.some((mode) => mode.enabled)) throw new Error('فعّل طريقة طلب واحدة على الأقل.');
+      for (const item of cfg.offers) {
+        if (!item.id || !item.titleAr || !item.titleEn || !item.image) throw new Error(`راجع الاسم والصورة للصنف: ${item.id || 'بلا معرّف'}`);
+        for (const group of item.options || []) {
+          if (!group.id || !Array.isArray(group.choices) || !group.choices.length) throw new Error(`مجموعة اختيارات غير مكتملة في ${item.titleAr}.`);
+        }
+      }
+      return cfg;
+    };
+    async function load() {
+      const saved = localStorage.getItem(KEY);
+      if (saved) { editor.value = JSON.stringify(JSON.parse(saved), null, 2); return; }
+      const response = await fetch('config.json');
+      editor.value = JSON.stringify(await response.json(), null, 2);
+    }
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      try { const cfg = validate(editor.value); localStorage.setItem(KEY, JSON.stringify(cfg)); show('تم التحقق والحفظ لهذه المعاينة على المتصفح الحالي.'); }
+      catch (error) { show(`فيه حاجة محتاجة تصحيح: ${error.message}`); }
+    });
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      try {
+        const cfg = validate(editor.value); const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+        const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'config.json'; link.click(); URL.revokeObjectURL(link.href); show('تم تجهيز ملف الإعدادات للتنزيل.');
+      } catch (error) { show(`فيه حاجة محتاجة تصحيح: ${error.message}`); }
+    });
+    document.getElementById('resetBtn').addEventListener('click', async () => {
+      localStorage.removeItem(KEY); const response = await fetch('config.json'); editor.value = JSON.stringify(await response.json(), null, 2); show('تم استرجاع إعدادات النموذج.');
+    });
+    load().catch((error) => show(`تعذر تحميل الإعدادات: ${error.message}`));
+  </script>
+</body>
+</html>

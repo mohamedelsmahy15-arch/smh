@@ -1,0 +1,99 @@
+{
+  "brand": {
+    "nameAr": "وقيد",
+    "nameEn": "Waqid",
+    "typeAr": "مشويات على الفحم",
+    "typeEn": "Charcoal Grill",
+    "heroHeadlineAr": "من أول نظرة، لأول لقمة.",
+    "heroHeadlineEn": "From first glance to first bite.",
+    "taglineAr": "منيو واضح. اختيارات على مزاجك. وطلب تراجعه قبل الإرسال.",
+    "taglineEn": "A clear menu, choices made your way, and an order you can review.",
+    "heroEyebrowAr": "مشويات على الفحم · الإسكندرية",
+    "heroEyebrowEn": "Charcoal grill · Alexandria",
+    "heroImage": "../../projects/waqid/photos/hero.jpg",
+    "whatsapp": "201000000000",
+    "currencyAr": "ج.م",
+    "currencyEn": "EGP",
+    "primaryColor": "#DFAE50",
+    "bgColor": "#11100e",
+    "surfaceColor": "#1b1916"
+  },
+  "demo": true,
+  "serviceModes": [
+    { "id": "delivery", "enabled": true, "nameAr": "توصيل للبيت", "nameEn": "Delivery", "hintAr": "أضف عنوان التوصيل", "hintEn": "Add your delivery address", "fee": 30 },
+    { "id": "pickup", "enabled": true, "requireDetails": true, "nameAr": "استلام من الفرع", "nameEn": "Pickup", "hintAr": "حدد الفرع أو وقت الاستلام", "hintEn": "Choose a branch or pickup time", "fee": 0 },
+    { "id": "table", "enabled": true, "nameAr": "على الطاولة", "nameEn": "At the table", "hintAr": "أدخل رقم الطاولة", "hintEn": "Enter your table number", "fee": 0 }
+  ],
+  "offers": [
+    {
+      "id": "mixed-grill",
+      "catAr": "مشويات",
+      "catEn": "Grill",
+      "titleAr": "مشكل وقيد",
+      "titleEn": "Waqid Grill Mix",
+      "descAr": "تشكيلة مشويات على الفحم. اختار الحجم والإضافات اللي تحبها.",
+      "descEn": "A charcoal grill selection. Choose your preferred size and extras.",
+      "image": "../../projects/waqid/photos/mixed.jpg",
+      "options": [
+        { "id": "size", "nameAr": "الحجم", "nameEn": "Size", "type": "single", "priceMode": "replace", "required": true, "choices": [
+          { "id": "small", "nameAr": "صغير · يكفي فرد", "nameEn": "Small · serves one", "price": 260 },
+          { "id": "large", "nameAr": "كبير · يكفي فردين", "nameEn": "Large · serves two", "price": 480 }
+        ] },
+        { "id": "sides", "nameAr": "زوّد جنبها", "nameEn": "Add a side", "type": "multiple", "required": false, "choices": [
+          { "id": "salad", "nameAr": "سلطة بلدي", "nameEn": "Egyptian salad", "price": 40 },
+          { "id": "tahini", "nameAr": "طحينة", "nameEn": "Tahini", "price": 50 },
+          { "id": "bread", "nameAr": "عيش بلدي", "nameEn": "Baladi bread", "price": 10 }
+        ] }
+      ]
+    },
+    {
+      "id": "kofta",
+      "catAr": "مشويات",
+      "catEn": "Grill",
+      "titleAr": "كفتة بلدي",
+      "titleEn": "Kofta",
+      "descAr": "لحمة مفرومة بالسكينة، ملح وفلفل وبس.",
+      "descEn": "Hand-chopped beef with salt and pepper.",
+      "image": "../../projects/waqid/photos/kofta.jpg",
+      "options": [
+        { "id": "portion", "nameAr": "الكمية", "nameEn": "Portion", "type": "single", "priceMode": "replace", "required": true, "choices": [
+          { "id": "single", "nameAr": "سيخ واحد", "nameEn": "One skewer", "price": 220 },
+          { "id": "double", "nameAr": "سيخان", "nameEn": "Two skewers", "price": 410 }
+        ] },
+        { "id": "sides", "nameAr": "إضافات", "nameEn": "Extras", "type": "multiple", "required": false, "choices": [
+          { "id": "salad", "nameAr": "سلطة بلدي", "nameEn": "Egyptian salad", "price": 40 },
+          { "id": "rice", "nameAr": "أرز بالشعرية", "nameEn": "Rice with vermicelli", "price": 35 }
+        ] }
+      ]
+    },
+    {
+      "id": "kebab",
+      "catAr": "مشويات",
+      "catEn": "Grill",
+      "titleAr": "كباب لحم",
+      "titleEn": "Beef Kebab",
+      "descAr": "كباب لحم متبل ومشوي على الفحم، يُقدّم ساخنًا.",
+      "descEn": "Marinated beef kebab, grilled over charcoal and served hot.",
+      "image": "../../projects/waqid/photos/kebab.jpg",
+      "price": 260,
+      "options": []
+    },
+    {
+      "id": "mezze",
+      "catAr": "مقبلات",
+      "catEn": "Sides",
+      "titleAr": "طبق مقبلات",
+      "titleEn": "Mezze Plate",
+      "descAr": "اختار مقبلاتك من الخيارات المتاحة لإكمال وجبتك.",
+      "descEn": "Choose from the available mezze to complete your meal.",
+      "image": "../../projects/waqid/photos/mezze.jpg",
+      "options": [
+        { "id": "choice", "nameAr": "اختار المقبلات", "nameEn": "Choose your mezze", "type": "multiple", "required": true, "min": 1, "max": 2, "choices": [
+          { "id": "tahini", "nameAr": "طحينة", "nameEn": "Tahini", "price": 50 },
+          { "id": "baba", "nameAr": "بابا غنوج", "nameEn": "Baba ghanoush", "price": 55 },
+          { "id": "salad", "nameAr": "سلطة بلدي", "nameEn": "Egyptian salad", "price": 40 }
+        ] }
+      ]
+    }
+  ]
+}

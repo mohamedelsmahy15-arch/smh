@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كرانشي بايت | نموذج عرض حي تفاعلي — SMH Digital Solutions</title>
+<meta name="description" content="نموذج عرض حي تفاعلي لصفحة عروض ومنيو مطعم مع منشئ طلب واتساب تلقائي من تصميم SMH Digital Solutions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0907; --card:#18120e; --card2:#221913;
+  --gold:#f59e0b; --gold-l:#fcd34d; --fire:#ea580c;
+  --text:#faf5ef; --muted:#c4b5a5; --line:rgba(245,158,11,.22);
+  --green:#16a34a; --r:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px circle at 80% -10%,rgba(234,88,12,.18),transparent 55%),var(--bg);color:var(--text);font-family:'Cairo',system-ui,sans-serif;line-height:1.65;padding-bottom:92px}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font-family:inherit}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+
+/* Demo notice bar */
+.demo-bar{background:linear-gradient(90deg,#020D1E,#081C40);border-bottom:1px solid rgba(219,164,52,.4);padding:8px 14px;font-size:.82rem;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.demo-bar b{color:#FCD978}
+.demo-bar a{color:#FCD978;text-decoration:underline;font-weight:700}
+
+/* Header */
+header{position:sticky;top:0;z-index:40;background:rgba(13,9,7,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:66px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.2rem}
+.brand span{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--fire),var(--gold));color:#1a0d05;font-size:1.1rem}
+.cart-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--card2);border:1px solid var(--gold);color:var(--gold-l);font-weight:700;font-size:.88rem;cursor:pointer}
+
+/* Hero */
+.hero{padding:36px 0 28px}
+.hero-box{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center;background:linear-gradient(145deg,var(--card),#120c09);border:1px solid var(--line);border-radius:22px;padding:28px}
+.offer-tag{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(234,88,12,.2);border:1px solid rgba(234,88,12,.5);color:#fdba74;font-size:.8rem;font-weight:700;margin-bottom:10px}
+h1{font-size:clamp(1.7rem,3.4vw,2.6rem);line-height:1.2;margin:0 0 12px;font-weight:900}
+h1 em{font-style:normal;color:var(--gold-l)}
+.lead{color:var(--muted);font-size:1rem;margin:0 0 18px}
+.hero-price{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.hero-price strong{font-size:1.85rem;color:var(--gold-l)}
+.hero-price s{color:#8c7b6b;font-size:1.05rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:12px;border:0;font-weight:800;font-size:.95rem;cursor:pointer;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn-fire{background:linear-gradient(135deg,var(--fire),var(--gold));color:#1a0d05}
+.btn-wa{background:var(--green);color:#fff;width:100%}
+.hero-visual{background:radial-gradient(circle at 50% 45%,rgba(245,158,11,.25),transparent 65%),var(--card2);border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center}
+.hero-visual .big-emoji{font-size:4.2rem;line-height:1;display:block;margin-bottom:10px}
+.hero-visual p{margin:0;color:var(--muted);font-size:.9rem}
+@media(max-width:860px){.hero-box{grid-template-columns:1fr;padding:20px}}
+
+/* Tabs & Grid */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 20px}
+.tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:700;font-size:.88rem;cursor:pointer}
+.tab.on{background:var(--gold);color:#1a0d05;border-color:var(--gold)}
+
+.layout{display:grid;grid-template-columns:1.35fr .65fr;gap:22px;align-items:start}
+@media(max-width:940px){.layout{grid-template-columns:1fr}}
+
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:600px){.menu{grid-template-columns:1fr}}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px}
+.item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.item h3{margin:0;font-size:1.05rem;font-weight:800}
+.item .pr{color:var(--gold-l);font-weight:800;white-space:nowrap}
+.item p{margin:0;color:var(--muted);font-size:.85rem}
+.item .add{margin-top:auto;padding:9px 12px;border-radius:10px;border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.12);color:var(--gold-l);font-weight:800;cursor:pointer}
+.item .add:hover{background:var(--gold);color:#1a0d05}
+
+/* Order Builder Panel */
+.order-box{position:sticky;top:82px;background:var(--card);border:1px solid rgba(245,158,11,.45);border-radius:18px;padding:18px;display:grid;gap:12px}
+.order-box h2{margin:0;font-size:1.15rem}
+.cart-list{display:grid;gap:8px;max-height:240px;overflow-y:auto}
+.c-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card2);padding:8px 10px;border-radius:10px;font-size:.86rem}
+.qty{display:inline-flex;align-items:center;gap:6px}
+.qty button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:800;cursor:pointer}
+.total{display:flex;justify-content:space-between;font-size:1.1rem;font-weight:900;border-top:1px solid var(--line);padding-top:10px}
+.order-box input,.order-box textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:.88rem}
+.preview{background:#09140c;border:1px solid rgba(22,163,74,.45);border-radius:10px;padding:10px;font-size:.8rem;color:#bbf7d0;white-space:pre-wrap;display:none}
+.preview.show{display:block}
+
+/* Mobile sticky bar */
+.mbar{display:none;position:fixed;inset-inline:0;bottom:0;z-index:50;background:rgba(13,9,7,.95);border-top:1px solid var(--gold);padding:10px 16px;align-items:center;justify-content:space-between;gap:10px}
+@media(max-width:940px){.mbar{display:flex}}
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <span><b>نموذج عرض حي تفاعلي</b> — هذا مثال عملي لكيفية تحويل زائر الإعلان إلى طلب واتساب جاهز (تصميم SMH Digital Solutions).</span>
+  <a href="../../index.html#packages">← العودة لموقع SMH والباقات</a>
+</div>
+
+<header>
+  <div class="w nav">
+    <div class="brand"><span>🔥</span>كرانشي بايت <small style="font-size:.7rem;color:var(--muted);font-weight:600">(نموذج حي)</small></div>
+    <a class="cart-pill" href="#orderPanel">🛒 طلبك: <span id="topCount">0</span> (<span id="topTotal">0</span> ج.م)</a>
+  </div>
+</header>
+
+<main class="w">
+  <section class="hero">
+    <div class="hero-box">
+      <div>
+        <span class="offer-tag">🔥 عرض اللمة لفترة محدودة</span>
+        <h1>اطلب وجبتك في <em>30 ثانية</em> بدون انتظار رد</h1>
+        <p class="lead">اختر العرض أو الساندوتشات، وأرسل طلبك مكتوباً ومجهزاً مباشرة إلى واتساب المطعم بضغطة واحدة.</p>
+        <div class="hero-price">
+          <strong>295 ج.م</strong>
+          <s>360 ج.م</s>
+          <span style="color:#86efac;font-size:.88rem;font-weight:700">توفير 65 ج.م</span>
+        </div>
+        <button class="btn btn-fire" type="button" onclick="addItem('عرض اللمة (6 قطع كرانشي + بطاطس + كول سلو + لتر)',295)">+ أضف عرض اللمة لطلبك فوراً</button>
+      </div>
+      <div class="hero-visual">
+        <span class="big-emoji">🍗🍟🥤</span>
+        <strong style="display:block;font-size:1.1rem;margin-bottom:4px">عرض اللمة العائلي</strong>
+        <p>6 قطع دجاج مقرمش + 2 بطاطس كبيرة + 2 كول سلو + لتر مشروب غازي</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-cat="all">الكل</button>
+      <button class="tab" data-cat="offers">عروض التوفير</button>
+      <button class="tab" data-cat="sandwiches">ساندوتشات</button>
+      <button class="tab" data-cat="extras">إضافات ومشروبات</button>
+    </div>
+
+    <div class="layout">
+      <div class="menu" id="menuGrid"></div>
+
+      <aside class="order-box" id="orderPanel">
+        <h2>🛒 ملخص طلبك على واتساب</h2>
+        <div class="cart-list" id="cartList"><span style="color:var(--muted);font-size:.86rem">لم تختر أصنافاً بعد — اضغط (+ أضف) من المنيو.</span></div>
+        <div class="total"><span>الإجمالي</span><span id="totalVal">0 ج.م</span></div>
+        <input id="cName" type="text" placeholder="الاسم بالكامل">
+        <input id="cAddr" type="text" placeholder="العنوان بالتفصيل (المنطقة / الشارع)">
+        <textarea id="cNote" rows="2" placeholder="ملاحظات (سبايسي / بدون صوص...)"></textarea>
+        <button class="btn btn-wa" type="button" id="waBtn">📲 تجهيز وإرسال الطلب عبر واتساب</button>
+        <div class="preview" id="waPreview"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div class="mbar">
+  <div><b id="mCount">0 أصناف</b> · <span id="mTotal" style="color:var(--gold-l);font-weight:800">0 ج.م</span></div>
+  <a class="btn btn-fire" href="#orderPanel" style="padding:8px 16px;font-size:.85rem">إتمام الطلب ←</a>
+</div>
+
+<script>
+const ITEMS = [
+  {id:1, cat:'offers', name:'عرض اللمة (6 قطع + بطاطس + كول سلو + لتر)', desc:'أوفر وجبة لـ 3 أفراد بتوصيل سريع.', price:295},
+  {id:2, cat:'offers', name:'بوكس السنجل التوفير', desc:'3 قطع كرانشي + بطاطس + ريزو صغير + مشروب.', price:155},
+  {id:3, cat:'sandwiches', name:'ساندوتش سوبر كرانشي', desc:'صدر دجاج مقرمش + شيدر + تركي مدخن + صوص خاص.', price:115},
+  {id:4, cat:'sandwiches', name:'دبل زنجر حار', desc:'قطعتين دجاج حار + هالبينو + خس + صوص سبايسي.', price:135},
+  {id:5, cat:'extras', name:'ريزو كرانشي بقطع الدجاج', desc:'أرز متبل + قطع دجاج مقرمشة + صوص باربكيو.', price:95},
+  {id:6, cat:'extras', name:'بطاطس شيدر وهالبينو', desc:'بطاطس مقرمشة مغطاة بصوص الجبنة الشيدر.', price:55}
+];
+const cart = new Map();
+const grid = document.getElementById('menuGrid');
+
+function renderMenu(cat='all'){
+  grid.innerHTML = ITEMS.filter(x=>cat==='all'||x.cat===cat).map(x=>`
+    <article class="item">
+      <div class="item-top"><h3>${x.name}</h3><span class="pr">${x.price} ج.م</span></div>
+      <p>${x.desc}</p>
+      <button class="add" type="button" onclick="addItem('${x.name.replace(/'/g,"\\'")}',${x.price})">+ أضف للطلب</button>
+    </article>
+  `).join('');
+}
+
+window.addItem = (name, price) => {
+  const cur = cart.get(name) || {price, qty:0};
+  cur.qty += 1;
+  cart.set(name, cur);
+  renderCart();
+};
+window.chgQty = (name, d) => {
+  const cur = cart.get(name);
+  if(!cur) return;
+  cur.qty += d;
+  if(cur.qty <= 0) cart.delete(name);
+  renderCart();
+};
+
+function renderCart(){
+  const list = document.getElementById('cartList');
+  let count=0, total=0, html='';
+  cart.forEach((v,k)=>{
+    count += v.qty; total += v.qty * v.price;
+    html += `<div class="c-row"><span>${k}</span><div class="qty"><button type="button" onclick="chgQty('${k.replace(/'/g,"\\'")}',-1)">-</button><b>${v.qty}</b><button type="button" onclick="chgQty('${k.replace(/'/g,"\\'")}',1)">+</button></div></div>`;
+  });
+  list.innerHTML = html || '<span style="color:var(--muted);font-size:.86rem">لم تختر أصنافاً بعد — اضغط (+ أضف) من المنيو.</span>';
+  document.getElementById('totalVal').textContent = total + ' ج.م';
+  document.getElementById('topCount').textContent = count;
+  document.getElementById('topTotal').textContent = total;
+  document.getElementById('mCount').textContent = count + ' أصناف';
+  document.getElementById('mTotal').textContent = total + ' ج.م';
+}
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  b.classList.add('on');
+  renderMenu(b.dataset.cat);
+}));
+
+document.getElementById('waBtn').addEventListener('click',()=>{
+  const pv = document.getElementById('waPreview');
+  if(!cart.size){pv.textContent='اختر وجبة واحدة على الأقل لتجربة رسالة الواتساب.';pv.classList.add('show');return;}
+  let lines=['*طلب جديد — كرانشي بايت (نموذج SMH)*','-------------------'];
+  let total=0;
+  cart.forEach((v,k)=>{const sub=v.qty*v.price;total+=sub;lines.push(`• ${k} × ${v.qty} = ${sub} ج.م`);});
+  lines.push('-------------------',`*الإجمالي:* ${total} ج.م`);
+  const n=document.getElementById('cName').value.trim(), a=document.getElementById('cAddr').value.trim(), nt=document.getElementById('cNote').value.trim();
+  if(n) lines.push(`*الاسم:* ${n}`);
+  if(a) lines.push(`*العنوان:* ${a}`);
+  if(nt) lines.push(`*ملاحظات:* ${nt}`);
+  pv.textContent = '✅ هذه الرسالة الجاهزة التي ستصل لواتساب المطعم:\n\n' + lines.join('\n');
+  pv.classList.add('show');
+});
+
+renderMenu();
+</script>
+</body>
+</html>

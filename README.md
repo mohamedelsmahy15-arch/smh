@@ -1,11 +1,79 @@
-<div align="center">
+# نظام قوالب المطاعم والكافيهات — دليل التشغيل والنسخ (مصر والإسكندرية)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+نظام لاندينج بيدج احترافي قابل لإعادة الاستخدام لأي مطعم أو كافيه أو محل حلويات، يبدأ بنموذج **«وقيد» (WAQID)** للمشويات على الفحم، مع طلب مباشر عبر واتساب، سلة محفوظة محلياً، توصيل حسب المنطقة، ودعم كامل للـ PWA وSEO.
 
-  <h1>Built with AI Studio</h2>
+## هيكل المجلدات
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+```text
+/
+├── index.html                 # نقطة الدخول (RTL + SEO + Open Graph + PWA)
+├── config.json                # الملف الوحيد لبيانات النشاط والألوان والمنيو والأسعار
+├── config.example.json        # نسخة مرجعية معبأة ببيانات «وقيد» (مشويات)
+├── config.cafe.example.json   # مثال جاهز لنشاط مختلف (كافيه «سكّر وقهوة»)
+├── css/
+│   └── themes.css             # 3 ثيمات جاهزة (dark-grill, warm-street, light-cafe)
+├── js/
+│   ├── cart.js                # منطق السلة والخصم والتوصيل وlocalStorage (منفصل تماماً)
+│   ├── menu.js                # منطق البحث والفلترة والتسعير والأصناف النافدة
+│   ├── whatsapp.js            # التحقق من رقم الموبايل المصري وبناء رابط wa.me + UTM
+│   ├── hours.js               # حساب حالة «مفتوح الآن / مغلق» بتوقيت القاهرة
+│   ├── seo.js                 # توليد Meta / OG / Schema.org Restaurant + Menu
+│   └── tracking.js            # Meta Pixel وGoogle Analytics وTikTok Pixel من config
+├── public/
+│   ├── assets/aistudio/       # الصور الجاهزة للأصناف والهيرو
+│   ├── icon.svg               # أيقونة التطبيق SVG
+│   ├── pwa-192x192.png        # أيقونة أندرويد / كروم
+│   ├── pwa-512x512.png        # أيقونة شاشة التشغيل
+│   ├── pwa-maskable-512x512.png
+│   └── apple-touch-icon.png   # أيقونة iOS Safari
+├── src/                       # واجهة العرض والتفاعل (تقرأ كل شيء من config.json)
+├── image-prompts.md           # برومبتات توليد صور احترافية لكل صنف ناقص أو جديد
+└── README.md                  # هذا الدليل
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## إزاي تنسخ المشروع لنشاط جديد في 5 خطوات؟
 
-</div>
+1. **انسخ المجلد** باسم العميل الجديد.
+2. **افتح `config.json`** وغيّر البيانات التالية فقط (مش هتلمس أي كود):
+   - `business`: الاسم، الشعار النصي، الوصف، العنوان، رقم الواتساب (بصيغة `201xxxxxxxxx` من غير `+` أو صفر في الأول)، ساعات العمل، روابط السوشيال.
+   - `theme.preset`: اختر سطر واحد فقط من الثيمات الجاهزة:
+     - `"dark-grill"` — داكن فاخر (مشويات، ستيك، برجر جريل)
+     - `"warm-street"` — دافئ أحمر وأصفر (برجر، كشري، فطير، شاورما)
+     - `"light-cafe"` — فاتح هادئ (كافيهات، حلويات، مخبوزات)
+   - `menu`: الأقسام والأصناف والأسعار والأحجام الإلزامية (`sizes`) والإضافات المجانية أو المدفوعة (`addons`) وحالة النفاد (`soldOut`).
+   - `delivery`: رسوم التوصيل الافتراضية، حد التوصيل المجاني (`freeOver`: الافتراضي `300`)، أقل قيمة للطلب، وقائمة مناطق التوصيل بأسعارها ووقتها.
+   - `offers`: الكومبوهات وأكواد الخصم (`promoCodes`).
+   - `social_proof`: استبدل التقييمات التجريبية بآراء عملائك الحقيقيين.
+   - `tracking`: ضع أرقام `metaPixelId` أو `gaMeasurementId` أو `tiktokPixelId` عند التفعيل.
+   - `seo`: العنوان والوصف والكلمات المفتاحية وصورة المشاركة `ogImage`.
+3. **بدّل الصور**: ضع صور الأصناف الجديدة بصيغة WebP أو JPG (مقاس خفيف أقل من 200KB) داخل `public/assets/` وحدث مساراتها في `config.json`. لتوليد صور بنفس الستايل راجع `image-prompts.md`.
+4. **اختبر محلياً**:
+   ```bash
+   npm install
+   npm run dev
+   ```
+5. **اختبر التحويل الكامل لكافيه**: تقدر تنسخ محتوى `config.cafe.example.json` مكان `config.json` وتشوف القالب يتحول فوراً لكافيه بثيم `light-cafe`.
+
+## النشر على Netlify
+
+### الطريقة الأسرع (من GitHub):
+1. ارفع المجلد على Repository جديد في GitHub.
+2. ادخل على [Netlify](https://app.netlify.com) واختار **Add new site → Import an existing project**.
+3. اختر الـ Repo واضبط الإعدادات:
+   - **Build command**: `npm run build`
+   - **Publish directory**: `dist`
+4. اضغط **Deploy site**.
+
+### بعد النشر:
+- تقدر تغيّر **أي سعر أو عرض أو حالة صنف (`soldOut`)** بتعديل `config.json` ورفعه — وNetlify هيعيد النشر تلقائياً.
+- اختبر زر «ابعت الطلب على واتساب» من موبايلك وتأكد إن الرقم في `config.json → business.whatsapp` صحيح ومطابق لواتساب البيزنس.
+
+## ملاحظة حول التطوير لتطبيق موبايل (React Native / Flutter)
+
+منطق العمل بالكامل مفصول في ملفات JS نقية من غير أي اعتماد على المتصفح أو React:
+- `js/cart.js` — حساب السلة، الإضافات، الكوبونات، حد التوصيل المجاني، ورسوم المناطق.
+- `js/menu.js` — البحث باللغة العربية (توحيد الألف والتاء المربوطة والياء) والفلترة والتسعير.
+- `js/whatsapp.js` — التحقق من رقم الموبايل المصري، تتبع UTM، وتنسيق رسالة الواتساب.
+- `js/hours.js` — معرفة هل المطعم مفتوح أو مغلق بتوقيت القاهرة (`Africa/Cairo`).
+
+تقدر تنقل الملفات دي مباشرة لمشروع React Native أو تستخدمها كمرجع جاهز لتحويلها لـ Dart في Flutter.

@@ -1,0 +1,802 @@
+@font-face {
+    font-family: 'Nadara Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('./fonts/plex-ar-400.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Nadara Sans';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('./fonts/plex-ar-500.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Nadara Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('./fonts/plex-ar-600.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Nadara Sans';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('./fonts/plex-ar-700.woff2') format('woff2');
+}
+
+html,
+body,
+#root {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    background: var(--ds-page, #ffffff);
+}
+
+.nz {
+    --nz-mint: #12a47c;
+    --nz-mint-soft: #f1faf6;
+    --nz-mint-line: #dcede6;
+    --nz-ink: #0e2a22;
+    --nz-ink-2: #5b7770;
+    --nz-citrus: #ffb627;
+    font-family: 'Nadara Sans', -apple-system, 'Segoe UI', system-ui, sans-serif;
+    color: var(--nz-ink);
+    background: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 8px;
+}
+
+.nz * {
+    box-sizing: border-box;
+}
+
+.nz button,
+.nz input,
+.nz textarea {
+    font-family: inherit;
+}
+
+.nz :focus-visible {
+    outline: 2px solid var(--nz-mint);
+    outline-offset: 2px;
+}
+
+.nz-shell {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0 18px 24px;
+}
+
+.nz-progress {
+    height: 3px;
+    background: #eef5f2;
+    margin: 0 -18px 12px;
+    overflow: hidden;
+}
+
+.nz-progress span {
+    display: block;
+    height: 100%;
+    background: var(--nz-mint);
+    transition: width 0.25s ease;
+}
+
+.nz-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+}
+
+.nz-top .nz-pill {
+    margin-inline-start: auto;
+}
+
+.nz-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nz-wordmark {
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.nz-sample {
+    font-size: 11px;
+    font-weight: 500;
+    color: #0b7a5a;
+    background: var(--nz-mint-soft);
+    border: 1px solid var(--nz-mint-line);
+    border-radius: 999px;
+    padding: 3px 9px;
+}
+
+.nz-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 40px;
+    padding: 0 8px 0 4px;
+    margin-inline-start: -4px;
+    border: 0;
+    background: none;
+    color: var(--nz-ink);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.nz-back svg {
+    transform: scaleX(-1);
+}
+
+.nz-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.nz-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--nz-mint-line);
+    background: #ffffff;
+    color: var(--nz-ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.nz-pill.is-live {
+    background: var(--nz-mint);
+    border-color: var(--nz-mint);
+    color: #ffffff;
+}
+
+.nz-pill-count {
+    min-width: 14px;
+    text-align: center;
+}
+
+.nz-promise {
+    font-size: 15px;
+    line-height: 1.75;
+    color: #3d5a52;
+    margin: 12px 0 6px;
+    max-width: 34ch;
+}
+
+.nz-hours {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--nz-ink-2);
+    margin: 0 0 16px;
+}
+
+.nz-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--nz-mint);
+    box-shadow: 0 0 0 3px #e3f5ee;
+    flex: 0 0 auto;
+}
+
+.nz-hero {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 24px;
+    display: block;
+    margin-bottom: 18px;
+}
+
+.nz-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -18px 16px;
+    padding: 2px 18px 4px;
+}
+
+.nz-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.nz-tab {
+    flex: 0 0 auto;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--nz-mint-line);
+    background: #ffffff;
+    color: #4a6a61;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.nz-tab.is-on {
+    background: var(--nz-mint);
+    border-color: var(--nz-mint);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.nz-cards {
+    display: grid;
+    gap: 24px;
+}
+
+.nz-photo {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--nz-mint-soft);
+}
+
+.nz-photo img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+}
+
+.nz-card.is-out .nz-photo img {
+    filter: saturate(0.35) brightness(1.04);
+}
+
+.nz-badge {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-start: 12px;
+    background: var(--nz-citrus);
+    color: #3b2a05;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+}
+
+.nz-out {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    background: rgba(14, 42, 34, 0.86);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 999px;
+}
+
+.nz-card-body {
+    padding: 14px 4px 0;
+}
+
+.nz-card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.nz-dish {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.nz-price {
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.nz-desc {
+    margin: 6px 0 10px;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--nz-ink-2);
+}
+
+.nz-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+}
+
+.nz-chips li {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #2c6b58;
+    background: var(--nz-mint-soft);
+    border: 1px solid var(--nz-mint-line);
+    border-radius: 999px;
+    padding: 4px 10px;
+}
+
+.nz-add {
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-radius: 14px;
+    background: #eaf7f1;
+    color: #0b7a5a;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nz-add:hover {
+    background: #e1f3ea;
+}
+
+.nz-add:disabled {
+    background: #f4f6f5;
+    color: #a9b8b2;
+    cursor: not-allowed;
+}
+
+.nz-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--nz-mint);
+    color: #ffffff;
+    padding: 0 5px;
+}
+
+.nz-stepper button {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nz-stepper span {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.nz-fine {
+    font-size: 11.5px;
+    color: #93a8a1;
+    line-height: 1.8;
+    margin: 16px 0 0;
+}
+
+.nz-foot {
+    font-size: 11.5px;
+    color: #93a8a1;
+    line-height: 1.8;
+    margin: 28px 0 0;
+    text-align: center;
+}
+
+.nz-empty {
+    text-align: center;
+    padding: 44px 0 8px;
+}
+
+.nz-empty-title {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.nz-empty-text {
+    margin: 0;
+    font-size: 14px;
+    color: var(--nz-ink-2);
+}
+
+.nz-lines {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+}
+
+.nz-line {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 12px;
+    align-items: start;
+    background: #fbfdfc;
+    border-radius: 18px;
+    padding: 12px;
+}
+
+.nz-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    object-fit: cover;
+    display: block;
+}
+
+.nz-line-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.nz-line-name {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.nz-line-price {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.nz-line-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.nz-line-controls .nz-stepper {
+    width: auto;
+    height: 40px;
+    border-radius: 12px;
+}
+
+.nz-line-controls .nz-stepper button {
+    width: 32px;
+    height: 32px;
+}
+
+.nz-note-btn {
+    border: 0;
+    background: none;
+    padding: 6px 0;
+    min-height: 40px;
+    color: #2c6b58;
+    font-size: 12.5px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.nz-note-input {
+    width: 100%;
+    margin-top: 8px;
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid var(--nz-mint-line);
+    background: #ffffff;
+    padding: 0 12px;
+    font-size: 16px;
+    color: var(--nz-ink);
+}
+
+.nz-note-read {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: var(--nz-ink-2);
+}
+
+.nz-summary {
+    margin-top: 20px;
+    background: var(--nz-mint-soft);
+    border-radius: 20px;
+    padding: 16px 18px;
+}
+
+.nz-sum-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 0;
+    font-size: 13.5px;
+    color: #3d5a52;
+}
+
+.nz-sum-row.is-total {
+    margin-top: 6px;
+    padding-top: 11px;
+    border-top: 1px solid var(--nz-mint-line);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--nz-ink);
+}
+
+.nz-sum-note {
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.75;
+    color: var(--nz-ink-2);
+}
+
+.nz-primary {
+    display: block;
+    width: 100%;
+    height: 52px;
+    margin-top: 18px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--nz-mint);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nz-primary:active {
+    background: #0e8c69;
+}
+
+.nz-quiet {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: none;
+    padding: 16px 0 0;
+    color: var(--nz-ink-2);
+    font-size: 13.5px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.nz-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--nz-mint-soft);
+    border-radius: 16px;
+    padding: 6px;
+    margin-top: 14px;
+}
+
+.nz-seg button {
+    height: 46px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #4a6a61;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.nz-seg button.is-on {
+    background: var(--nz-mint);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.nz-branch {
+    background: #fbfdfc;
+    border: 1px solid var(--nz-mint-line);
+    border-radius: 16px;
+    padding: 13px 16px;
+    margin: 14px 0 0;
+}
+
+.nz-branch-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.nz-branch-sub {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--nz-ink-2);
+}
+
+.nz-field {
+    display: block;
+    margin-top: 16px;
+}
+
+.nz-label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--nz-ink-2);
+}
+
+.nz-label-pay {
+    margin-top: 22px;
+}
+
+.nz-field input,
+.nz-field textarea {
+    width: 100%;
+    height: 52px;
+    padding: 0 14px;
+    border: 1px solid #e3eeea;
+    border-radius: 14px;
+    background: #fbfdfc;
+    color: var(--nz-ink);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.nz-field textarea {
+    height: auto;
+    padding: 13px 14px;
+    resize: none;
+}
+
+.nz-field input::placeholder,
+.nz-field textarea::placeholder {
+    color: #a9b8b2;
+}
+
+.nz-field input:focus,
+.nz-field textarea:focus {
+    outline: none;
+    border-color: var(--nz-mint);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(18, 164, 124, 0.14);
+}
+
+.nz-field.is-bad input,
+.nz-field.is-bad textarea {
+    border-color: #d9544b;
+    background: #fff8f7;
+}
+
+.nz-error {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #c63c33;
+}
+
+.nz-pay {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.nz-pay-card {
+    text-align: start;
+    padding: 14px;
+    border: 1px solid #e3eeea;
+    border-radius: 16px;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.nz-pay-card.is-on {
+    border-color: var(--nz-mint);
+    background: var(--nz-mint-soft);
+    box-shadow: inset 0 0 0 1px var(--nz-mint);
+}
+
+.nz-pay-title {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nz-pay-sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--nz-ink-2);
+}
+
+.nz-review-lead {
+    margin: 16px 0 12px;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--nz-ink-2);
+}
+
+.nz-msg {
+    margin: 0;
+    padding: 18px;
+    border-radius: 20px;
+    background: var(--nz-mint-soft);
+    color: var(--nz-ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 2;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.nz-msg-note {
+    margin: 12px 0 0;
+}
+
+.nz-wa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 54px;
+    margin-top: 18px;
+    border-radius: 16px;
+    background: #0f8a46;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nz-review-links {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+}
+
+.nz-review-links .nz-quiet {
+    width: auto;
+}
+
+.nz-toast {
+    position: fixed;
+    inset-block-start: 14px;
+    inset-inline: 0;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--nz-ink);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 500;
+    z-index: 10;
+}
+
+@media (min-width: 768px) {
+    .nz-shell {
+        padding: 0 24px 32px;
+    }
+
+    .nz-progress {
+        margin-inline: -24px;
+    }
+
+    .nz-hero {
+        aspect-ratio: 2 / 1;
+    }
+}

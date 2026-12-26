@@ -1,0 +1,898 @@
+{
+  "business": {
+    "mode": "order",
+    "name": "جيلاتي الكورنيش",
+    "latinName": "GELATI EL CORNICHE",
+    "tagline": "تحلية الكورنيش على أصولها من محطة الرمل",
+    "description": "جيلاتي إسكندراني كريمي، فواكه مصرية فريش، وأفوجاتو إسبريسو بطابع كورنيش زمان الدافئ.",
+    "businessType": "محل جيلاتي وحلويات إسكندراني",
+    "city": "الإسكندرية",
+    "areaHighlight": "محطة الرمل والكورنيش",
+    "branchAddress": "ميدان محطة الرمل، كورنيش الإسكندرية (عنوان توضيحي للتجربة)",
+    "whatsapp": "201000000000",
+    "phoneDisplay": "01000000000",
+    "currency": "EGP",
+    "currencyLabel": "ج",
+    "establishedYear": "1972",
+    "badgeNote": "نسخة نموذجية بطابع كورنيش زمان — استبدل البيانات والصور الحقيقية عند التشغيل.",
+    "workingHours": {
+      "timezone": "Africa/Cairo",
+      "display": "يومياً من 1 الضهر لحد 2 بالليل",
+      "schedule": [
+        {
+          "day": 0,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 1,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 2,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 3,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 4,
+          "open": "12:00",
+          "close": "02:00"
+        },
+        {
+          "day": 5,
+          "open": "13:00",
+          "close": "02:00"
+        },
+        {
+          "day": 6,
+          "open": "12:00",
+          "close": "01:00"
+        }
+      ]
+    },
+    "social": {
+      "instagram": "https://instagram.com",
+      "facebook": "https://facebook.com",
+      "tiktok": "https://tiktok.com",
+      "mapUrl": "https://maps.google.com/?q=Raml+Station,Alexandria,Egypt"
+    },
+    "story": {
+      "eyebrow": "نوستالجيا إسكندرية",
+      "title": "خروجة الكورنيش ما بتكملش من غير كوباية جيلاتي أصيلة",
+      "paragraphs": [
+        "بطابع محطة الرمل الكلاسيكي، بنعمل كل دفعة جيلاتي يومياً بلبن طبيعي ومكسرات محمصة وفواكه موسمية مصرية من غير ألوان صناعية.",
+        "سواء عايز تبرد على قلبك وقت الغروب أو تطلب بوكس عيلة في البيت، بيوصلك مبرد بعناية وفي وقته."
+      ],
+      "quote": "حلاوة الكورنيش في كل معلقة.",
+      "image": "assets/gelato/sunset-box.webp",
+      "imageAlt": "بوكس جيلاتي مشكل بأربع نكهات على رخام أبيض مطل على البحر",
+      "stats": [
+        {
+          "value": "100%",
+          "label": "فواكه ولبن طبيعي"
+        },
+        {
+          "value": "25",
+          "label": "دقيقة توصيل مبرد"
+        },
+        {
+          "value": "1972",
+          "label": "وصفة إسكندرانية أصيلة"
+        }
+      ]
+    }
+  },
+  "sections": [
+    "hero",
+    "trust",
+    "featured",
+    "offers",
+    "menu",
+    "reviews",
+    "story",
+    "delivery",
+    "faq"
+  ],
+  "theme": {
+    "preset": "alex-retro",
+    "presets": {
+      "dark-grill": {
+        "label": "مشويات داكن",
+        "layout": "editorial",
+        "mode": "dark",
+        "colors": {
+          "bg": "#0b0a09",
+          "surface": "#151210",
+          "surfaceElevated": "#1d1916",
+          "line": "rgba(243, 236, 226, 0.14)",
+          "ink": "#f3ece2",
+          "inkMuted": "#a89d91",
+          "accent": "#d9541a",
+          "accentHover": "#e66227",
+          "accentInk": "#140c08",
+          "secondary": "#b5965f",
+          "danger": "#ef6652",
+          "success": "#4ab772",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(11, 10, 9, 0.96)"
+        },
+        "fonts": {
+          "display": "'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif",
+          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "4px",
+          "button": "4px",
+          "input": "4px",
+          "tab": "2px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "street-bold": {
+        "label": "جريء (ستريت)",
+        "layout": "street-bold",
+        "mode": "light",
+        "colors": {
+          "bg": "#fffae8",
+          "surface": "#ffffff",
+          "surfaceElevated": "#ffe375",
+          "line": "#18130d",
+          "ink": "#18130d",
+          "inkMuted": "#4a3f30",
+          "accent": "#d62317",
+          "accentHover": "#b3190f",
+          "accentInk": "#fffef7",
+          "secondary": "#18130d",
+          "danger": "#b91c1c",
+          "success": "#146c35",
+          "whatsapp": "#16a34a",
+          "whatsappInk": "#052010",
+          "heroVeil": "rgba(24, 19, 13, 0.85)"
+        },
+        "fonts": {
+          "display": "'Cairo', 'Readex Pro', sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Readex+Pro:wght@600;700&display=swap"
+        },
+        "radius": {
+          "card": "0px",
+          "button": "0px",
+          "input": "0px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "offers",
+          "menu",
+          "featured",
+          "trust",
+          "reviews",
+          "delivery",
+          "story",
+          "faq"
+        ]
+      },
+      "minimal-clean": {
+        "label": "مينيمال فاخر",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#faf9f7",
+          "surface": "#ffffff",
+          "surfaceElevated": "#f1efeb",
+          "line": "rgba(24, 24, 22, 0.12)",
+          "ink": "#181816",
+          "inkMuted": "#66645e",
+          "accent": "#181816",
+          "accentHover": "#32322d",
+          "accentInk": "#faf9f7",
+          "secondary": "#8b7355",
+          "danger": "#b42318",
+          "success": "#1f6a3d",
+          "whatsapp": "#1f7a44",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(24, 24, 22, 0.78)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif",
+          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Readex+Pro:wght@400;500;600&display=swap"
+        },
+        "radius": {
+          "card": "2px",
+          "button": "2px",
+          "input": "2px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "delivery",
+          "reviews",
+          "faq"
+        ]
+      },
+      "warm-street": {
+        "label": "ستريت فود دافئ",
+        "layout": "editorial",
+        "mode": "light",
+        "colors": {
+          "bg": "#fff7ec",
+          "surface": "#ffffff",
+          "surfaceElevated": "#ffeed6",
+          "line": "rgba(43, 22, 13, 0.14)",
+          "ink": "#2b160d",
+          "inkMuted": "#6e4d3d",
+          "accent": "#c8281d",
+          "accentHover": "#ad1f15",
+          "accentInk": "#fffaf3",
+          "secondary": "#c98600",
+          "danger": "#b91c1c",
+          "success": "#15803d",
+          "whatsapp": "#15803d",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(28, 12, 6, 0.9)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'Cairo', sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Readex+Pro:wght@500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "12px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "8px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "light-cafe": {
+        "label": "كافيه هادئ",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#f8f4ee",
+          "surface": "#ffffff",
+          "surfaceElevated": "#efe9df",
+          "line": "rgba(35, 31, 27, 0.12)",
+          "ink": "#231f1b",
+          "inkMuted": "#695f56",
+          "accent": "#4d6150",
+          "accentHover": "#3f5042",
+          "accentInk": "#faf8f4",
+          "secondary": "#9e774e",
+          "danger": "#c24136",
+          "success": "#2e6f46",
+          "whatsapp": "#1d7a42",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(26, 22, 18, 0.88)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'Tajawal', sans-serif",
+          "body": "'Tajawal', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap"
+        },
+        "radius": {
+          "card": "14px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "10px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "alex-sea": {
+        "label": "بحر إسكندرية",
+        "layout": "editorial",
+        "mode": "light",
+        "colors": {
+          "bg": "#f5f2eb",
+          "surface": "#ffffff",
+          "surfaceElevated": "#eae4d7",
+          "line": "#d6cebe",
+          "ink": "#0d2436",
+          "inkMuted": "#465f73",
+          "accent": "#0f5c78",
+          "accentHover": "#0b465c",
+          "accentInk": "#ffffff",
+          "secondary": "#c2852a",
+          "danger": "#b43c2a",
+          "success": "#1c7c54",
+          "whatsapp": "#1f8a4c",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(10, 29, 44, 0.84)"
+        },
+        "fonts": {
+          "display": "'Amiri', 'Cairo', serif",
+          "body": "'IBM Plex Sans Arabic', 'Cairo', sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "12px",
+          "button": "8px",
+          "input": "8px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "alex-retro": {
+        "label": "كورنيش زمان",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#f7f0e3",
+          "surface": "#fffbf4",
+          "surfaceElevated": "#eee4d1",
+          "line": "#d8cab0",
+          "ink": "#1c3a32",
+          "inkMuted": "#5e665c",
+          "accent": "#b84426",
+          "accentHover": "#96341b",
+          "accentInk": "#fffaf2",
+          "secondary": "#c2923e",
+          "danger": "#a62626",
+          "success": "#266b47",
+          "whatsapp": "#1f8a4c",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(28, 58, 50, 0.78)"
+        },
+        "fonts": {
+          "display": "'Amiri', 'Cairo', serif",
+          "body": "'Cairo', 'IBM Plex Sans Arabic', sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;500;600;700;800&display=swap"
+        },
+        "radius": {
+          "card": "16px",
+          "button": "9999px",
+          "input": "10px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      }
+    }
+  },
+  "booking": {
+    "enabled": false,
+    "sectionTitle": "احجز موعدك",
+    "sectionSubtitle": "اختار الخدمة واليوم والوقت المناسب ليك.",
+    "availableSlots": [],
+    "specialistLabel": "مع",
+    "durationLabel": "المدة"
+  },
+  "announcement": {
+    "enabled": true,
+    "text": "بوكس غروب الكورنيش بخصم 15% بكود",
+    "code": "SUNSET15",
+    "ctaText": "اطلب البوكس",
+    "ctaTarget": "#offers"
+  },
+  "hero": {
+    "eyebrow": "محطة الرمل · كورنيش الإسكندرية",
+    "headline": "جيلاتي إسكندراني كريمي بطعم الصيف والغروب على البحر",
+    "subheadline": "فستق محمص، مانجا وفراولة فريش، وافل لوتس دافي، وأفوجاتو إسبريسو — توصيل مبرد لحد بابك.",
+    "image": "assets/gelato/hero.webp",
+    "imageAlt": "كاسات جيلاتي فستق ومانجا وقت الغروب على كورنيش الإسكندرية وقلعة قايتباي",
+    "primaryCta": "اطلب دلوقتي",
+    "secondaryCta": "شوف النكهات",
+    "secondaryCtaTarget": "#menu",
+    "trustNote": "توصيل مبرد داخل إسكندرية · صور توضيحية للعرض"
+  },
+  "trustBar": [
+    {
+      "id": "natural",
+      "icon": "shield",
+      "title": "طبيعي 100%",
+      "subtitle": "بدون ألوان أو نكهات صناعية"
+    },
+    {
+      "id": "cold",
+      "icon": "truck",
+      "title": "توصيل مبرد",
+      "subtitle": "عبوات حرارية تحفظ القوام"
+    },
+    {
+      "id": "fresh",
+      "icon": "flame",
+      "title": "تحضير يومي",
+      "subtitle": "دفعات طازة كل صباح"
+    },
+    {
+      "id": "fast",
+      "icon": "clock",
+      "title": "تأكيد فوري",
+      "subtitle": "عبر واتساب في ثواني"
+    }
+  ],
+  "menu": {
+    "categories": [
+      {
+        "id": "scoops",
+        "name": "جيلاتي وكوكتيل",
+        "description": "نكهات إسكندرانية كريمية وفريش."
+      },
+      {
+        "id": "warm",
+        "name": "وافل وأفوجاتو",
+        "description": "دافي وبارد في لقمة واحدة."
+      }
+    ],
+    "items": [
+      {
+        "id": "pistachio-gelato",
+        "categoryId": "scoops",
+        "name": "جيلاتي فستق محمص",
+        "desc": "كريمة فستق محمص أصيل مع رشّة مكسرات مجروشة في كاس كلاسيك.",
+        "price": 85,
+        "image": "assets/gelato/pistachio.webp",
+        "imageAlt": "جيلاتي فستق محمص في كاس زجاجي كلاسيكي",
+        "badge": "الأكثر طلباً",
+        "featured": true,
+        "sizes": [
+          {
+            "id": "1",
+            "label": "بولة واحدة",
+            "price": 55
+          },
+          {
+            "id": "2",
+            "label": "بولتين",
+            "price": 85
+          },
+          {
+            "id": "tub",
+            "label": "عبوة نص كيلو",
+            "price": 240
+          }
+        ],
+        "addons": [
+          {
+            "id": "waffle-cone",
+            "label": "بسكويت وافل مقرمش",
+            "price": 15,
+            "image": "assets/gelato/lotus-waffle.webp"
+          },
+          {
+            "id": "pistachio-top",
+            "label": "فستق مجروش زيادة",
+            "price": 20,
+            "image": "assets/gelato/pistachio.webp"
+          },
+          {
+            "id": "less-sugar",
+            "label": "بدون صوص إضافي",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "mango-berry",
+        "categoryId": "scoops",
+        "name": "كوكتيل مانجا وفراولة",
+        "desc": "طبقات سوربيه مانجا عويس طبيعي مع فراولة فريش ونعناع.",
+        "price": 75,
+        "image": "assets/gelato/mango-berry.webp",
+        "imageAlt": "كوكتيل مانجا وفراولة فريش في كاس كلاسيكي",
+        "badge": "منعش",
+        "featured": true,
+        "addons": [
+          {
+            "id": "extra-fruit",
+            "label": "قطع فاكهة فريش زيادة",
+            "price": 20,
+            "image": "assets/gelato/mango-berry.webp"
+          },
+          {
+            "id": "mint-leaf",
+            "label": "نعناع فريش",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "lotus-waffle",
+        "categoryId": "warm",
+        "name": "وافل لوتس وكراميل",
+        "desc": "وافل بلجيكي دافي مع بولة فانيليا كريمي وصوص كراميل وبسكويت لوتس.",
+        "price": 110,
+        "image": "assets/gelato/lotus-waffle.webp",
+        "imageAlt": "وافل ذهبي مع جيلاتي فانيليا وصوص كراميل وبسكويت مطحون",
+        "badge": "جديد",
+        "featured": true,
+        "addons": [
+          {
+            "id": "extra-scoop",
+            "label": "بولة جيلاتي فستق زيادة",
+            "price": 40,
+            "image": "assets/gelato/pistachio.webp"
+          },
+          {
+            "id": "shot-espresso",
+            "label": "شوت إسبريسو دافي جنبها",
+            "price": 35,
+            "image": "assets/gelato/affogato.webp"
+          }
+        ]
+      },
+      {
+        "id": "affogato",
+        "categoryId": "warm",
+        "name": "أفوجاتو إسبريسو",
+        "desc": "بولة فانيليا مدغشقر غرقانة في شوت إسبريسو سخن منتحضر وقت الطلب.",
+        "price": 90,
+        "image": "assets/gelato/affogato.webp",
+        "imageAlt": "صب إسبريسو ساخن فوق جيلاتي فانيليا في كاس زجاجي",
+        "badge": "مزاج",
+        "featured": true,
+        "addons": [
+          {
+            "id": "double-shot",
+            "label": "دبل إسبريسو",
+            "price": 20,
+            "image": "assets/gelato/affogato.webp"
+          },
+          {
+            "id": "caramel-drizzle",
+            "label": "لمسة كراميل خفيفة",
+            "price": 15,
+            "image": "assets/gelato/lotus-waffle.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "offers": {
+    "sectionTitle": "بوكسات الغروب واللّمة",
+    "sectionSubtitle": "مشاركة حلوة لعيلتك وأصحابك — بتوصلك مبردة.",
+    "promoBanner": {
+      "eyebrow": "عرض الكورنيش",
+      "title": "خصم 15% على بوكس الغروب",
+      "desc": "استخدم كود SUNSET15 داخل السلة لأي طلب فوق 250 ج واستمتع بـ 4 نكهات طازة.",
+      "code": "SUNSET15",
+      "image": "assets/gelato/sunset-box.webp",
+      "imageAlt": "بوكس أربع نكهات جيلاتي إسكندراني مع بسكويت وافل"
+    },
+    "promoCodes": [
+      {
+        "code": "SUNSET15",
+        "label": "خصم 15% على بوكس الغروب",
+        "type": "percent",
+        "value": 15,
+        "minOrder": 250,
+        "active": true
+      }
+    ],
+    "combos": [
+      {
+        "id": "combo-sunset",
+        "name": "بوكس غروب الكورنيش",
+        "desc": "4 عبوات جيلاتي (فستق + مانجا + فراولة + شوكولاتة دارك) + 4 أقماع وافل كرسبي.",
+        "price": 340,
+        "originalPrice": 410,
+        "badge": "وفر 70 ج",
+        "image": "assets/gelato/sunset-box.webp",
+        "imageAlt": "بوكس غروب الكورنيش: أربع نكهات جيلاتي وبسكويت وافل",
+        "itemsIncluded": [
+          "4 نكهات جيلاتي طبيعي",
+          "4 بسكويت وافل",
+          "عبوة تبريد حرارية"
+        ],
+        "expiresNote": "متاح يومياً طوال اليوم"
+      }
+    ]
+  },
+  "delivery": {
+    "sectionTitle": "التوصيل المبرد وساعات العمل",
+    "sectionSubtitle": "بنوصل مبرد من محطة الرمل لأغلب أحياء إسكندرية.",
+    "fee": 30,
+    "freeOver": 300,
+    "minOrder": 100,
+    "estimatedTime": "30–45 دقيقة",
+    "pickupEnabled": true,
+    "pickupLabel": "استلام من الفرع",
+    "pickupNote": "سموحة — جاهز خلال 25 دقيقة تقريباً",
+    "zones": [
+      {
+        "id": "smouha",
+        "name": "سموحة",
+        "fee": 25,
+        "eta": "25–35 دقيقة",
+        "active": true
+      },
+      {
+        "id": "sidi-bishr",
+        "name": "سيدي بشر",
+        "fee": 30,
+        "eta": "35–45 دقيقة",
+        "active": true
+      },
+      {
+        "id": "stanley",
+        "name": "ستانلي",
+        "fee": 30,
+        "eta": "30–40 دقيقة",
+        "active": true
+      },
+      {
+        "id": "montaza",
+        "name": "المنتزه",
+        "fee": 40,
+        "eta": "40–55 دقيقة",
+        "active": true
+      },
+      {
+        "id": "agami",
+        "name": "العجمي",
+        "fee": 50,
+        "eta": "50–70 دقيقة",
+        "active": true
+      }
+    ],
+    "paymentMethods": [
+      {
+        "id": "cash",
+        "label": "كاش عند الاستلام",
+        "sub": "ادفع للمندوب أول ما الأوردر يوصلك"
+      },
+      {
+        "id": "instapay",
+        "label": "إنستاباي",
+        "sub": "تحويل قبل التحرك من الفرع"
+      }
+    ],
+    "mapEmbedUrl": "https://www.openstreetmap.org/export/embed.html?bbox=29.89%2C31.19%2C29.93%2C31.21&layer=mapnik",
+    "mapDirectionsUrl": "https://maps.google.com/?q=Raml+Station,Alexandria,Egypt"
+  },
+  "whatsapp": {
+    "headerTitle": "طلب جديد",
+    "greeting": "أهلاً، عايز أطلب الأوردر ده:",
+    "includeUtm": true,
+    "floatingEnabled": true,
+    "floatingLabel": "اطلب على واتساب",
+    "floatingMessage": "أهلاً، عايز أستفسر عن المنيو والتوصيل",
+    "footerNote": "هنأكد عليك الوقت والتفاصيل فور استلام الرسالة.",
+    "labels": {
+      "customer": "بيانات العميل",
+      "name": "الاسم",
+      "phone": "الموبايل",
+      "mode": "طريقة الاستلام",
+      "deliveryMode": "توصيل",
+      "pickupMode": "استلام من الفرع",
+      "area": "المنطقة",
+      "address": "العنوان",
+      "payment": "الدفع",
+      "orderNote": "ملاحظة على الطلب",
+      "items": "الأصناف",
+      "size": "الحجم",
+      "addons": "إضافات",
+      "itemNote": "ملاحظة",
+      "subtotal": "المجموع الفرعي",
+      "discount": "الخصم",
+      "deliveryFee": "التوصيل",
+      "free": "مجاني",
+      "total": "الإجمالي النهائي",
+      "source": "مصدر الزيارة",
+      "service": "الخدمة",
+      "date": "التاريخ المفضل",
+      "time": "الموعد المفضل"
+    }
+  },
+  "social_proof": {
+    "sectionTitle": "آراء أهل إسكندرية",
+    "rating": "4.9",
+    "reviewCount": "نموذج آراء توضيحي",
+    "disclaimer": "الأسماء والتقييمات التالية نموذجية للعرض فقط.",
+    "reviews": [
+      {
+        "id": "g1",
+        "name": "دينا م.",
+        "area": "جليم",
+        "rating": 5,
+        "order": "جيلاتي فستق + بوكس الغروب",
+        "text": "وصل ماسك نفسه ومتجمد مظبوط رغم الحر، وطعم الفستق طبيعي ومش مسكر زيادة."
+      },
+      {
+        "id": "g2",
+        "name": "يوسف ح.",
+        "area": "محطة الرمل",
+        "rating": 5,
+        "order": "أفوجاتو إسبريسو",
+        "text": "فكرة إني أطلب تحلية سريعة على واتساب من غير أي أبلكيشن بتسهل الدنيا جداً."
+      }
+    ]
+  },
+  "faq": {
+    "sectionTitle": "أسئلة شائعة",
+    "items": [
+      {
+        "id": "gf1",
+        "question": "إزاي الجيلاتي بيوصل من غير ما يسيح؟",
+        "answer": "كل طلب بيتعبأ في عبوة حرارية مبردة تحفظ القوام لحد 45 دقيقة."
+      },
+      {
+        "id": "gf2",
+        "question": "فيه نكهات بدون سكر مضاف؟",
+        "answer": "تقدر تطلب سوربيه الفاكهة الطبيعية بدون صوصات إضافية من اختيارات الصنف."
+      }
+    ]
+  },
+  "ctaBanner": {
+    "headline": "تحب تحلي وقت الغروب النهاردة؟",
+    "subheadline": "اطلب نكهتك المفضلة من جيلاتي الكورنيش وتوصلك مبردة عبر واتساب.",
+    "buttonText": "اطلب دلوقتي",
+    "image": "assets/gelato/hero.webp",
+    "imageAlt": "جيلاتي الكورنيش وقت الغروب بالإسكندرية"
+  },
+  "seo": {
+    "title": "جيلاتي الكورنيش | جيلاتي إسكندراني من محطة الرمل",
+    "description": "جيلاتي كريمي وفواكه طبيعية وأفوجاتو إسبريسو بتوصيل مبرد داخل الإسكندرية.",
+    "ogImage": "assets/gelato/hero.webp",
+    "siteName": "جيلاتي الكورنيش",
+    "locale": "ar_EG",
+    "servesCuisine": "Gelato & Desserts"
+  },
+  "tracking": {
+    "metaPixelId": "",
+    "gaMeasurementId": "",
+    "tiktokPixelId": "",
+    "debug": false
+  },
+  "pwa": {
+    "name": "وقيد — مشويات على الفحم",
+    "shortName": "وقيد",
+    "description": "اطلب مشوياتك على الفحم في الإسكندرية مباشرة عبر واتساب.",
+    "themeColor": "#0b0a09",
+    "backgroundColor": "#0b0a09"
+  },
+  "ui": {
+    "navMenu": "المنيو",
+    "navOffers": "العروض",
+    "navDelivery": "التوصيل",
+    "navReviews": "الآراء",
+    "cartLabel": "السلة",
+    "orderNow": "اطلب",
+    "addToOrder": "ضيف للطلب",
+    "addButtonAria": "أضف إلى السلة",
+    "soldOutLabel": "خلص المخزون",
+    "featuredTitle": "الأكثر طلباً",
+    "featuredSubtitle": "الأصناف اللي الناس بترجع تطلبها كل مرة.",
+    "menuTitle": "المنيو الكامل",
+    "menuSubtitle": "اختار القسم أو ابحث عن الصنف اللي في بالك.",
+    "searchPlaceholder": "دوّر في المنيو... كفتة، كباب، طحينة",
+    "clearSearch": "مسح البحث",
+    "noSearchResults": "مفيش أصناف مطابقة لبحثك",
+    "allCategories": "الكل",
+    "openNow": "مفتوح الآن",
+    "closedNow": "مغلق الآن",
+    "freeDeliveryRemainingPrefix": "فاضل لك",
+    "freeDeliveryRemainingSuffix": "على التوصيل المجاني",
+    "freeDeliveryUnlocked": "التوصيل مجاني 🎉",
+    "minOrderWarningPrefix": "أقل قيمة للطلب",
+    "cartEmptyTitle": "سلتك لسه فاضية",
+    "cartEmptyText": "ابدأ من الأكثر طلباً أو اختار من المنيو والطلب هيكون جاهز في ثواني.",
+    "browseMenu": "تصفح المنيو",
+    "promoLabel": "كود الخصم",
+    "promoPlaceholder": "مثلاً WAQID10",
+    "promoApply": "تطبيق",
+    "promoRemove": "إزالة",
+    "promoInvalid": "الكود غير صالح أو مش متاح للطلب ده",
+    "promoMinErrorPrefix": "الكود متاح لطلبات فوق",
+    "promoAppliedPrefix": "تم تطبيق خصم",
+    "stepCart": "السلة",
+    "stepDetails": "البيانات",
+    "stepReview": "المراجعة",
+    "continueToDetails": "كمّل بيانات الطلب",
+    "reviewOrder": "مراجعة رسالة واتساب",
+    "sendWhatsApp": "ابعت الطلب على واتساب",
+    "copyOrder": "نسخ الطلب",
+    "copiedOrder": "تم نسخ الطلب",
+    "savedInfoNotice": "تم ملء آخر عنوان محفوظ ليك تلقائياً",
+    "clearSavedInfo": "مسح البيانات المحفوظة",
+    "editCart": "تعديل السلة",
+    "editDetails": "تعديل البيانات",
+    "removeItem": "حذف",
+    "itemNotePlaceholder": "مثال: بدون شطة، مستوية زيادة...",
+    "orderNoteLabel": "ملاحظات على الطلب (اختياري)",
+    "orderNotePlaceholder": "علامة مميزة للعنوان أو وقت توصيل مفضل",
+    "nameLabel": "الاسم",
+    "namePlaceholder": "الاسم اللي هنناديك بيه",
+    "nameError": "اكتب اسمك (حرفين على الأقل)",
+    "phoneLabel": "رقم الموبايل",
+    "phonePlaceholder": "01xxxxxxxxx",
+    "phoneError": "اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)",
+    "areaLabel": "المنطقة",
+    "areaPlaceholder": "اختار منطقتك",
+    "areaError": "اختار منطقة التوصيل",
+    "addressLabel": "العنوان بالتفصيل",
+    "addressPlaceholder": "الشارع، رقم العمارة، الدور، الشقة",
+    "addressError": "اكتب العنوان بالتفصيل عشان المندوب يوصلك بسرعة",
+    "paymentLabel": "طريقة الدفع",
+    "subtotalLabel": "المجموع الفرعي",
+    "discountLabel": "الخصم",
+    "deliveryLabel": "التوصيل",
+    "freeLabel": "مجاني",
+    "totalLabel": "الإجمالي",
+    "requiredSizeLabel": "اختار الحجم (مطلوب)",
+    "addonsLabel": "إضافات اختيارية",
+    "modalNoteLabel": "ملاحظة على الصنف (اختياري)",
+    "modalClose": "إغلاق",
+    "addCombo": "ضيف العرض للسلة",
+    "copyCode": "نسخ الكود",
+    "copiedCode": "اتنسخ",
+    "viewMap": "افتح على الخريطة",
+    "workingHoursTitle": "ساعات العمل",
+    "zonesTitle": "مناطق التوصيل",
+    "templateSwitchTitle": "معاينة سريعة لنظام القوالب",
+    "templateSwitchDesc": "غيّر الشكل أو نوع النشاط الكامل فوراً — نفس الكود بملف config مختلف.",
+    "demoBadgePrefix": "قالب نشط:",
+    "installApp": "ثبّت التطبيق",
+    "offlineBanner": "أنت غير متصل بالإنترنت — المنيو محفوظ ومتاح للتصفح.",
+    "bookNow": "احجز الآن",
+    "bookingDateLabel": "التاريخ المفضل",
+    "bookingTimeLabel": "الموعد المفضل",
+    "bookingDateError": "اختار تاريخ الحجز",
+    "bookingTimeError": "اختار الموعد المناسب",
+    "sendBooking": "تأكيد الحجز على واتساب",
+    "copyBooking": "نسخ بيانات الحجز"
+  }
+}

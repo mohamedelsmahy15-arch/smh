@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="design-light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f1">
+  <meta name="description" content="نموذج واجهة فاتحة لمنيو مطعم وقيد، بتصفح سريع وطلب قابل للتخصيص.">
+  <title>وقيد — منيو المطعم | نموذج SMH</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles-light.css">
+</head>
+<body>
+  <div class="demo-banner" id="demoBanner"><span id="demoNotice">نموذج عرض تفاعلي من SMH · بيانات المطعم والأسعار تجريبية</span><a id="backLink" href="../../index.html#work">العودة إلى SMH</a></div>
+  <header class="site-header wrap">
+    <a class="brand" href="#top" aria-label="العودة إلى بداية الصفحة"><span class="brand-mark" id="brandMark">و</span><span><b id="brandName">وقيد</b><small id="brandType">مشويات على الفحم</small></span></a>
+    <nav id="mainNav" aria-label="التنقل الرئيسي"><a id="navMenu" href="#menu">المنيو</a><a id="navAbout" href="#about">عن المطعم</a></nav>
+    <a class="design-switch" id="designSwitch" href="index.html">عرض التصميم الداكن</a>
+    <button class="language-button" id="langBtn" type="button" aria-label="Switch language">EN</button>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="light-hero" aria-labelledby="heroTitle">
+      <div class="light-hero-copy"><span class="eyebrow" id="heroEyebrow">مشويات على الفحم · الإسكندرية</span><h1 id="heroTitle">وقيد<br>من أول نظرة، لأول لقمة.</h1><p id="heroTagline">منيو واضح. اختيارات على مزاجك. وطلب تراجعه قبل الإرسال.</p><a class="primary-button" href="#menu" id="heroCta">اكتشف المنيو <span aria-hidden="true">←</span></a><div class="light-proof"><span class="open-dot"></span><span id="heroNote">نموذج مطعم توضيحي · لا توجد طلبات حقيقية</span></div></div>
+      <div class="light-hero-photo"><img id="heroImg" src="../../projects/waqid/photos/hero.jpg" alt="مشويات طازجة على الفحم"><span class="photo-label" id="lightPhotoLabel">مشويات على الفحم</span></div>
+    </section>
+
+    <section class="quick-discovery" aria-label="البحث في المنيو">
+      <div class="menu-tools"><label class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><input id="searchInput" type="search" autocomplete="off" placeholder="دوّر على طبق أو صنف" aria-label="البحث في المنيو"><kbd>⌘ K</kbd></label><div class="category-list" id="catRow" role="group" aria-label="أقسام المنيو"></div></div>
+    </section>
+
+    <section class="light-feature" aria-labelledby="featureTitle">
+      <div class="feature-copy"><span class="section-kicker" id="featureKicker">اختيارات وقيد</span><h2 id="featureTitle">سفرتك تبدأ باللي بتحبه.</h2><p id="featureText">تصفح الأصناف، اختار الحجم والإضافات المتاحة، وراجع التفاصيل قبل تجهيز رسالة الطلب.</p><a href="#menu" id="featureCta">شوف المنيو <span aria-hidden="true">←</span></a></div>
+      <img src="../../projects/waqid/photos/mixed.jpg" alt="طبق مشويات توضيحي" loading="lazy">
+    </section>
+
+    <section class="order-start" aria-labelledby="modeTitle"><div><span class="section-kicker" id="stageMode">01 / طريقة الطلب</span><h2 id="modeTitle">هتاكل إزاي النهارده؟</h2><p id="modeHint">اختار الطريقة المناسبة، والتفاصيل هتظهر قبل تجهيز الرسالة.</p></div><div class="service-modes" id="serviceModes" role="group" aria-label="طريقة الطلب"></div></section>
+
+    <section class="menu-section" id="menu" aria-labelledby="menuTitle">
+      <div class="section-heading"><div><span class="section-kicker" id="stageMenu">02 / المنيو</span><h2 id="menuTitle">اختار اللي على مزاجك</h2></div><span class="menu-count" id="menuCount"></span></div>
+      <div class="ordering-layout"><div class="menu-grid" id="menuGrid" aria-live="polite"></div>
+        <aside class="cart-box" id="cartBox" aria-label="ملخص الطلب"><div class="cart-heading"><div><span class="section-kicker" id="stageCart">03 / طلبك</span><h2 id="cartTitle">السلة</h2></div><span class="cart-count" id="cartCount">٠</span></div><div class="cart-items" id="cartItems"></div><div class="cart-fields"><label id="customerLabel">اسمك<input id="custName" type="text" autocomplete="name" placeholder="الاسم"></label><label id="destinationLabel">تفاصيل الطلب<input id="custAddr" type="text" placeholder="العنوان أو رقم الطاولة"></label></div><div class="cart-totals"><div><span id="subtotalLabel">المجموع</span><b id="cartSubtotal">٠ ج.م</b></div><div id="feeRow"><span id="feeLabel">رسوم التوصيل</span><b id="cartFee">٠ ج.م</b></div><div class="total-line"><span id="totalLabel">الإجمالي</span><b id="cartTotal">٠ ج.م</b></div></div><details class="message-details"><summary id="messageSummary">معاينة تفاصيل الطلب</summary><pre id="waPreview" class="wa-preview"></pre></details><a id="waBtn" class="primary-button order-button" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">جهّز رسالة واتساب</a><p class="cart-footnote" id="cartFootnote">الرسالة المجهزة لا تعني أن المطعم استلم الطلب. رقم واتساب النموذج تجريبي.</p></aside>
+      </div>
+    </section>
+    <section class="restaurant-note" id="about"><span class="section-kicker" id="aboutKicker">وقيد · نموذج تجريبي</span><p id="aboutText">كل تفاصيل المكان والمنتجات والصور والأسعار في هذا العرض توضيحية، ويمكن استبدالها بهوية ومحتوى المطعم عند إعداد مشروعه.</p><span class="note-rule"></span></section>
+  </main>
+  <dialog class="item-dialog" id="itemDialog" aria-labelledby="dialogTitle"><form method="dialog" class="dialog-shell"><button class="dialog-close" value="cancel" aria-label="إغلاق">×</button><img id="dialogImg" class="dialog-image" alt=""><div class="dialog-content"><span class="section-kicker" id="dialogCategory"></span><h2 id="dialogTitle"></h2><p id="dialogDesc" class="dialog-desc"></p><div id="dialogOptions"></div><label class="note-field" id="itemNoteLabel">تعليمات خاصة (اختياري)<textarea id="itemNote" rows="2" maxlength="140" placeholder="مثال: من غير بصل"></textarea></label><div class="dialog-actions"><div class="quantity-control" id="quantityControl" aria-label="الكمية"><button type="button" id="qtyDown" aria-label="تقليل الكمية">−</button><output id="itemQty">١</output><button type="button" id="qtyUp" aria-label="زيادة الكمية">+</button></div><button class="primary-button" id="confirmItem" type="button"><span id="confirmLabel">أضف للسلة</span> · <span id="dialogPrice"></span></button></div><p class="dialog-error" id="dialogError" role="alert"></p></div></form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

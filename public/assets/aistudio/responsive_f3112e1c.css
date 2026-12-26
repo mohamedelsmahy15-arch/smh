@@ -1,0 +1,184 @@
+/* Mobile-First Responsive Breakpoints (320px -> 1920px) */
+
+/* Small phones (<= 375px) */
+@media (max-width: 375px) {
+  .bar img { height: 44px; }
+  .feature .tx, .pkg, .sv, form { padding: 18px; }
+  .stats > span { font-size: 0.78rem; padding: 6px 9px; }
+}
+
+/* Mobile & small tablet header toggle (<= 860px) */
+@media (max-width: 860px) {
+  .main-nav,
+  .tools .header-cta {
+    display: none;
+  }
+  .menu-btn {
+    display: inline-flex;
+  }
+}
+
+/* >= 600px: 2-col minis, form two-col, services 2-col */
+@media (min-width: 600px) {
+  .minis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .minis.extra {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .svc {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .two {
+    grid-template-columns: 1fr 1fr;
+  }
+  .before-after {
+    grid-template-columns: 1fr 1fr;
+  }
+  .prob-content {
+    display: flex;
+    flex-direction: column;
+  }
+  .challenge-device {
+    order: -1;
+    width: 100%;
+  }
+  .prob-content .prob-flow {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prob-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pill {
+    border-radius: var(--radius-pill);
+    justify-content: space-between;
+    text-align: start;
+    padding: 20px 34px;
+  }
+}
+
+/* >= 768px: Tablet landscape & small desktop */
+@media (min-width: 768px) {
+  section {
+    padding-block: var(--space-8);
+  }
+  .hero {
+    min-height: clamp(500px, 72vh, 640px);
+    justify-content: center;
+    padding-block: var(--space-8);
+  }
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+  .hero-visual {
+    align-items: flex-end;
+  }
+  .hero .w {
+    margin-top: 0;
+  }
+  .feature {
+    min-height: clamp(340px, 38vw, 430px);
+  }
+  .feature img.ms-bg {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    height: 100%;
+    object-position: right center;
+  }
+  .feature .tx {
+    margin-top: 0;
+    padding: var(--space-6);
+  }
+  .feature::before {
+    background:
+      linear-gradient(90deg, rgba(6, 20, 38, 0.95) 0%, rgba(6, 20, 38, 0.82) 50%, rgba(6, 20, 38, 0.12) 100%);
+  }
+  .minis.extra {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .det {
+    grid-template-columns: 1.05fr 1fr;
+    padding: var(--space-6);
+  }
+  .cwrap {
+    grid-template-columns: 1fr 1.2fr;
+  }
+  .steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .steps::before {
+    content: "";
+    position: absolute;
+    top: 29px;
+    inset-inline: 10%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.8s var(--ease);
+  }
+  .steps.in::before {
+    transform: scaleX(1);
+  }
+}
+
+/* >= 960px: Full desktop layout */
+@media (min-width: 960px) {
+  .feature .tx {
+    padding: var(--space-6);
+  }
+  .pkgs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .prob-flow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .prob-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 310px);
+    align-items: center;
+    gap: 24px;
+  }
+  .prob-content .prob-flow {
+    order: 0;
+    width: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .challenge-device {
+    order: 1;
+  }
+  .svc {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .proc {
+    grid-template-columns: 240px 1fr;
+  }
+  .ban {
+    grid-template-columns: 240px 1.3fr 1px 0.85fr;
+    text-align: start;
+    padding: var(--space-6);
+  }
+  .ban .vl {
+    height: auto;
+    align-self: stretch;
+    background: linear-gradient(180deg, transparent, var(--gold), transparent);
+  }
+  .founder-bio {
+    margin-inline: 0;
+  }
+  #prev { inset-inline-start: -14px; }
+  #next { inset-inline-end: -14px; }
+}
+
+/* >= 1200px: Wide desktop portfolio split */
+@media (min-width: 1200px) {
+  .work {
+    grid-template-columns: 1fr;
+  }
+  .minis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

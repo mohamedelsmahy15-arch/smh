@@ -1,0 +1,702 @@
+{
+  "business": {
+    "mode": "booking",
+    "name": "نور دينتال",
+    "latinName": "NOUR DENTAL",
+    "tagline": "رعاية أسنان هادئة ونتائج طبيعية.",
+    "description": "عيادة أسنان وتجميل في سموحة، الإسكندرية — فحص دقيق، خطط علاج واضحة، وحجز مباشر عبر واتساب بدون انتظار.",
+    "businessType": "عيادة أسنان وتجميل",
+    "city": "الإسكندرية",
+    "areaHighlight": "سموحة",
+    "branchAddress": "سموحة، برج الأطباء — الدور الرابع، الإسكندرية (عنوان توضيحي)",
+    "whatsapp": "201000000000",
+    "phoneDisplay": "01000000000",
+    "currency": "EGP",
+    "currencyLabel": "ج",
+    "establishedYear": "2019",
+    "badgeNote": "مثال لنشاط غير الأكل (عيادة بنظام حجوزات بدل السلة) باستخدام نفس الكود.",
+    "workingHours": {
+      "timezone": "Africa/Cairo",
+      "display": "السبت – الخميس من 1 ظهراً حتى 10 مساءً",
+      "schedule": [
+        {
+          "day": 0,
+          "open": "13:00",
+          "close": "22:00"
+        },
+        {
+          "day": 1,
+          "open": "13:00",
+          "close": "22:00"
+        },
+        {
+          "day": 2,
+          "open": "13:00",
+          "close": "22:00"
+        },
+        {
+          "day": 3,
+          "open": "13:00",
+          "close": "22:00"
+        },
+        {
+          "day": 4,
+          "open": "13:00",
+          "close": "22:00"
+        },
+        {
+          "day": 6,
+          "open": "13:00",
+          "close": "22:00"
+        }
+      ]
+    },
+    "social": {
+      "instagram": "https://instagram.com",
+      "facebook": "https://facebook.com",
+      "tiktok": "",
+      "mapUrl": "https://maps.google.com/?q=Smouha,Alexandria,Egypt"
+    },
+    "story": {
+      "eyebrow": "عن العيادة",
+      "title": "وقت مخصص لكل مريض، وتعقيم بمعايير عالمية",
+      "paragraphs": [
+        "في نور دينتال بنشتغل بنظام الحجز المسبق عشان تاخد وقتك كامل مع الدكتور من غير زحمة ولا انتظار طويل.",
+        "كل خدمة ليها سعر كشف مبدئي واضح، وخطة العلاج بتتشرح لك بالتفصيل قبل أي إجراء."
+      ],
+      "quote": "ابتسامتك تستاهل هدوء ودقة.",
+      "image": "assets/clinic/story.webp",
+      "imageAlt": "غرفة استشارة هادئة وحديثة في عيادة نور دينتال",
+      "stats": [
+        {
+          "value": "30+",
+          "label": "دقيقة لكل استشارة"
+        },
+        {
+          "value": "100%",
+          "label": "تعقيم فئة B لكل مريض"
+        },
+        {
+          "value": "4",
+          "label": "تخصصات تحت سقف واحد"
+        }
+      ]
+    }
+  },
+  "sections": [
+    "hero",
+    "trust",
+    "featured",
+    "menu",
+    "reviews",
+    "story",
+    "delivery",
+    "faq"
+  ],
+  "theme": {
+    "preset": "minimal-clean",
+    "presets": {
+      "minimal-clean": {
+        "label": "مينيمال فاخر",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#faf9f7",
+          "surface": "#ffffff",
+          "surfaceElevated": "#f1efeb",
+          "line": "rgba(24, 24, 22, 0.12)",
+          "ink": "#181816",
+          "inkMuted": "#66645e",
+          "accent": "#181816",
+          "accentHover": "#32322d",
+          "accentInk": "#faf9f7",
+          "secondary": "#8b7355",
+          "danger": "#b42318",
+          "success": "#1f6a3d",
+          "whatsapp": "#1f7a44",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(24, 24, 22, 0.78)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif",
+          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Readex+Pro:wght@400;500;600&display=swap"
+        },
+        "radius": {
+          "card": "2px",
+          "button": "2px",
+          "input": "2px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "trust",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "dark-grill": {
+        "label": "داكن فاخر",
+        "layout": "editorial",
+        "mode": "dark",
+        "colors": {
+          "bg": "#0b0a09",
+          "surface": "#151210",
+          "surfaceElevated": "#1d1916",
+          "line": "rgba(243, 236, 226, 0.14)",
+          "ink": "#f3ece2",
+          "inkMuted": "#a89d91",
+          "accent": "#d9541a",
+          "accentHover": "#e66227",
+          "accentInk": "#140c08",
+          "secondary": "#b5965f",
+          "danger": "#ef6652",
+          "success": "#4ab772",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(11, 10, 9, 0.96)"
+        },
+        "fonts": {
+          "display": "'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif",
+          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "4px",
+          "button": "4px",
+          "input": "4px",
+          "tab": "2px"
+        }
+      },
+      "street-bold": {
+        "label": "جريء (ستريت)",
+        "layout": "street-bold",
+        "mode": "light",
+        "colors": {
+          "bg": "#fffae8",
+          "surface": "#ffffff",
+          "surfaceElevated": "#ffe375",
+          "line": "#18130d",
+          "ink": "#18130d",
+          "inkMuted": "#4a3f30",
+          "accent": "#d62317",
+          "accentHover": "#b3190f",
+          "accentInk": "#fffef7",
+          "secondary": "#18130d",
+          "danger": "#b91c1c",
+          "success": "#146c35",
+          "whatsapp": "#16a34a",
+          "whatsappInk": "#052010",
+          "heroVeil": "rgba(24, 19, 13, 0.85)"
+        },
+        "fonts": {
+          "display": "'Cairo', 'Readex Pro', sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Readex+Pro:wght@600;700&display=swap"
+        },
+        "radius": {
+          "card": "0px",
+          "button": "0px",
+          "input": "0px",
+          "tab": "0px"
+        }
+      },
+      "alex-sea": {
+        "label": "بحر إسكندرية",
+        "layout": "editorial",
+        "mode": "light",
+        "colors": {
+          "bg": "#f5f2eb",
+          "surface": "#ffffff",
+          "surfaceElevated": "#eae4d7",
+          "line": "#d6cebe",
+          "ink": "#0d2436",
+          "inkMuted": "#465f73",
+          "accent": "#0f5c78",
+          "accentHover": "#0b465c",
+          "accentInk": "#ffffff",
+          "secondary": "#c2852a",
+          "danger": "#b43c2a",
+          "success": "#1c7c54",
+          "whatsapp": "#1f8a4c",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(10, 29, 44, 0.84)"
+        },
+        "fonts": {
+          "display": "'Amiri', 'Cairo', serif",
+          "body": "'IBM Plex Sans Arabic', 'Cairo', sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "12px",
+          "button": "8px",
+          "input": "8px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "alex-retro": {
+        "label": "كورنيش زمان",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#f7f0e3",
+          "surface": "#fffbf4",
+          "surfaceElevated": "#eee4d1",
+          "line": "#d8cab0",
+          "ink": "#1c3a32",
+          "inkMuted": "#5e665c",
+          "accent": "#b84426",
+          "accentHover": "#96341b",
+          "accentInk": "#fffaf2",
+          "secondary": "#c2923e",
+          "danger": "#a62626",
+          "success": "#266b47",
+          "whatsapp": "#1f8a4c",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(28, 58, 50, 0.78)"
+        },
+        "fonts": {
+          "display": "'Amiri', 'Cairo', serif",
+          "body": "'Cairo', 'IBM Plex Sans Arabic', sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;500;600;700;800&display=swap"
+        },
+        "radius": {
+          "card": "16px",
+          "button": "9999px",
+          "input": "10px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      }
+    }
+  },
+  "booking": {
+    "enabled": true,
+    "sectionTitle": "احجز موعدك أونلاين",
+    "sectionSubtitle": "اختار الخدمة والتاريخ والميعاد المناسب ليك وهنأكد عليك على واتساب فوراً.",
+    "availableSlots": [
+      "1:00 ظهراً",
+      "2:30 ظهراً",
+      "4:00 عصراً",
+      "5:30 مساءً",
+      "7:00 مساءً",
+      "8:30 مساءً"
+    ],
+    "specialistLabel": "د.",
+    "durationLabel": "مدة الجلسة"
+  },
+  "announcement": {
+    "enabled": true,
+    "text": "الحجز المسبق متاح للأسبوع الحالي — كشف استشاري أول مرة بموعد محدد",
+    "code": "",
+    "ctaText": "احجز دلوقتي",
+    "ctaTarget": "#menu"
+  },
+  "hero": {
+    "eyebrow": "عيادة أسنان وتجميل · سموحة، الإسكندرية",
+    "headline": "رعاية أسنان هادئة بخطط علاج واضحة بدون انتظار",
+    "subheadline": "احجز كشفك أو جلستك مباشرة عبر واتساب واختار الميعاد اللي يناسب جدولك.",
+    "image": "assets/clinic/hero.webp",
+    "imageAlt": "غرفة كشف أسنان فاخرة بإضاءة طبيعية هادئة في عيادة نور دينتال",
+    "primaryCta": "احجز موعدك",
+    "secondaryCta": "تصفح الخدمات",
+    "trustNote": "الدفع في العيادة بعد الجلسة · مواعيد مضبوطة",
+    "secondaryCtaTarget": "#menu"
+  },
+  "trustBar": [
+    {
+      "id": "t1",
+      "icon": "clock",
+      "title": "بدون انتظار",
+      "subtitle": "دخولك في ميعاد حجزك بالضبط"
+    },
+    {
+      "id": "t2",
+      "icon": "flame",
+      "title": "تعقيم كامل",
+      "subtitle": "أجهزة تعقيم معتمدة لكل حالة"
+    },
+    {
+      "id": "t3",
+      "icon": "banknote",
+      "title": "أسعار واضحة",
+      "subtitle": "بتعرف التكلفة قبل بدء العلاج"
+    },
+    {
+      "id": "t4",
+      "icon": "truck",
+      "title": "موقع مركزي",
+      "subtitle": "سموحة — قريب من كل المناطق"
+    }
+  ],
+  "menu": {
+    "categories": [
+      {
+        "id": "consult",
+        "name": "الكشف والتشخيص",
+        "description": "فحص شامل وخطة علاج مخصصة.",
+        "bannerImage": "assets/clinic/story.webp",
+        "bannerAlt": "استشارات وفحوصات دقيقة"
+      },
+      {
+        "id": "cosmetic",
+        "name": "تجميل الأسنان",
+        "description": "تبييض وتصميم ابتسامة بنتائج طبيعية.",
+        "bannerImage": "assets/clinic/smile-design.webp",
+        "bannerAlt": "تجميل الأسنان وتصميم الابتسامة"
+      },
+      {
+        "id": "care",
+        "name": "العناية والتنظيف",
+        "description": "وقاية وجلسات دورية.",
+        "bannerImage": "assets/clinic/scaling-polish.webp",
+        "bannerAlt": "العناية الوقائية وتنظيف الأسنان"
+      }
+    ],
+    "items": [
+      {
+        "id": "exam-checkup",
+        "categoryId": "consult",
+        "name": "كشف واستشارة شاملة",
+        "desc": "فحص كامل للأسنان واللثة مع شرح خطة العلاج والأولويات.",
+        "price": 300,
+        "image": "assets/clinic/exam-checkup.webp",
+        "imageAlt": "أدوات فحص أسنان معقمة بدقة عالية",
+        "badge": "الأكثر حجزاً",
+        "featured": true,
+        "soldOut": false,
+        "duration": "30 دقيقة",
+        "specialist": "كريم منصور",
+        "sizes": [],
+        "addons": []
+      },
+      {
+        "id": "scaling-polish",
+        "categoryId": "care",
+        "name": "تنظيف جير وتلميع",
+        "desc": "جلسة إزالة الجير بالموجات فوق الصوتية مع تلميع الأسنان.",
+        "price": 650,
+        "image": "assets/clinic/scaling-polish.webp",
+        "imageAlt": "جلسة تنظيف جير وتلميع بأجواء هادئة ومعقمة",
+        "badge": "دوري",
+        "featured": true,
+        "soldOut": false,
+        "duration": "45 دقيقة",
+        "specialist": "سلمى حسن",
+        "sizes": [],
+        "addons": []
+      },
+      {
+        "id": "whitening",
+        "categoryId": "cosmetic",
+        "name": "تبييض أسنان بالليزر",
+        "desc": "جلسة واحدة آمنة مع مادة حماية للثة لتفتيح اللون بشكل طبيعي.",
+        "price": 3500,
+        "image": "assets/clinic/whitening.webp",
+        "imageAlt": "ابتسامة مشرقة وطبيعية بعد جلسة التبييض",
+        "badge": "اختيار المرضى",
+        "featured": true,
+        "soldOut": false,
+        "duration": "60 دقيقة",
+        "specialist": "نور الدين طارق",
+        "sizes": [],
+        "addons": []
+      },
+      {
+        "id": "hollywood-consult",
+        "categoryId": "cosmetic",
+        "name": "استشارة تصميم الابتسامة",
+        "desc": "تصوير رقمي وتصميم مبدئي لشكل الأسنان قبل أي إجراء.",
+        "price": 500,
+        "image": "assets/clinic/smile-design.webp",
+        "imageAlt": "درجات قشور البورسلين لتصميم الابتسامة الطبيعية",
+        "badge": "",
+        "featured": false,
+        "soldOut": false,
+        "duration": "45 دقيقة",
+        "specialist": "نور الدين طارق",
+        "sizes": [],
+        "addons": []
+      },
+      {
+        "id": "kids-checkup",
+        "categoryId": "consult",
+        "name": "كشف أسنان أطفال",
+        "desc": "تجربة هادئة وودودة للأطفال مع متابعة التبديل والتسوس.",
+        "price": 350,
+        "image": "assets/clinic/kids-checkup.webp",
+        "imageAlt": "ركن هادئ ولطيف لكشف أسنان الأطفال",
+        "badge": "",
+        "featured": false,
+        "soldOut": true,
+        "duration": "30 دقيقة",
+        "specialist": "مريم عادل",
+        "sizes": [],
+        "addons": []
+      }
+    ]
+  },
+  "offers": {
+    "sectionTitle": "",
+    "sectionSubtitle": "",
+    "promoBanner": {
+      "eyebrow": "",
+      "title": "",
+      "desc": "",
+      "code": "",
+      "image": "",
+      "imageAlt": ""
+    },
+    "promoCodes": [],
+    "combos": []
+  },
+  "delivery": {
+    "sectionTitle": "عنوان العيادة ومواعيد العمل",
+    "sectionSubtitle": "في قلب سموحة، الإسكندرية — متاح الحجز من السبت للخميس.",
+    "fee": 0,
+    "freeOver": 0,
+    "minOrder": 0,
+    "estimatedTime": "حجز مسبق",
+    "pickupEnabled": true,
+    "pickupLabel": "زيارة العيادة",
+    "pickupNote": "سموحة — برج الأطباء الدور الرابع",
+    "zones": [
+      {
+        "id": "smouha",
+        "name": "سموحة (الفرع الرئيسي)",
+        "fee": 0,
+        "eta": "السبت – الخميس",
+        "active": true
+      }
+    ],
+    "paymentMethods": [
+      {
+        "id": "cash",
+        "label": "كاش في العيادة",
+        "sub": "بعد الكشف"
+      },
+      {
+        "id": "card",
+        "label": "فيزا / إنستاباي",
+        "sub": "متاح بالاستقبال"
+      }
+    ],
+    "mapEmbedUrl": "https://www.openstreetmap.org/export/embed.html?bbox=29.932%2C31.204%2C29.962%2C31.224&layer=mapnik&marker=31.214%2C29.947",
+    "mapDirectionsUrl": "https://maps.google.com/?q=Smouha,Alexandria,Egypt"
+  },
+  "whatsapp": {
+    "headerTitle": "طلب حجز موعد",
+    "greeting": "أهلاً، عايز أحجز الموعد ده:",
+    "includeUtm": true,
+    "floatingEnabled": true,
+    "floatingLabel": "احجز عبر واتساب",
+    "floatingMessage": "أهلاً، عايز أستفسر عن المواعيد المتاحة في العيادة",
+    "footerNote": "هنرد عليك فوراً لتأكيد الموعد النهائي.",
+    "labels": {
+      "customer": "بيانات المريض",
+      "name": "الاسم",
+      "phone": "الموبايل",
+      "service": "الخدمة",
+      "date": "التاريخ المفضل",
+      "time": "الموعد المفضل",
+      "orderNote": "ملاحظة (اختياري)",
+      "source": "مصدر الزيارة",
+      "subtotal": "التكلفة التقديرية",
+      "total": "التكلفة التقديرية"
+    }
+  },
+  "social_proof": {
+    "sectionTitle": "آراء المرضى",
+    "rating": "4.9",
+    "reviewCount": "بيانات توضيحية للعرض",
+    "disclaimer": "آراء وأسماء تجريبية لإثبات مرونة القالب.",
+    "reviews": [
+      {
+        "id": "d1",
+        "name": "ريم أ.",
+        "area": "سموحة",
+        "rating": 5,
+        "order": "تنظيف جير وتلميع",
+        "text": "الدخول في الميعاد بالضبط والعيادة هادئة ومريحة جداً."
+      },
+      {
+        "id": "d2",
+        "name": "يوسف ن.",
+        "area": "ستانلي",
+        "rating": 5,
+        "order": "كشف واستشارة",
+        "text": "الدكتور شرح لي الخطة كاملة والسعر قبل ما نبدأ، مفيش مفاجآت."
+      },
+      {
+        "id": "d3",
+        "name": "دينا م.",
+        "area": "سيدي بشر",
+        "rating": 5,
+        "order": "تبييض بالليزر",
+        "text": "الحجز على واتساب خد ثواني والنتيجة طبيعية جداً."
+      }
+    ]
+  },
+  "faq": {
+    "sectionTitle": "أسئلة قبل الحجز",
+    "items": [
+      {
+        "id": "q1",
+        "question": "هل لازم أحجز قبل ما أجي؟",
+        "answer": "أيوه بنفضل الحجز المسبق عبر واتساب عشان تضمن دخولك في ميعادك بدون انتظار."
+      },
+      {
+        "id": "q2",
+        "question": "هل أقدر أغير الموعد بعد التأكيد؟",
+        "answer": "أكيد، ابعتلنا على واتساب قبل الموعد بـ 3 ساعات وهننقل لك الموعد فوراً."
+      }
+    ]
+  },
+  "ctaBanner": {
+    "headline": "احجز استشارتك في أقل من دقيقة",
+    "subheadline": "اختار الخدمة والموعد المناسب ليك وسيب الباقي علينا.",
+    "buttonText": "احجز موعدك الآن",
+    "image": "assets/clinic/hero.webp",
+    "imageAlt": "احجز موعدك الآن في عيادة نور دينتال"
+  },
+  "seo": {
+    "title": "نور دينتال | عيادة أسنان وتجميل في سموحة — الإسكندرية",
+    "description": "احجز كشف أسنان أو تنظيف أو تبييض في سموحة الإسكندرية بسهولة عبر واتساب.",
+    "keywords": "عيادة أسنان سموحة, طبيب أسنان الإسكندرية, تبييض أسنان",
+    "ogImage": "assets/clinic/hero.webp",
+    "siteName": "نور دينتال",
+    "locale": "ar_EG",
+    "canonicalUrl": "",
+    "priceRange": "$$",
+    "servesCuisine": ""
+  },
+  "tracking": {
+    "metaPixelId": "",
+    "gaMeasurementId": "",
+    "tiktokPixelId": "",
+    "debug": false
+  },
+  "pwa": {
+    "name": "نور دينتال — حجز المواعيد",
+    "shortName": "نور دينتال",
+    "description": "احجز موعدك في عيادة نور دينتال بسموحة عبر واتساب.",
+    "themeColor": "#faf9f7",
+    "backgroundColor": "#faf9f7"
+  },
+  "ui": {
+    "navMenu": "الخدمات",
+    "navOffers": "العروض",
+    "navDelivery": "العنوان",
+    "navReviews": "الآراء",
+    "cartLabel": "احجز موعد",
+    "orderNow": "احجز",
+    "addToOrder": "احجز الخدمة",
+    "addButtonAria": "احجز الخدمة",
+    "soldOutLabel": "مكتمل الحجز",
+    "featuredTitle": "أبرز الخدمات",
+    "featuredSubtitle": "الأكثر حجزاً هذا الشهر.",
+    "menuTitle": "قائمة الخدمات",
+    "menuSubtitle": "اختار الخدمة لعرض المواعيد المتاحة وإرسال الحجز.",
+    "searchPlaceholder": "ابحث عن خدمة...",
+    "clearSearch": "مسح البحث",
+    "noSearchResults": "مفيش خدمات مطابقة",
+    "allCategories": "الكل",
+    "openNow": "مفتوح الآن",
+    "closedNow": "مغلق الآن",
+    "freeDeliveryRemainingPrefix": "",
+    "freeDeliveryRemainingSuffix": "",
+    "freeDeliveryUnlocked": "",
+    "minOrderWarningPrefix": "",
+    "cartEmptyTitle": "اختار خدمة للحجز",
+    "cartEmptyText": "",
+    "browseMenu": "عرض الخدمات",
+    "promoLabel": "",
+    "promoPlaceholder": "",
+    "promoApply": "",
+    "promoRemove": "",
+    "promoInvalid": "",
+    "promoMinErrorPrefix": "",
+    "promoAppliedPrefix": "",
+    "stepCart": "الخدمة",
+    "stepDetails": "البيانات",
+    "stepReview": "التأكيد",
+    "continueToDetails": "متابعة",
+    "reviewOrder": "مراجعة الحجز",
+    "sendWhatsApp": "تأكيد الحجز على واتساب",
+    "copyOrder": "نسخ بيانات الحجز",
+    "copiedOrder": "تم النسخ",
+    "savedInfoNotice": "تم ملء بياناتك السابقة تلقائياً",
+    "clearSavedInfo": "مسح البيانات المحفوظة",
+    "editCart": "تعديل الخدمة",
+    "editDetails": "تعديل البيانات",
+    "removeItem": "إلغاء",
+    "itemNotePlaceholder": "",
+    "orderNoteLabel": "ملاحظة للطبيب (اختياري)",
+    "orderNotePlaceholder": "مثلاً: ألم خفيف أو استفسار معين",
+    "nameLabel": "الاسم بالكامل",
+    "namePlaceholder": "اكتب اسمك",
+    "nameError": "اكتب اسمك بالكامل",
+    "phoneLabel": "رقم الموبايل",
+    "phonePlaceholder": "01xxxxxxxxx",
+    "phoneError": "اكتب رقم موبايل مصري صحيح",
+    "areaLabel": "الفرع",
+    "areaPlaceholder": "اختار الفرع",
+    "areaError": "اختار الفرع",
+    "addressLabel": "",
+    "addressPlaceholder": "",
+    "addressError": "",
+    "paymentLabel": "طريقة الدفع",
+    "subtotalLabel": "التكلفة التقديرية",
+    "discountLabel": "الخصم",
+    "deliveryLabel": "",
+    "freeLabel": "",
+    "totalLabel": "التكلفة التقديرية",
+    "requiredSizeLabel": "اختار النوع",
+    "addonsLabel": "إضافات",
+    "modalNoteLabel": "ملاحظة",
+    "modalClose": "إغلاق",
+    "addCombo": "احجز",
+    "copyCode": "نسخ الكود",
+    "copiedCode": "اتنسخ",
+    "viewMap": "افتح على الخريطة",
+    "workingHoursTitle": "مواعيد العيادة",
+    "zonesTitle": "الفروع",
+    "templateSwitchTitle": "معاينة سريعة لنظام القوالب",
+    "templateSwitchDesc": "نفس القالب يدعم الحجوزات للعيادات والطلب للمطاعم والمتاجر.",
+    "demoBadgePrefix": "قالب نشط:",
+    "installApp": "ثبّت التطبيق",
+    "offlineBanner": "أنت غير متصل بالإنترنت.",
+    "bookNow": "احجز الآن",
+    "bookingDateLabel": "التاريخ المفضل",
+    "bookingTimeLabel": "الموعد المفضل",
+    "bookingDateError": "اختار تاريخ الحجز",
+    "bookingTimeError": "اختار الموعد المناسب",
+    "sendBooking": "تأكيد الحجز على واتساب",
+    "copyBooking": "نسخ بيانات الحجز"
+  }
+}

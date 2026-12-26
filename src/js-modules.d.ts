@@ -1,0 +1,12 @@
+declare module '../js/cart.js';
+declare module '../../js/cart.js';
+declare module '../js/menu.js';
+declare module '../../js/menu.js';
+declare module '../js/whatsapp.js';
+declare module '../../js/whatsapp.js';
+declare module '../js/hours.js';
+declare module '../../js/hours.js';
+declare module '../js/seo.js';
+declare module '../../js/seo.js';
+declare module '../js/tracking.js';
+declare module '../../js/tracking.js';

@@ -1,0 +1,64 @@
+/* SMH Digital Solutions — Design System Tokens */
+:root {
+  /* Brand Colors — Locked to SMH Brand Guidelines PDF v1.0 */
+  --bg-midnight: #020D1E;
+  --bg-deep: #081C40;
+  --bg-card: #0A1E3D;
+  --bg-card-elevated: #0E2852;
+  --gold: #DBA434;
+  --gold-light: #FCD978;
+  --gold-pale: #FFE79E;
+  --gold-dark: #B4791F;
+  --alex-green: #074C40;
+  --platinum: #D3D3D3;
+  --cyan: #4CC9FF;
+  --green-leaf: #58D68D;
+  --error: #F07167;
+
+  /* Text & Surfaces */
+  --text-primary: #F5F7FB;
+  --text-secondary: #B4C1D4;
+  --text-muted: #99A8BE;
+  --text-on-gold: #181004;
+  --line: rgba(211, 211, 211, 0.16);
+  --line-gold: rgba(219, 164, 52, 0.44);
+  --grad-gold: linear-gradient(120deg, #B4791F, #FCD978 50%, #DBA434);
+
+  /* Typography */
+  --font-head: 'Montserrat', 'Cairo', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+  --font-ar: 'Cairo', 'Inter', system-ui, sans-serif;
+
+  --text-hero: clamp(2.1rem, 4.4vw, 3.9rem);   /* ~34px mobile -> ~62px desktop */
+  --text-h2: clamp(1.65rem, 2.8vw, 2.45rem);   /* ~26px mobile -> ~39px desktop */
+  --text-h3: clamp(1.15rem, 1.5vw, 1.4rem);    /* ~18px mobile -> ~22px desktop */
+  --text-body: clamp(1rem, 1.05vw, 1.1rem);    /* 16px -> 17.6px */
+  --text-sm: clamp(0.875rem, 0.92vw, 0.94rem); /* 14px -> 15px */
+  --text-xs: 0.78rem;
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 68px;
+  --space-9: 88px;
+
+  /* Layout & Radii */
+  --container-max: 1320px;
+  --header-h: 76px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Motion & Shadows */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.42);
+  --shadow-gold: 0 8px 30px rgba(217, 170, 69, 0.35);
+
+  color-scheme: dark;
+}

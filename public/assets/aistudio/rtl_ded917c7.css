@@ -1,0 +1,68 @@
+/* RTL (Arabic) Typography & Directional Overrides */
+html[dir="rtl"] body,
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] .btn,
+html[dir="rtl"] .btn *,
+html[dir="rtl"] .eyebrow,
+html[dir="rtl"] .tag,
+html[dir="rtl"] .pkg .badge,
+html[dir="rtl"] .pcard-cat,
+html[dir="rtl"] .gift-pin,
+html[dir="rtl"] .cbadge,
+html[dir="rtl"] .ba-tag,
+html[dir="rtl"] .prob-title,
+html[dir="rtl"] .prob-chip,
+html[dir="rtl"] .fl-step small {
+  font-family: var(--font-ar);
+}
+
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3 {
+  line-height: 1.32;
+}
+
+html[dir="rtl"] #prog {
+  transform-origin: right;
+}
+
+html[dir="rtl"] .btn .ic,
+html[dir="rtl"] .pcard-arrow .ic {
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] .sv .bgi {
+  inset: 0 auto 0 0;
+}
+
+html[dir="rtl"] .sv::before {
+  background: linear-gradient(270deg, rgba(8, 27, 53, 0.94) 48%, rgba(8, 27, 53, 0.35));
+}
+
+html[dir="rtl"] .pcard::before {
+  background: linear-gradient(250deg, rgba(6, 20, 38, 0.92) 24%, rgba(6, 20, 38, 0.45) 85%);
+}
+
+html[dir="rtl"] .steps::before {
+  transform-origin: right;
+}
+
+html[dir="rtl"] #prev .ic {
+  transform: none;
+}
+
+html[dir="rtl"] #next .ic {
+  transform: scaleX(-1);
+}
+
+@media (min-width: 768px) {
+  html[dir="rtl"] .feature img.ms-bg {
+    object-position: left center;
+  }
+  html[dir="rtl"] .feature::before {
+    background:
+      linear-gradient(270deg, rgba(6, 20, 38, 0.95) 0%, rgba(6, 20, 38, 0.82) 50%, rgba(6, 20, 38, 0.12) 100%);
+  }
+}

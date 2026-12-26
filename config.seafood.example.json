@@ -1,0 +1,932 @@
+{
+  "business": {
+    "mode": "order",
+    "name": "مرسى بحري",
+    "latinName": "MARSA BAHRY",
+    "tagline": "صيد اليوم على نار هادية قدّام بحر إسكندرية",
+    "description": "أكله بحري إسكندراني أصيل من بحري والأنفوشي — قاروص زيت وليمون، جمبري باترفلاي، ورز صيادية على أصوله.",
+    "businessType": "مطعم مأكولات بحرية إسكندراني",
+    "city": "الإسكندرية",
+    "areaHighlight": "بحري والأنفوشي",
+    "branchAddress": "طريق الكورنيش، منطقة بحري — الإسكندرية (عنوان توضيحي للتجربة)",
+    "whatsapp": "201000000000",
+    "phoneDisplay": "01000000000",
+    "currency": "EGP",
+    "currencyLabel": "ج",
+    "establishedYear": "1988",
+    "badgeNote": "نسخة نموذجية بطابع بحر إسكندرية — استبدل البيانات والصور الحقيقية عند التشغيل.",
+    "workingHours": {
+      "timezone": "Africa/Cairo",
+      "display": "يومياً من 12 الضهر لحد 12 بالليل",
+      "schedule": [
+        {
+          "day": 0,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 1,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 2,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 3,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 4,
+          "open": "12:00",
+          "close": "02:00"
+        },
+        {
+          "day": 5,
+          "open": "13:00",
+          "close": "02:00"
+        },
+        {
+          "day": 6,
+          "open": "12:00",
+          "close": "01:00"
+        }
+      ]
+    },
+    "social": {
+      "instagram": "https://instagram.com",
+      "facebook": "https://facebook.com",
+      "tiktok": "https://tiktok.com",
+      "mapUrl": "https://maps.google.com/?q=Anfoushi,Alexandria,Egypt"
+    },
+    "story": {
+      "eyebrow": "من قلب بحري",
+      "title": "السمك الطازة ما بيحتاجش غير زيت وليمون وشطارة صياد",
+      "paragraphs": [
+        "كل يوم الصبح بنستلم صيد البحر المتوسط طازة من حلقة السمك بالأنفوشي — قاروص وجمبري وكاليماري بيتنضف ويتتبل وقت طلبك بس.",
+        "سفرة بحرية بتجمع ريحة البحر وطعم البصل المكرمل في الرز الصيادية، متغلفة بحرارة تفضلك سخنة لحد ما توصل باب بيتك."
+      ],
+      "quote": "صيد اليوم. طعم بحري.",
+      "image": "assets/seafood/platter.webp",
+      "imageAlt": "سفرة بحرية عائلية إسكندرانية تضم قاروص وجمبري وكاليماري ورز صيادية",
+      "stats": [
+        {
+          "value": "100%",
+          "label": "صيد يومي طازة"
+        },
+        {
+          "value": "35",
+          "label": "دقيقة متوسط التوصيل"
+        },
+        {
+          "value": "+35",
+          "label": "سنة خبرة في بحري"
+        }
+      ]
+    }
+  },
+  "sections": [
+    "hero",
+    "trust",
+    "featured",
+    "offers",
+    "menu",
+    "reviews",
+    "story",
+    "delivery",
+    "faq"
+  ],
+  "theme": {
+    "preset": "alex-sea",
+    "presets": {
+      "dark-grill": {
+        "label": "مشويات داكن",
+        "layout": "editorial",
+        "mode": "dark",
+        "colors": {
+          "bg": "#0b0a09",
+          "surface": "#151210",
+          "surfaceElevated": "#1d1916",
+          "line": "rgba(243, 236, 226, 0.14)",
+          "ink": "#f3ece2",
+          "inkMuted": "#a89d91",
+          "accent": "#d9541a",
+          "accentHover": "#e66227",
+          "accentInk": "#140c08",
+          "secondary": "#b5965f",
+          "danger": "#ef6652",
+          "success": "#4ab772",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(11, 10, 9, 0.96)"
+        },
+        "fonts": {
+          "display": "'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif",
+          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "4px",
+          "button": "4px",
+          "input": "4px",
+          "tab": "2px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "street-bold": {
+        "label": "جريء (ستريت)",
+        "layout": "street-bold",
+        "mode": "light",
+        "colors": {
+          "bg": "#fffae8",
+          "surface": "#ffffff",
+          "surfaceElevated": "#ffe375",
+          "line": "#18130d",
+          "ink": "#18130d",
+          "inkMuted": "#4a3f30",
+          "accent": "#d62317",
+          "accentHover": "#b3190f",
+          "accentInk": "#fffef7",
+          "secondary": "#18130d",
+          "danger": "#b91c1c",
+          "success": "#146c35",
+          "whatsapp": "#16a34a",
+          "whatsappInk": "#052010",
+          "heroVeil": "rgba(24, 19, 13, 0.85)"
+        },
+        "fonts": {
+          "display": "'Cairo', 'Readex Pro', sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Readex+Pro:wght@600;700&display=swap"
+        },
+        "radius": {
+          "card": "0px",
+          "button": "0px",
+          "input": "0px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "offers",
+          "menu",
+          "featured",
+          "trust",
+          "reviews",
+          "delivery",
+          "story",
+          "faq"
+        ]
+      },
+      "minimal-clean": {
+        "label": "مينيمال فاخر",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#faf9f7",
+          "surface": "#ffffff",
+          "surfaceElevated": "#f1efeb",
+          "line": "rgba(24, 24, 22, 0.12)",
+          "ink": "#181816",
+          "inkMuted": "#66645e",
+          "accent": "#181816",
+          "accentHover": "#32322d",
+          "accentInk": "#faf9f7",
+          "secondary": "#8b7355",
+          "danger": "#b42318",
+          "success": "#1f6a3d",
+          "whatsapp": "#1f7a44",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(24, 24, 22, 0.78)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif",
+          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Readex+Pro:wght@400;500;600&display=swap"
+        },
+        "radius": {
+          "card": "2px",
+          "button": "2px",
+          "input": "2px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "delivery",
+          "reviews",
+          "faq"
+        ]
+      },
+      "warm-street": {
+        "label": "ستريت فود دافئ",
+        "layout": "editorial",
+        "mode": "light",
+        "colors": {
+          "bg": "#fff7ec",
+          "surface": "#ffffff",
+          "surfaceElevated": "#ffeed6",
+          "line": "rgba(43, 22, 13, 0.14)",
+          "ink": "#2b160d",
+          "inkMuted": "#6e4d3d",
+          "accent": "#c8281d",
+          "accentHover": "#ad1f15",
+          "accentInk": "#fffaf3",
+          "secondary": "#c98600",
+          "danger": "#b91c1c",
+          "success": "#15803d",
+          "whatsapp": "#15803d",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(28, 12, 6, 0.9)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'Cairo', sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Readex+Pro:wght@500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "12px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "8px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "light-cafe": {
+        "label": "كافيه هادئ",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#f8f4ee",
+          "surface": "#ffffff",
+          "surfaceElevated": "#efe9df",
+          "line": "rgba(35, 31, 27, 0.12)",
+          "ink": "#231f1b",
+          "inkMuted": "#695f56",
+          "accent": "#4d6150",
+          "accentHover": "#3f5042",
+          "accentInk": "#faf8f4",
+          "secondary": "#9e774e",
+          "danger": "#c24136",
+          "success": "#2e6f46",
+          "whatsapp": "#1d7a42",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(26, 22, 18, 0.88)"
+        },
+        "fonts": {
+          "display": "'Readex Pro', 'Tajawal', sans-serif",
+          "body": "'Tajawal', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap"
+        },
+        "radius": {
+          "card": "14px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "10px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "alex-sea": {
+        "label": "بحر إسكندرية",
+        "layout": "editorial",
+        "mode": "light",
+        "colors": {
+          "bg": "#f5f2eb",
+          "surface": "#ffffff",
+          "surfaceElevated": "#eae4d7",
+          "line": "#d6cebe",
+          "ink": "#0d2436",
+          "inkMuted": "#465f73",
+          "accent": "#0f5c78",
+          "accentHover": "#0b465c",
+          "accentInk": "#ffffff",
+          "secondary": "#c2852a",
+          "danger": "#b43c2a",
+          "success": "#1c7c54",
+          "whatsapp": "#1f8a4c",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(10, 29, 44, 0.84)"
+        },
+        "fonts": {
+          "display": "'Amiri', 'Cairo', serif",
+          "body": "'IBM Plex Sans Arabic', 'Cairo', sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+        },
+        "radius": {
+          "card": "12px",
+          "button": "8px",
+          "input": "8px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "alex-retro": {
+        "label": "كورنيش زمان",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#f7f0e3",
+          "surface": "#fffbf4",
+          "surfaceElevated": "#eee4d1",
+          "line": "#d8cab0",
+          "ink": "#1c3a32",
+          "inkMuted": "#5e665c",
+          "accent": "#b84426",
+          "accentHover": "#96341b",
+          "accentInk": "#fffaf2",
+          "secondary": "#c2923e",
+          "danger": "#a62626",
+          "success": "#266b47",
+          "whatsapp": "#1f8a4c",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(28, 58, 50, 0.78)"
+        },
+        "fonts": {
+          "display": "'Amiri', 'Cairo', serif",
+          "body": "'Cairo', 'IBM Plex Sans Arabic', sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;500;600;700;800&display=swap"
+        },
+        "radius": {
+          "card": "16px",
+          "button": "9999px",
+          "input": "10px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      }
+    }
+  },
+  "booking": {
+    "enabled": false,
+    "sectionTitle": "احجز موعدك",
+    "sectionSubtitle": "اختار الخدمة واليوم والوقت المناسب ليك.",
+    "availableSlots": [],
+    "specialistLabel": "مع",
+    "durationLabel": "المدة"
+  },
+  "announcement": {
+    "enabled": true,
+    "text": "توصيل مجاني لطلبات البحر فوق 450 ج + خصم 10% بكود",
+    "code": "BAHRY10",
+    "ctaText": "شوف الصواني",
+    "ctaTarget": "#offers"
+  },
+  "hero": {
+    "eyebrow": "بحري والأنفوشي · الإسكندرية",
+    "headline": "أسماك المتوسط الطازة توصلك سخنة بنكهة بحري الأصيلة",
+    "subheadline": "قاروص مشوي بالزيت والليمون، جمبري باترفلاي، ورز صيادية بالبصل المكرمل — اطلب عبر واتساب في دقيقة.",
+    "image": "assets/seafood/hero.webp",
+    "imageAlt": "طاولة بحرية إسكندرانية مشمسة مطلة على البحر المتوسط",
+    "primaryCta": "اطلب دلوقتي",
+    "secondaryCta": "تصفح المنيو",
+    "secondaryCtaTarget": "#menu",
+    "trustNote": "الدفع كاش عند الاستلام · صور توضيحية للعرض"
+  },
+  "trustBar": [
+    {
+      "id": "fresh",
+      "icon": "flame",
+      "title": "صيد يومي",
+      "subtitle": "طازة من حلقة الأنفوشي"
+    },
+    {
+      "id": "fast",
+      "icon": "clock",
+      "title": "توصيل سخن",
+      "subtitle": "30–45 دقيقة داخل إسكندرية"
+    },
+    {
+      "id": "free",
+      "icon": "truck",
+      "title": "توصيل مجاني",
+      "subtitle": "لأي طلب فوق 450 ج"
+    },
+    {
+      "id": "cod",
+      "icon": "shield",
+      "title": "دفع عند الاستلام",
+      "subtitle": "كاش أو إنستاباي"
+    }
+  ],
+  "menu": {
+    "categories": [
+      {
+        "id": "fish",
+        "name": "أسماك وجمبري",
+        "description": "صيد يومي مشوي أو مقلي حسب اختيارك."
+      },
+      {
+        "id": "soup-rice",
+        "name": "شوربة ورز صيادية",
+        "description": "أطباق إسكندرانية دافية تكمل السفرة."
+      }
+    ],
+    "items": [
+      {
+        "id": "sea-bass",
+        "categoryId": "fish",
+        "name": "قاروص زيت وليمون",
+        "desc": "سمكة قاروص طازة مشوية بالشبت والتوم وزيت الزيتون البكر وشرائح ليمون مشوي.",
+        "price": 290,
+        "image": "assets/seafood/sea-bass.webp",
+        "imageAlt": "سمك قاروص مشوي بالزيت والليمون والشبت",
+        "badge": "الأكثر طلباً",
+        "featured": true,
+        "sizes": [
+          {
+            "id": "m",
+            "label": "سمكة وسط (~600 جم)",
+            "price": 290
+          },
+          {
+            "id": "l",
+            "label": "سمكة كبيرة (~900 جم)",
+            "price": 420
+          }
+        ],
+        "addons": [
+          {
+            "id": "sayadeya-add",
+            "label": "طبق رز صيادية بالمكسرات",
+            "price": 45,
+            "image": "assets/seafood/sayadeya.webp"
+          },
+          {
+            "id": "tahina-add",
+            "label": "علبة طحينة بالصنوبر",
+            "price": 25,
+            "image": "assets/menu/tahina.webp"
+          },
+          {
+            "id": "lemon-extra",
+            "label": "ليمون مشوي وشبت زيادة",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "butterfly-shrimp",
+        "categoryId": "fish",
+        "name": "جمبري باترفلاي بالزبدة",
+        "desc": "جمبري جامبو مفتوح ومشوّح بزبدة التوم والليمون والكزبرة الخضرا.",
+        "price": 340,
+        "image": "assets/seafood/shrimp.webp",
+        "imageAlt": "جمبري باترفلاي جامبو بالزبدة والتوم والليمون",
+        "badge": "اختيار الشيف",
+        "featured": true,
+        "sizes": [
+          {
+            "id": "half",
+            "label": "نصف كيلو",
+            "price": 340
+          },
+          {
+            "id": "kg",
+            "label": "كيلو كامل",
+            "price": 660
+          }
+        ],
+        "addons": [
+          {
+            "id": "calamari-side",
+            "label": "ربع كاليماري مقلي كرسبي",
+            "price": 95,
+            "image": "assets/seafood/calamari.webp"
+          },
+          {
+            "id": "bread-add",
+            "label": "2 رغيف عيش بلدي سخن",
+            "price": 15,
+            "image": "assets/menu/baladi-bread.webp"
+          },
+          {
+            "id": "no-garlic",
+            "label": "توم خفيف",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "fried-calamari",
+        "categoryId": "fish",
+        "name": "كاليماري مقلي كرسبي",
+        "desc": "حلقات كاليماري طرية متتبلة بتوابل البحر مع تغليفة مقرمشة خفيفة وصوص أعشاب.",
+        "price": 195,
+        "image": "assets/seafood/calamari.webp",
+        "imageAlt": "حلقات كاليماري مقلي ذهبي مع صوص وليمون",
+        "badge": "مقرمش",
+        "featured": true,
+        "addons": [
+          {
+            "id": "soup-cup",
+            "label": "بولة شوربة سي فود",
+            "price": 110,
+            "image": "assets/seafood/soup.webp"
+          },
+          {
+            "id": "spicy-mix",
+            "label": "تتبيلة سبايسي إسكندراني",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "seafood-soup",
+        "categoryId": "soup-rice",
+        "name": "شوربة سي فود كريمة",
+        "desc": "شوربة بحرية غنية بالجمبري والكاليماري وبلح البحر بلمسة كريمة وشبت طازج.",
+        "price": 145,
+        "image": "assets/seafood/soup.webp",
+        "imageAlt": "شوربة سي فود كريمية بالجمبري والكاليماري والليمون",
+        "badge": "دافية",
+        "featured": true,
+        "addons": [
+          {
+            "id": "shrimp-extra",
+            "label": "إضافة جمبري زيادة",
+            "price": 55,
+            "image": "assets/seafood/shrimp.webp"
+          },
+          {
+            "id": "no-cream",
+            "label": "شوربة صافية بدون كريمة",
+            "price": 0
+          }
+        ]
+      },
+      {
+        "id": "sayadeya-rice",
+        "categoryId": "soup-rice",
+        "name": "أرز صيادية إسكندراني",
+        "desc": "أرز بني بالبصل المكرمل وتوابل بحري مع بصل مقرمش ورشة صنوبر محمص.",
+        "price": 55,
+        "image": "assets/seafood/sayadeya.webp",
+        "imageAlt": "أرز صيادية إسكندراني بالبصل المكرمل والصنوبر",
+        "addons": [
+          {
+            "id": "tahina-cup2",
+            "label": "علبة طحينة إضافية",
+            "price": 25,
+            "image": "assets/menu/tahina.webp"
+          },
+          {
+            "id": "salad-cup",
+            "label": "سلطة بلدي",
+            "price": 35,
+            "image": "assets/menu/baladi-salad.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "offers": {
+    "sectionTitle": "صواني وعروض بحري",
+    "sectionSubtitle": "تجميعات بحرية جاهزة للّمة — توصيل مجاني فوق 450 ج.",
+    "promoBanner": {
+      "eyebrow": "عرض الأسبوع",
+      "title": "خصم 10% على أول أوردر بحري",
+      "desc": "استخدم كود BAHRY10 داخل السلة لأي طلب فوق 350 ج واستمتع بطعم الأنفوشي في بيتك.",
+      "code": "BAHRY10",
+      "image": "assets/seafood/platter.webp",
+      "imageAlt": "صينية بحري عائلية من مرسى بحري"
+    },
+    "promoCodes": [
+      {
+        "code": "BAHRY10",
+        "label": "خصم 10% على أول طلب بحري",
+        "type": "percent",
+        "value": 10,
+        "minOrder": 350,
+        "active": true
+      }
+    ],
+    "combos": [
+      {
+        "id": "bundle-bahry",
+        "name": "صينية بحري للعيلة",
+        "desc": "2 سمكة قاروص زيت وليمون + نص كيلو جمبري باترفلاي + كاليماري كرسبي + 2 رز صيادية + طحينة وسلطة بلدي.",
+        "price": 980,
+        "originalPrice": 1180,
+        "badge": "وفر 200 ج",
+        "image": "assets/seafood/platter.webp",
+        "imageAlt": "صينية بحري للعيلة تضم قاروص وجمبري وكاليماري ورز صيادية",
+        "itemsIncluded": [
+          "2 قاروص زيت وليمون",
+          "جمبري باترفلاي + كاليماري",
+          "2 رز صيادية + طحينة"
+        ],
+        "expiresNote": "متاحة يومياً · توصيل مجاني داخل العرض"
+      }
+    ]
+  },
+  "delivery": {
+    "sectionTitle": "مناطق التوصيل وساعات العمل",
+    "sectionSubtitle": "توصيل بحفظ حراري من بحري لكل أحياء إسكندرية.",
+    "fee": 30,
+    "freeOver": 450,
+    "minOrder": 150,
+    "estimatedTime": "30–45 دقيقة",
+    "pickupEnabled": true,
+    "pickupLabel": "استلام من الفرع",
+    "pickupNote": "سموحة — جاهز خلال 25 دقيقة تقريباً",
+    "zones": [
+      {
+        "id": "smouha",
+        "name": "سموحة",
+        "fee": 25,
+        "eta": "25–35 دقيقة",
+        "active": true
+      },
+      {
+        "id": "sidi-bishr",
+        "name": "سيدي بشر",
+        "fee": 30,
+        "eta": "35–45 دقيقة",
+        "active": true
+      },
+      {
+        "id": "stanley",
+        "name": "ستانلي",
+        "fee": 30,
+        "eta": "30–40 دقيقة",
+        "active": true
+      },
+      {
+        "id": "montaza",
+        "name": "المنتزه",
+        "fee": 40,
+        "eta": "40–55 دقيقة",
+        "active": true
+      },
+      {
+        "id": "agami",
+        "name": "العجمي",
+        "fee": 50,
+        "eta": "50–70 دقيقة",
+        "active": true
+      }
+    ],
+    "paymentMethods": [
+      {
+        "id": "cash",
+        "label": "كاش عند الاستلام",
+        "sub": "ادفع للمندوب أول ما الأوردر يوصلك"
+      },
+      {
+        "id": "instapay",
+        "label": "إنستاباي",
+        "sub": "تحويل قبل التحرك من الفرع"
+      }
+    ],
+    "mapEmbedUrl": "https://www.openstreetmap.org/export/embed.html?bbox=29.87%2C31.19%2C29.93%2C31.22&layer=mapnik",
+    "mapDirectionsUrl": "https://maps.google.com/?q=Anfoushi,Alexandria,Egypt"
+  },
+  "whatsapp": {
+    "headerTitle": "طلب جديد",
+    "greeting": "أهلاً، عايز أطلب الأوردر ده:",
+    "includeUtm": true,
+    "floatingEnabled": true,
+    "floatingLabel": "اطلب على واتساب",
+    "floatingMessage": "أهلاً، عايز أستفسر عن المنيو والتوصيل",
+    "footerNote": "هنأكد عليك الوقت والتفاصيل فور استلام الرسالة.",
+    "labels": {
+      "customer": "بيانات العميل",
+      "name": "الاسم",
+      "phone": "الموبايل",
+      "mode": "طريقة الاستلام",
+      "deliveryMode": "توصيل",
+      "pickupMode": "استلام من الفرع",
+      "area": "المنطقة",
+      "address": "العنوان",
+      "payment": "الدفع",
+      "orderNote": "ملاحظة على الطلب",
+      "items": "الأصناف",
+      "size": "الحجم",
+      "addons": "إضافات",
+      "itemNote": "ملاحظة",
+      "subtotal": "المجموع الفرعي",
+      "discount": "الخصم",
+      "deliveryFee": "التوصيل",
+      "free": "مجاني",
+      "total": "الإجمالي النهائي",
+      "source": "مصدر الزيارة",
+      "service": "الخدمة",
+      "date": "التاريخ المفضل",
+      "time": "الموعد المفضل"
+    }
+  },
+  "social_proof": {
+    "sectionTitle": "كلام الناس في بحري وسموحة",
+    "rating": "4.9",
+    "reviewCount": "نموذج آراء توضيحي",
+    "disclaimer": "الأسماء والتقييمات التالية نموذجية للعرض فقط.",
+    "reviews": [
+      {
+        "id": "r1",
+        "name": "كريم ش.",
+        "area": "محطة الرمل",
+        "rating": 5,
+        "order": "قاروص زيت وليمون",
+        "text": "السمك وصل سخن وريحته طازة بجد، والرز الصيادية مظبوط على أصوله زي بحري زمان."
+      },
+      {
+        "id": "r2",
+        "name": "نرمين ع.",
+        "area": "ستانلي",
+        "rating": 5,
+        "order": "صينية بحري للعيلة",
+        "text": "الجمبري الباترفلاي طعمه تحفة والتغليف محكم ومفيش أي زفارة خالص."
+      }
+    ]
+  },
+  "faq": {
+    "sectionTitle": "أسئلة بتتكرر",
+    "items": [
+      {
+        "id": "f1",
+        "question": "هل السمك طازة يوم بيوم؟",
+        "answer": "نعم، كل الطلبيات بتتجهز من صيد اليوم وقت تأكيد الطلب."
+      },
+      {
+        "id": "f2",
+        "question": "التوصيل مجاني من كام؟",
+        "answer": "التوصيل مجاني لأي أوردر 450 ج أو أكتر داخل إسكندرية."
+      }
+    ]
+  },
+  "ctaBanner": {
+    "headline": "وحشتك أكلة سمك إسكندراني؟",
+    "subheadline": "اطلب دلوقتي من مرسى بحري وتوصلك سفرتك سخنة عبر واتساب.",
+    "buttonText": "اطلب دلوقتي",
+    "image": "assets/seafood/hero.webp",
+    "imageAlt": "سفرة بحرية إسكندرانية من مرسى بحري"
+  },
+  "seo": {
+    "title": "مرسى بحري | أسماك ومأكولات بحرية إسكندرانية",
+    "description": "مطعم مأكولات بحرية في بحري الإسكندرية — قاروص زيت وليمون، جمبري باترفلاي، ورز صيادية عبر واتساب.",
+    "ogImage": "assets/seafood/hero.webp",
+    "siteName": "مرسى بحري",
+    "locale": "ar_EG",
+    "servesCuisine": "Seafood"
+  },
+  "tracking": {
+    "metaPixelId": "",
+    "gaMeasurementId": "",
+    "tiktokPixelId": "",
+    "debug": false
+  },
+  "pwa": {
+    "name": "وقيد — مشويات على الفحم",
+    "shortName": "وقيد",
+    "description": "اطلب مشوياتك على الفحم في الإسكندرية مباشرة عبر واتساب.",
+    "themeColor": "#0b0a09",
+    "backgroundColor": "#0b0a09"
+  },
+  "ui": {
+    "navMenu": "المنيو",
+    "navOffers": "العروض",
+    "navDelivery": "التوصيل",
+    "navReviews": "الآراء",
+    "cartLabel": "السلة",
+    "orderNow": "اطلب",
+    "addToOrder": "ضيف للطلب",
+    "addButtonAria": "أضف إلى السلة",
+    "soldOutLabel": "خلص المخزون",
+    "featuredTitle": "الأكثر طلباً",
+    "featuredSubtitle": "الأصناف اللي الناس بترجع تطلبها كل مرة.",
+    "menuTitle": "المنيو الكامل",
+    "menuSubtitle": "اختار القسم أو ابحث عن الصنف اللي في بالك.",
+    "searchPlaceholder": "دوّر في المنيو... كفتة، كباب، طحينة",
+    "clearSearch": "مسح البحث",
+    "noSearchResults": "مفيش أصناف مطابقة لبحثك",
+    "allCategories": "الكل",
+    "openNow": "مفتوح الآن",
+    "closedNow": "مغلق الآن",
+    "freeDeliveryRemainingPrefix": "فاضل لك",
+    "freeDeliveryRemainingSuffix": "على التوصيل المجاني",
+    "freeDeliveryUnlocked": "التوصيل مجاني 🎉",
+    "minOrderWarningPrefix": "أقل قيمة للطلب",
+    "cartEmptyTitle": "سلتك لسه فاضية",
+    "cartEmptyText": "ابدأ من الأكثر طلباً أو اختار من المنيو والطلب هيكون جاهز في ثواني.",
+    "browseMenu": "تصفح المنيو",
+    "promoLabel": "كود الخصم",
+    "promoPlaceholder": "مثلاً WAQID10",
+    "promoApply": "تطبيق",
+    "promoRemove": "إزالة",
+    "promoInvalid": "الكود غير صالح أو مش متاح للطلب ده",
+    "promoMinErrorPrefix": "الكود متاح لطلبات فوق",
+    "promoAppliedPrefix": "تم تطبيق خصم",
+    "stepCart": "السلة",
+    "stepDetails": "البيانات",
+    "stepReview": "المراجعة",
+    "continueToDetails": "كمّل بيانات الطلب",
+    "reviewOrder": "مراجعة رسالة واتساب",
+    "sendWhatsApp": "ابعت الطلب على واتساب",
+    "copyOrder": "نسخ الطلب",
+    "copiedOrder": "تم نسخ الطلب",
+    "savedInfoNotice": "تم ملء آخر عنوان محفوظ ليك تلقائياً",
+    "clearSavedInfo": "مسح البيانات المحفوظة",
+    "editCart": "تعديل السلة",
+    "editDetails": "تعديل البيانات",
+    "removeItem": "حذف",
+    "itemNotePlaceholder": "مثال: بدون شطة، مستوية زيادة...",
+    "orderNoteLabel": "ملاحظات على الطلب (اختياري)",
+    "orderNotePlaceholder": "علامة مميزة للعنوان أو وقت توصيل مفضل",
+    "nameLabel": "الاسم",
+    "namePlaceholder": "الاسم اللي هنناديك بيه",
+    "nameError": "اكتب اسمك (حرفين على الأقل)",
+    "phoneLabel": "رقم الموبايل",
+    "phonePlaceholder": "01xxxxxxxxx",
+    "phoneError": "اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)",
+    "areaLabel": "المنطقة",
+    "areaPlaceholder": "اختار منطقتك",
+    "areaError": "اختار منطقة التوصيل",
+    "addressLabel": "العنوان بالتفصيل",
+    "addressPlaceholder": "الشارع، رقم العمارة، الدور، الشقة",
+    "addressError": "اكتب العنوان بالتفصيل عشان المندوب يوصلك بسرعة",
+    "paymentLabel": "طريقة الدفع",
+    "subtotalLabel": "المجموع الفرعي",
+    "discountLabel": "الخصم",
+    "deliveryLabel": "التوصيل",
+    "freeLabel": "مجاني",
+    "totalLabel": "الإجمالي",
+    "requiredSizeLabel": "اختار الحجم (مطلوب)",
+    "addonsLabel": "إضافات اختيارية",
+    "modalNoteLabel": "ملاحظة على الصنف (اختياري)",
+    "modalClose": "إغلاق",
+    "addCombo": "ضيف العرض للسلة",
+    "copyCode": "نسخ الكود",
+    "copiedCode": "اتنسخ",
+    "viewMap": "افتح على الخريطة",
+    "workingHoursTitle": "ساعات العمل",
+    "zonesTitle": "مناطق التوصيل",
+    "templateSwitchTitle": "معاينة سريعة لنظام القوالب",
+    "templateSwitchDesc": "غيّر الشكل أو نوع النشاط الكامل فوراً — نفس الكود بملف config مختلف.",
+    "demoBadgePrefix": "قالب نشط:",
+    "installApp": "ثبّت التطبيق",
+    "offlineBanner": "أنت غير متصل بالإنترنت — المنيو محفوظ ومتاح للتصفح.",
+    "bookNow": "احجز الآن",
+    "bookingDateLabel": "التاريخ المفضل",
+    "bookingTimeLabel": "الموعد المفضل",
+    "bookingDateError": "اختار تاريخ الحجز",
+    "bookingTimeError": "اختار الموعد المناسب",
+    "sendBooking": "تأكيد الحجز على واتساب",
+    "copyBooking": "نسخ بيانات الحجز"
+  }
+}
