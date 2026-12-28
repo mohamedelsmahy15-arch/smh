@@ -170,8 +170,47 @@ export function SmhOperationsSection({ lang }: SmhOperationsSectionProps) {
           <p className="mt-3 text-sm leading-relaxed text-[#D3D3D3] sm:text-base">{t.subtitle}</p>
         </div>
 
-        {/* 3 Connected Unified Midnight Navy Interactive Nodes */}
-        <div className="smh-rv mt-10 grid items-stretch gap-4 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-center">
+        {/* Compact 3-tab selector on mobile & tablet */}
+        <div
+          className="smh-rv mt-8 grid grid-cols-3 gap-2 lg:hidden"
+          role="tablist"
+          aria-label={lang === 'ar' ? 'شاشات التشغيل' : 'Operations screens'}
+          data-testid="ops-mobile-tabs"
+        >
+          {t.nodes.map((node) => {
+            const Icon = node.icon;
+            const isActive = node.id === activeId;
+            return (
+              <button
+                key={node.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveId(node.id)}
+                className={`flex min-h-[60px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center transition-colors ${
+                  isActive
+                    ? 'border-[#DBA434] bg-[#020D1E] text-white shadow-[0_14px_28px_-14px_rgba(219,164,52,0.5)]'
+                    : 'border-[#D3D3D3]/14 bg-[#041229]/90 text-[#D3D3D3]'
+                }`}
+              >
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#FCD978]' : 'text-[#D3D3D3]'}`}
+                  aria-hidden="true"
+                />
+                <span className="text-[11px] font-extrabold leading-tight">
+                  {node.id === 'manager'
+                    ? lang === 'ar' ? 'المدير' : 'Manager'
+                    : node.id === 'cashier'
+                      ? lang === 'ar' ? 'الكاشير' : 'Cashier'
+                      : lang === 'ar' ? 'المطبخ' : 'Kitchen'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 3 Connected Unified Midnight Navy Interactive Nodes (Desktop) */}
+        <div className="smh-rv mt-10 hidden items-stretch gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-center">
           {t.nodes.map((node, index) => {
             const Icon = node.icon;
             const isActive = node.id === activeId;

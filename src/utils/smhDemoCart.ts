@@ -1,4 +1,8 @@
-import type { DemoMenuItem, VenueMode } from '../data/smhDemoMenuData';
+import {
+  DEMO_FREE_DELIVERY_THRESHOLD,
+  type DemoMenuItem,
+  type VenueMode,
+} from '../data/smhDemoMenuData';
 import type { SmhLang } from './smhSite';
 
 export type DemoOrderType = 'delivery' | 'pickup';
@@ -6,6 +10,29 @@ export type DemoOrderType = 'delivery' | 'pickup';
 export interface DemoCartEntry {
   item: DemoMenuItem;
   quantity: number;
+}
+
+export interface DemoFreeDeliveryProgress {
+  threshold: number;
+  remaining: number;
+  progressPct: number;
+  unlocked: boolean;
+}
+
+export function getDemoFreeDeliveryProgress(
+  total: number,
+  threshold: number = DEMO_FREE_DELIVERY_THRESHOLD
+): DemoFreeDeliveryProgress {
+  const safeTotal = Math.max(0, total);
+  const safeThreshold = Math.max(1, threshold);
+  const remaining = Math.max(0, Math.round(safeThreshold - safeTotal));
+  const progressPct = Math.min(100, Math.round((safeTotal / safeThreshold) * 100));
+  return {
+    threshold: safeThreshold,
+    remaining,
+    progressPct,
+    unlocked: safeTotal >= safeThreshold,
+  };
 }
 
 export function addItemToDemoCart(cart: DemoCartEntry[], item: DemoMenuItem): DemoCartEntry[] {
@@ -58,13 +85,26 @@ export function buildDemoWhatsAppOrderPreview(options: {
   customerName?: string;
   orderType?: DemoOrderType;
   addressOrNote?: string;
+  freeDeliveryThreshold?: number;
 }): string {
-  const { brandName, cart, lang, customerName, orderType, addressOrNote } = options;
+  const {
+    brandName,
+    cart,
+    lang,
+    customerName,
+    orderType,
+    addressOrNote,
+    freeDeliveryThreshold,
+  } = options;
   const cleanBrand = brandName.trim() || (lang === 'ar' ? 'اسم مطعمك' : 'Your Restaurant');
   const cleanCustomer = (customerName || '').trim();
   const cleanNote = (addressOrNote || '').trim();
   const total = getDemoCartTotal(cart);
   const count = getDemoCartCount(cart);
+  const deliveryPerk =
+    freeDeliveryThreshold && orderType !== 'pickup'
+      ? getDemoFreeDeliveryProgress(total, freeDeliveryThreshold)
+      : null;
 
   if (cart.length === 0) {
     return lang === 'ar'
@@ -83,6 +123,9 @@ export function buildDemoWhatsAppOrderPreview(options: {
       detailLines.push(`Method: ${orderType === 'pickup' ? 'Branch Pickup' : 'Delivery'}`);
     }
     if (cleanNote) detailLines.push(`Note / Area: ${cleanNote}`);
+    if (deliveryPerk?.unlocked) {
+      detailLines.push('Delivery: Free (demo threshold reached)');
+    }
 
     return [
       `Order Summary — ${cleanBrand}`,
@@ -108,6 +151,9 @@ export function buildDemoWhatsAppOrderPreview(options: {
     detailLines.push(`الاستلام: ${orderType === 'pickup' ? 'استلام من الفرع' : 'توصيل (دليفري)'}`);
   }
   if (cleanNote) detailLines.push(`المنطقة / ملاحظة: ${cleanNote}`);
+  if (deliveryPerk?.unlocked) {
+    detailLines.push('التوصيل: مجاني (مثال للعرض فقط)');
+  }
 
   return [
     `طلب جديد من منيو: ${cleanBrand}`,
@@ -126,10 +172,15 @@ export function buildAgencyInquiryFromDemo(options: {
   brandName: string;
   venueMode: VenueMode;
   specialtyLabel: string;
+  specialtyLabels?: string[];
   lang: SmhLang;
 }): string {
-  const { brandName, venueMode, specialtyLabel, lang } = options;
+  const { brandName, venueMode, specialtyLabel, specialtyLabels, lang } = options;
   const cleanBrand = brandName.trim() || (lang === 'ar' ? 'مكاني' : 'my venue');
+  const joinedSpecs =
+    specialtyLabels && specialtyLabels.length > 0
+      ? specialtyLabels.join(' + ')
+      : specialtyLabel;
 
   const modeLabelAr: Record<VenueMode, string> = {
     restaurant: 'مطعم',
@@ -143,8 +194,9 @@ export function buildAgencyInquiryFromDemo(options: {
   };
 
   if (lang === 'en') {
-    return `Hello SMH, I tried the live menu preview for "${cleanBrand}" (${modeLabelEn[venueMode]} · ${specialtyLabel}) and would like to build a similar menu for my business.`;
+    return `Hello SMH, I tried the live menu preview for "${cleanBrand}" (${modeLabelEn[venueMode]} · ${joinedSpecs}) and would like to build a similar menu for my business.`;
   }
 
-  return `أهلاً SMH، جرّبت معاينة منيو «${cleanBrand}» (${modeLabelAr[venueMode]} · ${specialtyLabel}) وحابب نعمل منيو زي ده لمكاني.`;
+  return `أهلاً SMH، جرّبت معاينة منيو «${cleanBrand}» (${modeLabelAr[venueMode]} · ${joinedSpecs}) وحابب نعمل منيو زي ده لمكاني.`;
 }
+

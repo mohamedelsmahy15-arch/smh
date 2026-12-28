@@ -1,34 +1,50 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   BatteryFull,
+  Beef,
   Bike,
   Check,
   CheckCheck,
+  Coffee,
   Copy,
+  Drumstick,
+  Fish,
+  Flame,
+  IceCreamCone,
   ImagePlus,
   MessageCircle,
   MessageSquareText,
   Minus,
   Moon,
+  Pizza,
   Plus,
+  Sandwich,
+  Search,
   ShoppingBag,
   SignalHigh,
   Store,
   Sun,
   Trash2,
+  UtensilsCrossed,
   Wifi,
   X,
 } from 'lucide-react';
 import {
-  getBrandMonogram,
+  DEFAULT_HERO_SPECIALTY,
+  DEMO_CATEGORIES,
+  DEMO_FREE_DELIVERY_THRESHOLD,
+  DEMO_MENU_ITEMS,
+  filterDemoMenuItems,
+  formatLiveClock,
   getDemoCategoryMeta,
   getDemoItemsForCategory,
   getDemoItemsForSubTab,
+  getSearchableItemsForSelection,
+  getSmartUpsellsForCart,
   getVenueModeLabel,
   type DemoMenuItem,
-  type DemoSubTabKey,
   type HeroDemoCategoryKey,
   type VenueMode,
 } from '../../data/smhDemoMenuData';
@@ -40,66 +56,307 @@ import {
   formatDemoPrice,
   getDemoCartCount,
   getDemoCartTotal,
+  getDemoFreeDeliveryProgress,
   removeDemoCartItem,
   updateDemoCartQuantity,
   type DemoCartEntry,
   type DemoOrderType,
 } from '../../utils/smhDemoCart';
 import { buildSmhWhatsAppUrl, type SmhLang } from '../../utils/smhSite';
+import {
+  getLogoContainerStyle,
+  pickReadableInk,
+  type LogoPalette,
+} from '../../utils/smhLogoTheme';
 
 interface SmhLivePhonePreviewProps {
   lang: SmhLang;
   venueMode: VenueMode;
-  category: HeroDemoCategoryKey;
+  selectedCategories: HeroDemoCategoryKey[];
   brandName: string;
   logoUrl?: string | null;
+  logoPalette?: LogoPalette | null;
   onUploadLogoClick?: () => void;
 }
 
 type PhoneTab = 'menu' | 'cart' | 'message';
 
+const SPECIALTY_EMBLEMS: Record<HeroDemoCategoryKey, typeof UtensilsCrossed> = {
+  waqid: Flame,
+  burger: Beef,
+  crepe: Sandwich,
+  pizza: Pizza,
+  crispy: Drumstick,
+  seafood: Fish,
+  cafe: Coffee,
+  gelato: IceCreamCone,
+};
+
+interface PhoneMenuTabDef {
+  id: string;
+  label: string;
+  heroKey: HeroDemoCategoryKey;
+  kind: 'single-main' | 'single-sides' | 'specialty' | 'cafe-corner';
+}
+
+const preloadedImageUrls = new Set<string>();
+
+function preloadImageUrl(url: string): void {
+  if (typeof window === 'undefined' || !url || preloadedImageUrls.has(url)) return;
+  preloadedImageUrls.add(url);
+  const img = new window.Image();
+  img.decoding = 'async';
+  img.src = url;
+  if (typeof img.decode === 'function') {
+    img.decode().catch(() => {
+      // Ignore abort/unsupported decode rejections silently
+    });
+  }
+}
+
 export function SmhLivePhonePreview({
   lang,
   venueMode,
-  category,
+  selectedCategories,
   brandName,
   logoUrl,
+  logoPalette,
   onUploadLogoClick,
 }: SmhLivePhonePreviewProps) {
+  const safeCategories =
+    selectedCategories.length > 0
+      ? selectedCategories
+      : ([DEFAULT_HERO_SPECIALTY] as HeroDemoCategoryKey[]);
+  const isMulti = safeCategories.length > 1;
+  const primaryKey = safeCategories[0];
+
   const [phoneTheme, setPhoneTheme] = useState<'dark' | 'light'>('dark');
-  const [subTab, setSubTab] = useState<DemoSubTabKey>('main');
+  const [activeMenuTabId, setActiveMenuTabId] = useState<string>('main');
+  const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<PhoneTab>('menu');
   const [cart, setCart] = useState<DemoCartEntry[]>([]);
   const [copied, setCopied] = useState(false);
 
-  // Light, optional customer checkout details
+  // Live real clock synced with visitor's device
+  const [liveClock, setLiveClock] = useState<string>(() => formatLiveClock());
+  // Brief golden pulse on the brand badge whenever user updates name or logo
+  const [identityPulse, setIdentityPulse] = useState(false);
+  // Subtle Dynamic Island confirmation pill & cart tactile pulse
+  const [islandToast, setIslandToast] = useState<string | null>(null);
+  const [cartPulse, setCartPulse] = useState(false);
+
+  const islandTimerRef = useRef<number | null>(null);
+  const cartPulseTimerRef = useRef<number | null>(null);
+  const didMountRef = useRef(false);
+  const prevCategoriesRef = useRef<HeroDemoCategoryKey[]>(safeCategories);
+  const prevLogoRef = useRef<string | null | undefined>(logoUrl);
+  const prevBrandRef = useRef<string>(brandName);
+
+  const showIslandToast = (message: string) => {
+    setIslandToast(message);
+    if (islandTimerRef.current !== null) {
+      window.clearTimeout(islandTimerRef.current);
+    }
+    islandTimerRef.current = window.setTimeout(() => {
+      setIslandToast(null);
+      islandTimerRef.current = null;
+    }, 2000);
+  };
+
+  const triggerCartPulse = () => {
+    setCartPulse(false);
+    if (cartPulseTimerRef.current !== null) {
+      window.clearTimeout(cartPulseTimerRef.current);
+    }
+    window.requestAnimationFrame(() => {
+      setCartPulse(true);
+      cartPulseTimerRef.current = window.setTimeout(() => {
+        setCartPulse(false);
+        cartPulseTimerRef.current = null;
+      }, 360);
+    });
+  };
+
+  useEffect(() => {
+    return () => {
+      if (islandTimerRef.current !== null) window.clearTimeout(islandTimerRef.current);
+      if (cartPulseTimerRef.current !== null) window.clearTimeout(cartPulseTimerRef.current);
+    };
+  }, []);
+
+  // Optional quick customer checkout details
   const [customerName, setCustomerName] = useState('');
   const [orderType, setOrderType] = useState<DemoOrderType>('delivery');
   const [addressOrNote, setAddressOrNote] = useState('');
   const [messageTick, setMessageTick] = useState(0);
 
-  const meta = getDemoCategoryMeta(category);
-  const visibleItems = getDemoItemsForSubTab(category, subTab, venueMode);
+  useEffect(() => {
+    setLiveClock(formatLiveClock());
+    const id = window.setInterval(() => {
+      setLiveClock(formatLiveClock());
+    }, 15_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    if (!brandName.trim() && !logoUrl) return;
+    setIdentityPulse(true);
+    const id = window.setTimeout(() => setIdentityPulse(false), 900);
+    if (didMountRef.current) {
+      if (logoUrl && logoUrl !== prevLogoRef.current) {
+        showIslandToast(lang === 'ar' ? '✓ تم تحديث اللوجو' : '✓ Logo updated');
+      } else if (brandName.trim() && brandName.trim() !== prevBrandRef.current.trim()) {
+        showIslandToast(lang === 'ar' ? '✓ تم تحديث الاسم' : '✓ Brand updated');
+      }
+    }
+    prevLogoRef.current = logoUrl;
+    prevBrandRef.current = brandName;
+    return () => window.clearTimeout(id);
+  }, [brandName, logoUrl]);
+
+  // Preload all 8 specialty heroes immediately on idle, then item thumbnails so iPhone switches feel instant
+  useEffect(() => {
+    DEMO_CATEGORIES.forEach((cat) => preloadImageUrl(cat.heroImage));
+    const timer = window.setTimeout(() => {
+      DEMO_MENU_ITEMS.forEach((item) => preloadImageUrl(item.image));
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Build dynamic tabs:
+  // - Single specialty -> clean main + sides (+ cafe corner when "both")
+  // - Multiple specialties -> one tab per selected specialty (+ cafe corner when "both")
+  const menuTabs: PhoneMenuTabDef[] = useMemo(() => {
+    if (!isMulti) {
+      const singleMeta = getDemoCategoryMeta(primaryKey);
+      const list: PhoneMenuTabDef[] = [
+        {
+          id: 'main',
+          label: singleMeta.subTabs.main[lang],
+          heroKey: primaryKey,
+          kind: 'single-main',
+        },
+        {
+          id: 'sides',
+          label: singleMeta.subTabs.sides[lang],
+          heroKey: primaryKey,
+          kind: 'single-sides',
+        },
+      ];
+      if (venueMode === 'both') {
+        list.push({
+          id: 'cafe-corner',
+          label: lang === 'ar' ? 'ركن الكافيه' : 'Cafe Corner',
+          heroKey: 'cafe',
+          kind: 'cafe-corner',
+        });
+      }
+      return list;
+    }
+
+    const list: PhoneMenuTabDef[] = safeCategories.map((catKey) => ({
+      id: `cat-${catKey}`,
+      label: getDemoCategoryMeta(catKey).label[lang],
+      heroKey: catKey,
+      kind: 'specialty',
+    }));
+
+    if (venueMode === 'both' && !safeCategories.includes('cafe')) {
+      list.push({
+        id: 'cafe-corner',
+        label: lang === 'ar' ? 'ركن الكافيه' : 'Cafe Corner',
+        heroKey: 'cafe',
+        kind: 'cafe-corner',
+      });
+    }
+    return list;
+  }, [isMulti, primaryKey, safeCategories.join('|'), venueMode, lang]);
+
+  // Keep active menu tab valid whenever selection or mode changes
+  useEffect(() => {
+    if (!menuTabs.some((t) => t.id === activeMenuTabId)) {
+      setActiveMenuTabId(menuTabs[0].id);
+    }
+  }, [menuTabs, activeMenuTabId]);
+
+  // Seed cart cleanly when selection/mode changes (preserving user brand, logo & notes)
+  const selectionKey = `${venueMode}:${safeCategories.join(',')}`;
+  useEffect(() => {
+    setSearchQuery('');
+    const starter: DemoCartEntry[] = [];
+    const primaryFirst = getDemoItemsForCategory(primaryKey)[0];
+    if (primaryFirst) starter.push({ item: primaryFirst, quantity: 1 });
+    if (venueMode === 'both' && !safeCategories.includes('cafe')) {
+      const cafeFirst = getDemoItemsForCategory('cafe')[0];
+      if (cafeFirst) starter.push({ item: cafeFirst, quantity: 1 });
+    } else if (safeCategories.length > 1) {
+      const secondFirst = getDemoItemsForCategory(safeCategories[1])[0];
+      if (secondFirst) starter.push({ item: secondFirst, quantity: 1 });
+    }
+    setCart(starter);
+
+    if (didMountRef.current) {
+      const prevCats = prevCategoriesRef.current;
+      const newlyAdded = safeCategories.find((k) => !prevCats.includes(k));
+      const focusKey = newlyAdded || primaryKey;
+
+      // Auto-return to menu and focus the newly picked specialty so photos & dishes swap instantly
+      setActiveTab('menu');
+      if (isMulti) {
+        setActiveMenuTabId(`cat-${focusKey}`);
+      } else {
+        setActiveMenuTabId('main');
+      }
+
+      const focusLabel = getDemoCategoryMeta(focusKey).label[lang];
+      showIslandToast(`✓ ${focusLabel}`);
+    } else {
+      didMountRef.current = true;
+    }
+    prevCategoriesRef.current = safeCategories;
+  }, [selectionKey]);
+
+  const activeMenuTab = menuTabs.find((t) => t.id === activeMenuTabId) || menuTabs[0];
+  const heroKey = activeMenuTab.heroKey;
+  const meta = getDemoCategoryMeta(heroKey);
+  const EmblemIcon = SPECIALTY_EMBLEMS[primaryKey];
   const venueLabel = getVenueModeLabel(venueMode, lang);
 
-  // Reset sub-tab and seed a matching starter item when specialty/mode changes,
-  // preserving the owner's entered brand name, logo, and optional checkout info.
-  useEffect(() => {
-    setSubTab('main');
-    setActiveTab('menu');
-    const itemsForCat = getDemoItemsForCategory(category);
-    const seed: DemoCartEntry[] = itemsForCat[0] ? [{ item: itemsForCat[0], quantity: 1 }] : [];
-    if (venueMode === 'both') {
-      const cafeStarter = getDemoItemsForCategory('cafe')[0];
-      if (cafeStarter) seed.push({ item: cafeStarter, quantity: 1 });
-    }
-    setCart(seed);
-  }, [category, venueMode]);
+  const isSearching = searchQuery.trim().length > 0;
+  const searchPool = useMemo(
+    () => getSearchableItemsForSelection(safeCategories, venueMode),
+    [selectionKey]
+  );
 
-  const displayBrand = brandName.trim() || meta.defaultBrand[lang];
-  const monogram = useMemo(() => getBrandMonogram(displayBrand), [displayBrand]);
+  const visibleItems: DemoMenuItem[] = useMemo(() => {
+    if (isSearching) {
+      return filterDemoMenuItems(searchPool, searchQuery);
+    }
+    if (activeMenuTab.kind === 'cafe-corner') {
+      return getDemoItemsForCategory('cafe').slice(0, 4);
+    }
+    if (activeMenuTab.kind === 'specialty') {
+      return getDemoItemsForCategory(activeMenuTab.heroKey);
+    }
+    if (activeMenuTab.kind === 'single-sides') {
+      return getDemoItemsForSubTab(primaryKey, 'sides', venueMode);
+    }
+    return getDemoItemsForSubTab(primaryKey, 'main', venueMode);
+  }, [isSearching, searchPool, searchQuery, activeMenuTab, primaryKey, venueMode]);
+
+  const defaultBrandForVenue = useMemo(() => {
+    if (isMulti) {
+      return lang === 'ar' ? 'اسم مطعمك' : 'Your Restaurant';
+    }
+    return getDemoCategoryMeta(primaryKey).defaultBrand[lang];
+  }, [isMulti, primaryKey, lang]);
+
+  const displayBrand = brandName.trim() || defaultBrandForVenue;
   const cartCount = getDemoCartCount(cart);
   const cartTotal = getDemoCartTotal(cart);
+  const freeDelivery = getDemoFreeDeliveryProgress(cartTotal, DEMO_FREE_DELIVERY_THRESHOLD);
+
+  const specialtyLabels = safeCategories.map((k) => getDemoCategoryMeta(k).label[lang]);
 
   const waPreviewText = buildDemoWhatsAppOrderPreview({
     brandName: displayBrand,
@@ -108,41 +365,48 @@ export function SmhLivePhonePreview({
     customerName,
     orderType,
     addressOrNote,
+    freeDeliveryThreshold: DEMO_FREE_DELIVERY_THRESHOLD,
   });
 
   const agencyCloseUrl = buildSmhWhatsAppUrl(
     buildAgencyInquiryFromDemo({
       brandName: displayBrand,
       venueMode,
-      specialtyLabel: meta.label[lang],
+      specialtyLabel: specialtyLabels[0],
+      specialtyLabels,
       lang,
     })
   );
 
-  const formattedTime = useMemo(() => {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    return `${hh}:${mm}`;
-  }, [messageTick]);
-
+  const formattedTime = useMemo(() => formatLiveClock(), [messageTick, liveClock]);
   const isLight = phoneTheme === 'light';
 
   const handleAdd = (item: DemoMenuItem) => {
     setCart((prev) => addItemToDemoCart(prev, item));
+    triggerCartPulse();
+    showIslandToast(lang === 'ar' ? `✓ +1 ${item.name.ar}` : `✓ +1 ${item.name.en}`);
   };
 
   const handleQty = (itemId: string, delta: number) => {
     setCart((prev) => updateDemoCartQuantity(prev, itemId, delta));
+    triggerCartPulse();
   };
 
   const handleRemove = (itemId: string) => {
     setCart((prev) => removeDemoCartItem(prev, itemId));
+    triggerCartPulse();
   };
 
   const handleClear = () => {
     setCart(clearDemoCart());
+    triggerCartPulse();
   };
+
+  // Smart 1-tap add-on suggestions matched strictly to what's in the cart (dips, drinks, fries, sides)
+  const upsellSuggestions: DemoMenuItem[] = useMemo(() => {
+    const cartItemIds = cart.map((e) => e.item.id);
+    return getSmartUpsellsForCart(cartItemIds, safeCategories, 3);
+  }, [cart, safeCategories.join('|')]);
 
   const openMessageTab = () => {
     setMessageTick((t) => t + 1);
@@ -159,31 +423,51 @@ export function SmhLivePhonePreview({
     }
   };
 
-  // Strictly scoped inside-iPhone tokens (main page remains SMH Midnight Navy)
-  const shellBg = isLight
-    ? 'bg-[#FBF8F1] text-[#17202B]'
-    : 'bg-[#041126] text-white';
+  const shellBg = isLight ? 'bg-[#FBF8F1] text-[#17202B]' : 'bg-[#041126] text-white';
   const cardBg = isLight
     ? 'bg-white border-[#E4DAC7] text-[#17202B]'
     : 'bg-[#081C40]/88 border-[#D3D3D3]/14 text-white';
   const mutedText = isLight ? 'text-[#5A6573]' : 'text-[#D3D3D3]/80';
   const dividerLine = isLight ? 'border-[#E5DCCB]' : 'border-[#D3D3D3]/14';
-  const accentColor = isLight ? meta.accentLight : meta.accentDark;
+  const accentColor = logoPalette?.accent || (isLight ? meta.accentLight : meta.accentDark);
+  const accentInkColor = logoPalette?.accent ? pickReadableInk(logoPalette.accent) : '#020D1E';
+  const logoFrame = getLogoContainerStyle(logoPalette?.logoSurface);
 
   const getQtyInCart = (id: string) => cart.find((e) => e.item.id === id)?.quantity || 0;
-
-  const subTabs: Array<{ key: DemoSubTabKey; label: string }> = [
-    { key: 'main', label: meta.subTabs.main[lang] },
-    { key: 'sides', label: meta.subTabs.sides[lang] },
-  ];
-  if (venueMode === 'both') {
-    subTabs.push({
-      key: 'cafe',
-      label: lang === 'ar' ? 'ركن الكافيه' : 'Cafe Corner',
-    });
-  }
-
   const BackArrow = lang === 'ar' ? ArrowRight : ArrowLeft;
+
+  const renderLogoBadge = (sizeClass: string, iconSizeClass: string) => {
+    if (!logoUrl) {
+      return (
+        <span
+          className={`flex shrink-0 items-center justify-center bg-gradient-to-br from-[#0F2C5C] via-[#081C40] to-[#020D1E] text-[#FCD978] ${sizeClass}`}
+        >
+          <EmblemIcon className={iconSizeClass} aria-hidden="true" />
+        </span>
+      );
+    }
+    const surface = logoPalette?.logoSurface || 'dark';
+    const isMatchedDark = surface === 'dark' && !isLight;
+    const isMatchedLight = surface === 'light' && isLight;
+    const isTransparent = surface === 'transparent';
+    const useBlend = isMatchedDark || isMatchedLight || isTransparent;
+    return (
+      <span
+        className={`flex shrink-0 items-center justify-center overflow-hidden ${
+          useBlend ? 'p-0' : logoFrame.paddingClass
+        } ${sizeClass}`}
+        style={{ backgroundColor: useBlend ? 'transparent' : logoFrame.backgroundColor }}
+      >
+        <img
+          src={logoUrl}
+          alt={displayBrand}
+          className={`h-full w-full object-contain ${
+            isMatchedDark ? 'mix-blend-lighten' : isMatchedLight ? 'mix-blend-multiply' : ''
+          }`}
+        />
+      </span>
+    );
+  };
 
   return (
     <div
@@ -211,13 +495,11 @@ export function SmhLivePhonePreview({
 
       {/* Brushed-titanium iPhone outer bezel */}
       <div className="rounded-[3.1rem] border-[2px] border-[#8A94A6]/55 bg-gradient-to-b from-[#2B3240] via-[#121722] to-[#1E2430] p-[9px] shadow-[0_38px_90px_-18px_rgba(2,13,30,0.9),0_0_0_1px_rgba(255,255,255,0.12)_inset]">
-        {/* Inner black glass display bezel */}
         <div className="overflow-hidden rounded-[2.55rem] bg-black p-[4px]">
-          {/* Active iPhone screen */}
           <div
-            className={`relative flex h-[608px] flex-col overflow-hidden rounded-[2.3rem] transition-colors duration-300 ${shellBg}`}
+            className={`relative flex h-[628px] flex-col overflow-hidden rounded-[2.3rem] transition-colors duration-300 ${shellBg}`}
           >
-            {/* Authentic iOS Status Bar + Dynamic Island */}
+            {/* Authentic iOS Status Bar with LIVE device clock + Dynamic Island */}
             <div
               dir="ltr"
               className={`relative z-20 flex shrink-0 items-center justify-between px-5 pb-1.5 pt-2.5 ${
@@ -230,14 +512,38 @@ export function SmhLivePhonePreview({
                   : 'bg-[#041126] text-white'
               }`}
             >
-              <span className="w-12 text-[11px] font-bold tracking-tight tabular-nums">9:41</span>
-
-              {/* Dynamic Island pill */}
-              <div
-                aria-hidden="true"
-                className="flex h-[22px] w-[86px] items-center justify-end rounded-full bg-black px-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+              <span
+                className="w-12 text-[11px] font-bold tracking-tight tabular-nums"
+                data-testid="phone-live-clock"
               >
-                <span className="h-2.5 w-2.5 rounded-full bg-[#162033] ring-1 ring-[#2C3E5C]" />
+                {liveClock}
+              </span>
+
+              <div
+                aria-live="polite"
+                data-testid="phone-island-toast"
+                className={`flex h-[22px] items-center rounded-full bg-black text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-300 ${
+                  islandToast
+                    ? 'max-w-[196px] justify-center gap-1.5 px-2.5 ring-1 ring-[#DBA434]/55'
+                    : 'w-[86px] justify-end px-2'
+                }`}
+              >
+                {islandToast ? (
+                  <>
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#4ADE80]" aria-hidden="true" />
+                    <span
+                      dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                      className="truncate text-[9.5px] font-bold leading-none text-[#FCD978]"
+                    >
+                      {islandToast}
+                    </span>
+                  </>
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 rounded-full bg-[#162033] ring-1 ring-[#2C3E5C]"
+                  />
+                )}
               </div>
 
               <div className="flex w-12 items-center justify-end gap-1">
@@ -250,18 +556,21 @@ export function SmhLivePhonePreview({
             {/* ===== VIEW: MENU ===== */}
             {activeTab === 'menu' && (
               <>
-                {/* Vivid Specialty Hero Banner inside the iPhone with Brand Logo + Name */}
-                <div className="relative h-[142px] shrink-0 overflow-hidden bg-[#020D1E]">
+                {/* Vivid Specialty Hero Banner inside iPhone */}
+                <div className="relative h-[138px] shrink-0 overflow-hidden bg-[#020D1E]">
                   <img
+                    key={meta.heroImage}
                     src={meta.heroImage}
                     alt={meta.label[lang]}
-                    className="h-full w-full object-cover object-center transition-all duration-500"
+                    loading="eager"
+                    decoding="sync"
+                    fetchPriority="high"
+                    className="smh-fade-in h-full w-full object-cover object-center"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020D1E] via-[#020D1E]/55 to-[#020D1E]/28" />
 
-                  {/* Top overlay controls inside hero banner: Demo badge + Light/Dark toggle */}
-                  <div className="absolute inset-x-3 top-2.5 flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#020D1E]/72 px-2 py-0.5 text-[9px] font-bold text-[#FCD978] backdrop-blur-sm">
+                  <div className="absolute inset-x-3 top-2 flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#020D1E]/78 px-2 py-0.5 text-[9px] font-bold text-[#FCD978] backdrop-blur-sm">
                       {lang === 'ar' ? `منيو تجريبي · ${venueLabel}` : `Demo · ${venueLabel}`}
                     </span>
                     <button
@@ -293,51 +602,66 @@ export function SmhLivePhonePreview({
                     </button>
                   </div>
 
-                  {/* Restaurant Logo (uploaded or crisp monogram) + Name */}
-                  <div className="absolute inset-x-3 bottom-2.5 flex items-end gap-2.5">
+                  {/* Brand Logo + Persistent Unmistakable "+ غيّر اللوجو" Trigger */}
+                  <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between gap-2">
+                    <div className="flex min-w-0 flex-1 items-end gap-2.5">
+                      <button
+                        type="button"
+                        onClick={onUploadLogoClick}
+                        title={
+                          lang === 'ar'
+                            ? 'اضغط لتغيير لوجو مطعمك'
+                            : 'Click to change your restaurant logo'
+                        }
+                        data-testid="phone-logo-badge"
+                        className={`flex h-12 min-w-[3rem] max-w-[4rem] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 shadow-lg transition-all active:scale-95 ${
+                          identityPulse ? 'scale-105 ring-4 ring-white/30' : ''
+                        }`}
+                        style={{
+                          backgroundColor: logoUrl ? logoFrame.backgroundColor : '#020D1E',
+                          borderColor: logoPalette?.accent || (identityPulse ? '#FCD978' : 'rgba(219,164,52,0.85)'),
+                        }}
+                      >
+                        {renderLogoBadge('h-full w-full', 'h-5 w-5')}
+                      </button>
+
+                      <div className="min-w-0 flex-1 pb-0.5 text-white">
+                        <h3
+                          className={`truncate text-[14.5px] font-extrabold leading-tight transition-colors duration-300 [text-shadow:0_2px_8px_rgba(2,13,30,0.9)] ${
+                            identityPulse ? 'text-[#FCD978]' : 'text-white'
+                          }`}
+                          data-testid="phone-brand-heading"
+                        >
+                          {displayBrand}
+                        </h3>
+                        <p className="mt-0.5 truncate text-[10px] text-[#E6EBF0]/90">
+                          {isMulti ? specialtyLabels.join(' · ') : meta.tagline[lang]}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Clear, permanent button inside the iPhone hero to change/upload the logo */}
                     <button
                       type="button"
                       onClick={onUploadLogoClick}
-                      title={
-                        lang === 'ar'
-                          ? 'اضغط لرفع لوجو مطعمك (اختياري)'
-                          : 'Click to upload your logo (optional)'
-                      }
-                      className="group relative flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-[#DBA434]/85 bg-[#020D1E] shadow-lg transition-transform active:scale-95"
+                      data-testid="phone-change-logo-btn"
+                      className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#FCD978]/70 bg-[#020D1E]/85 px-2 text-[9.5px] font-extrabold text-[#FCD978] shadow-md backdrop-blur-sm transition-colors hover:bg-[#DBA434] hover:text-[#020D1E]"
                     >
-                      {logoUrl ? (
-                        <img
-                          src={logoUrl}
-                          alt={displayBrand}
-                          className="h-full w-full bg-white object-contain p-0.5"
-                          data-testid="phone-uploaded-logo"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#081C40] to-[#020D1E] text-[#FCD978]">
-                          <span className="text-base font-extrabold leading-none">{monogram}</span>
-                          <ImagePlus
-                            className="mt-0.5 h-2.5 w-2.5 opacity-60 transition-opacity group-hover:opacity-100"
-                            aria-hidden="true"
-                          />
-                        </div>
-                      )}
+                      <ImagePlus className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span className="whitespace-nowrap">
+                        {logoUrl
+                          ? lang === 'ar'
+                            ? 'تغيير'
+                            : 'Change'
+                          : lang === 'ar'
+                          ? 'غيّر اللوجو'
+                          : 'Your Logo'}
+                      </span>
                     </button>
-
-                    <div className="min-w-0 flex-1 pb-0.5 text-white">
-                      <h3
-                        className="truncate text-[15px] font-extrabold leading-tight [text-shadow:0_2px_8px_rgba(2,13,30,0.9)]"
-                        data-testid="phone-brand-heading"
-                      >
-                        {displayBrand}
-                      </h3>
-                      <p className="mt-0.5 truncate text-[10px] text-[#E6EBF0]/90">
-                        {meta.tagline[lang]}
-                      </p>
-                    </div>
                   </div>
                 </div>
 
-                {/* Primary Tab Switcher */}
+                {/* Primary Step Switcher + Integrated Cross-Tab Search */}
                 <div className={`shrink-0 border-b px-3 py-2 ${dividerLine}`}>
                   <div
                     role="tablist"
@@ -351,9 +675,19 @@ export function SmhLivePhonePreview({
                       role="tab"
                       aria-selected={activeTab === 'menu'}
                       onClick={() => setActiveTab('menu')}
-                      className={`min-h-[30px] cursor-pointer rounded-lg text-[10.5px] font-bold transition-colors ${
-                        isLight ? 'bg-[#020D1E] text-[#FCD978]' : 'bg-[#DBA434] text-[#020D1E]'
-                      }`}
+                      className="min-h-[29px] cursor-pointer rounded-lg text-[10.5px] font-bold transition-colors"
+                      style={{
+                        backgroundColor: logoPalette?.accent
+                          ? logoPalette.accent
+                          : isLight
+                          ? '#020D1E'
+                          : '#DBA434',
+                        color: logoPalette?.accent
+                          ? accentInkColor
+                          : isLight
+                          ? '#FCD978'
+                          : '#020D1E',
+                      }}
                     >
                       {lang === 'ar' ? '١. المنيو' : '1. Menu'}
                     </button>
@@ -362,7 +696,9 @@ export function SmhLivePhonePreview({
                       role="tab"
                       aria-selected={false}
                       onClick={() => setActiveTab('cart')}
-                      className={`min-h-[30px] cursor-pointer rounded-lg text-[10.5px] font-bold tabular-nums transition-colors ${mutedText}`}
+                      className={`min-h-[29px] cursor-pointer rounded-lg text-[10.5px] font-bold tabular-nums transition-colors ${
+                        cartPulse ? 'smh-pop text-[#FCD978]' : mutedText
+                      }`}
                     >
                       {lang === 'ar' ? `٢. السلة (${cartCount})` : `2. Cart (${cartCount})`}
                     </button>
@@ -371,151 +707,253 @@ export function SmhLivePhonePreview({
                       role="tab"
                       aria-selected={false}
                       onClick={openMessageTab}
-                      className={`min-h-[30px] cursor-pointer rounded-lg text-[10.5px] font-bold transition-colors ${mutedText}`}
+                      className={`min-h-[29px] cursor-pointer rounded-lg text-[10.5px] font-bold transition-colors ${mutedText}`}
                     >
                       {lang === 'ar' ? '٣. واتساب' : '3. WhatsApp'}
                     </button>
                   </div>
 
-                  {/* Dynamic sub-category pills */}
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    {subTabs.map((tab) => {
-                      const selected = subTab === tab.key;
-                      return (
-                        <button
-                          key={tab.key}
-                          type="button"
-                          onClick={() => setSubTab(tab.key)}
-                          aria-pressed={selected}
-                          className={`min-h-[26px] cursor-pointer rounded-full border px-2.5 text-[10.5px] font-bold transition-colors ${
-                            selected
-                              ? isLight
-                                ? 'border-[#020D1E] bg-[#020D1E] text-[#FCD978]'
-                                : 'border-[#DBA434] bg-[#DBA434]/20 text-[#FCD978]'
-                              : isLight
-                              ? 'border-[#D7CCB8] bg-white text-[#5A6573]'
-                              : 'border-white/15 bg-transparent text-[#D3D3D3]'
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      );
-                    })}
+                  {/* Working Cross-Tab Search Input */}
+                  <div className="relative mt-2">
+                    <Search
+                      className={`pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 start-2.5 ${mutedText}`}
+                      aria-hidden="true"
+                    />
+                    <label htmlFor="smh-phone-search" className="sr-only">
+                      {lang === 'ar' ? 'ابحث في المنيو' : 'Search menu'}
+                    </label>
+                    <input
+                      id="smh-phone-search"
+                      type="text"
+                      inputMode="search"
+                      enterKeyHint="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      data-testid="phone-menu-search"
+                      placeholder={
+                        isMulti || venueMode === 'both'
+                          ? lang === 'ar'
+                            ? 'دوّر في كل أقسام المنيو...'
+                            : 'Search all selected sections...'
+                          : lang === 'ar'
+                          ? 'دوّر على صنف في المنيو...'
+                          : 'Search menu items...'
+                      }
+                      className={`h-8 w-full rounded-lg border ps-8 pe-7 text-[11px] font-semibold transition-colors focus:border-[#DBA434] focus:outline-none ${
+                        isLight
+                          ? 'border-[#D7CCB8] bg-white text-[#17202B] placeholder-[#8C95A2]'
+                          : 'border-white/15 bg-[#020D1E]/90 text-white placeholder-[#D3D3D3]/50'
+                      }`}
+                    />
+                    {isSearching && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        aria-label={lang === 'ar' ? 'مسح البحث' : 'Clear search'}
+                        data-testid="phone-search-clear"
+                        className={`absolute top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 end-2 hover:bg-white/10 ${mutedText}`}
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
+
+                  {/* Dynamic Section Tabs (single-mode or multi-specialty tabs) */}
+                  {isSearching ? (
+                    <p
+                      className="mt-1.5 text-[10px] font-bold"
+                      style={{ color: accentColor }}
+                      data-testid="phone-search-count"
+                    >
+                      {lang === 'ar'
+                        ? `نتائج البحث: ${visibleItems.length} صنف`
+                        : `Search results: ${visibleItems.length} items`}
+                    </p>
+                  ) : (
+                    <div
+                      className="smh-no-scrollbar mt-1.5 flex items-center gap-1.5 overflow-x-auto pb-0.5"
+                      data-testid="phone-menu-subtabs"
+                    >
+                      {menuTabs.map((tab) => {
+                        const selected = activeMenuTab.id === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setActiveMenuTabId(tab.id)}
+                            aria-pressed={selected}
+                            className={`min-h-[25px] shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2.5 text-[10px] font-bold transition-colors ${
+                              selected
+                                ? isLight
+                                  ? 'border-[#020D1E] bg-[#020D1E] text-[#FCD978]'
+                                  : ''
+                                : isLight
+                                ? 'border-[#D7CCB8] bg-white text-[#5A6573]'
+                                : 'border-white/15 bg-transparent text-[#D3D3D3]'
+                            }`}
+                            style={
+                              selected && !isLight
+                                ? {
+                                    borderColor: accentColor,
+                                    backgroundColor: `${accentColor}26`,
+                                    color: logoPalette?.accent ? '#ffffff' : '#FCD978',
+                                  }
+                                : undefined
+                            }
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 {/* Dish Cards List */}
-                <div className="flex-1 space-y-2 overflow-y-auto px-3 py-2.5">
-                  {visibleItems.map((item) => {
-                    const qty = getQtyInCart(item.id);
-                    return (
-                      <article
-                        key={item.id}
-                        className={`flex gap-2.5 rounded-xl border p-2 transition-colors ${cardBg}`}
+                <div
+                  key={`${activeMenuTab.id}-${selectionKey}-${isSearching ? 'search' : 'browse'}`}
+                  className="smh-list-in flex-1 space-y-2 overflow-y-auto px-3 py-2.5"
+                >
+                  {visibleItems.length === 0 ? (
+                    <div className="flex h-full flex-col items-center justify-center px-4 text-center">
+                      <Search className={`h-8 w-8 opacity-60 ${mutedText}`} aria-hidden="true" />
+                      <p className="mt-2.5 text-xs font-extrabold">
+                        {lang === 'ar' ? 'مفيش صنف بالاسم ده' : 'No matching items found'}
+                      </p>
+                      <p className={`mt-1 text-[10.5px] ${mutedText}`}>
+                        {lang === 'ar'
+                          ? 'جرّب كلمة أبسط أو امسح البحث لعرض المنيو كامل.'
+                          : 'Try another keyword or clear search to browse everything.'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        className={`mt-3 cursor-pointer rounded-lg px-3.5 py-1.5 text-[10.5px] font-bold ${
+                          isLight ? 'bg-[#020D1E] text-[#FCD978]' : 'bg-[#DBA434] text-[#020D1E]'
+                        }`}
                       >
-                        <div className="relative h-[74px] w-[74px] shrink-0 overflow-hidden rounded-lg bg-[#081C40]">
-                          <img
-                            src={item.image}
-                            alt={item.name[lang]}
-                            className="h-full w-full object-cover"
-                            loading="lazy"
-                          />
-                        </div>
-                        <div className="flex min-w-0 flex-1 flex-col justify-between">
-                          <div>
-                            <div className="flex items-start justify-between gap-1">
-                              <h4 className="truncate text-[11.5px] font-extrabold">
-                                {item.name[lang]}
-                              </h4>
-                              {item.tag && (
-                                <span
-                                  className="shrink-0 rounded px-1.5 py-0.5 text-[8.5px] font-bold"
+                        {lang === 'ar' ? 'مسح البحث' : 'Clear search'}
+                      </button>
+                    </div>
+                  ) : (
+                    visibleItems.map((item) => {
+                      const qty = getQtyInCart(item.id);
+                      return (
+                        <article
+                          key={item.id}
+                          className={`flex gap-2.5 rounded-xl border p-2 transition-colors ${cardBg}`}
+                        >
+                          <div className="relative h-[70px] w-[70px] shrink-0 overflow-hidden rounded-lg bg-[#081C40]">
+                            <img
+                              src={item.image}
+                              alt={item.name[lang]}
+                              className="h-full w-full object-cover"
+                              loading="eager"
+                              decoding="sync"
+                            />
+                          </div>
+                          <div className="flex min-w-0 flex-1 flex-col justify-between">
+                            <div>
+                              <div className="flex items-start justify-between gap-1">
+                                <h4 className="truncate text-[11.5px] font-extrabold">
+                                  {item.name[lang]}
+                                </h4>
+                                {item.tag && (
+                                  <span
+                                    className="shrink-0 rounded px-1.5 py-0.5 text-[8.5px] font-bold"
+                                    style={{
+                                      backgroundColor: `${accentColor}24`,
+                                      color: accentColor,
+                                    }}
+                                  >
+                                    {item.tag[lang]}
+                                  </span>
+                                )}
+                              </div>
+                              <p
+                                className={`mt-0.5 line-clamp-2 text-[9.5px] leading-snug ${mutedText}`}
+                              >
+                                {item.desc[lang]}
+                              </p>
+                            </div>
+
+                            <div className="mt-1 flex items-center justify-between gap-2">
+                              <span
+                                className="text-[11.5px] font-extrabold tabular-nums"
+                                style={{ color: accentColor }}
+                              >
+                                {formatDemoPrice(item.price, lang)}
+                              </span>
+
+                              {qty === 0 ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleAdd(item)}
+                                  aria-label={
+                                    lang === 'ar'
+                                      ? `أضف ${item.name.ar} للسلة`
+                                      : `Add ${item.name.en} to cart`
+                                  }
+                                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-[10.5px] font-bold transition-transform active:scale-95"
                                   style={{
-                                    backgroundColor: isLight
-                                      ? `${meta.accentLight}18`
-                                      : `${meta.accentDark}24`,
-                                    color: accentColor,
+                                    backgroundColor: logoPalette?.accent
+                                      ? logoPalette.accent
+                                      : isLight
+                                      ? '#020D1E'
+                                      : '#DBA434',
+                                    color: logoPalette?.accent
+                                      ? accentInkColor
+                                      : isLight
+                                      ? '#FCD978'
+                                      : '#020D1E',
                                   }}
                                 >
-                                  {item.tag[lang]}
-                                </span>
+                                  <Plus className="h-3 w-3" aria-hidden="true" />
+                                  <span>{lang === 'ar' ? 'أضف' : 'Add'}</span>
+                                </button>
+                              ) : (
+                                <div
+                                  className={`inline-flex items-center gap-1 rounded-lg border p-0.5 ${
+                                    isLight
+                                      ? 'border-[#020D1E]/20 bg-[#F4EFE4]'
+                                      : 'border-[#DBA434]/45 bg-[#020D1E]'
+                                  }`}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => handleQty(item.id, -1)}
+                                    aria-label={
+                                      lang === 'ar'
+                                        ? `تقليل ${item.name.ar}`
+                                        : `Decrease ${item.name.en}`
+                                    }
+                                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md hover:bg-black/10"
+                                  >
+                                    <Minus className="h-3 w-3" aria-hidden="true" />
+                                  </button>
+                                  <span className="min-w-[16px] text-center text-[11px] font-extrabold tabular-nums">
+                                    {qty}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleQty(item.id, 1)}
+                                    aria-label={
+                                      lang === 'ar'
+                                        ? `زيادة ${item.name.ar}`
+                                        : `Increase ${item.name.en}`
+                                    }
+                                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md hover:bg-black/10"
+                                  >
+                                    <Plus className="h-3 w-3" aria-hidden="true" />
+                                  </button>
+                                </div>
                               )}
                             </div>
-                            <p
-                              className={`mt-0.5 line-clamp-2 text-[9.5px] leading-snug ${mutedText}`}
-                            >
-                              {item.desc[lang]}
-                            </p>
                           </div>
-
-                          <div className="mt-1 flex items-center justify-between gap-2">
-                            <span
-                              className="text-[11.5px] font-extrabold tabular-nums"
-                              style={{ color: accentColor }}
-                            >
-                              {formatDemoPrice(item.price, lang)}
-                            </span>
-
-                            {qty === 0 ? (
-                              <button
-                                type="button"
-                                onClick={() => handleAdd(item)}
-                                aria-label={
-                                  lang === 'ar'
-                                    ? `أضف ${item.name.ar} للسلة`
-                                    : `Add ${item.name.en} to cart`
-                                }
-                                className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-[10.5px] font-bold transition-transform active:scale-95 ${
-                                  isLight
-                                    ? 'bg-[#020D1E] text-[#FCD978] hover:bg-[#081C40]'
-                                    : 'bg-[#DBA434] text-[#020D1E] hover:bg-[#FCD978]'
-                                }`}
-                              >
-                                <Plus className="h-3 w-3" aria-hidden="true" />
-                                <span>{lang === 'ar' ? 'أضف' : 'Add'}</span>
-                              </button>
-                            ) : (
-                              <div
-                                className={`inline-flex items-center gap-1 rounded-lg border p-0.5 ${
-                                  isLight
-                                    ? 'border-[#020D1E]/20 bg-[#F4EFE4]'
-                                    : 'border-[#DBA434]/45 bg-[#020D1E]'
-                                }`}
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => handleQty(item.id, -1)}
-                                  aria-label={
-                                    lang === 'ar'
-                                      ? `تقليل ${item.name.ar}`
-                                      : `Decrease ${item.name.en}`
-                                  }
-                                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md hover:bg-black/10"
-                                >
-                                  <Minus className="h-3 w-3" aria-hidden="true" />
-                                </button>
-                                <span className="min-w-[16px] text-center text-[11px] font-extrabold tabular-nums">
-                                  {qty}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => handleQty(item.id, 1)}
-                                  aria-label={
-                                    lang === 'ar'
-                                      ? `زيادة ${item.name.ar}`
-                                      : `Increase ${item.name.en}`
-                                  }
-                                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md hover:bg-black/10"
-                                >
-                                  <Plus className="h-3 w-3" aria-hidden="true" />
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
+                        </article>
+                      );
+                    })
+                  )}
                 </div>
               </>
             )}
@@ -572,7 +1010,6 @@ export function SmhLivePhonePreview({
                     </div>
                   ) : (
                     <div className="space-y-2.5">
-                      {/* Cart Items */}
                       <div className="space-y-1.5">
                         {cart.map((entry) => (
                           <div
@@ -595,31 +1032,45 @@ export function SmhLivePhonePreview({
                                 </strong>
                               </p>
                             </div>
-                            <div className="flex items-center gap-0.5">
-                              <button
-                                type="button"
-                                onClick={() => handleQty(entry.item.id, -1)}
-                                aria-label={
-                                  lang === 'ar'
-                                    ? `إنقاص ${entry.item.name.ar}`
-                                    : `Decrease ${entry.item.name.en}`
-                                }
-                                className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border ${dividerLine}`}
+                            <div className="flex shrink-0 items-center gap-1">
+                              <div
+                                className={`inline-flex items-center gap-0.5 rounded-lg border p-0.5 ${
+                                  isLight
+                                    ? 'border-[#020D1E]/18 bg-[#F4EFE4]'
+                                    : 'border-[#DBA434]/38 bg-[#020D1E]'
+                                }`}
                               >
-                                <Minus className="h-2.5 w-2.5" aria-hidden="true" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleQty(entry.item.id, 1)}
-                                aria-label={
-                                  lang === 'ar'
-                                    ? `زيادة ${entry.item.name.ar}`
-                                    : `Increase ${entry.item.name.en}`
-                                }
-                                className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border ${dividerLine}`}
-                              >
-                                <Plus className="h-2.5 w-2.5" aria-hidden="true" />
-                              </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleQty(entry.item.id, -1)}
+                                  aria-label={
+                                    lang === 'ar'
+                                      ? `إنقاص ${entry.item.name.ar}`
+                                      : `Decrease ${entry.item.name.en}`
+                                  }
+                                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md hover:bg-black/10"
+                                >
+                                  <Minus className="h-2.5 w-2.5" aria-hidden="true" />
+                                </button>
+                                <span
+                                  className="min-w-[16px] text-center text-[11px] font-extrabold tabular-nums"
+                                  data-testid={`phone-cart-qty-${entry.item.id}`}
+                                >
+                                  {entry.quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleQty(entry.item.id, 1)}
+                                  aria-label={
+                                    lang === 'ar'
+                                      ? `زيادة ${entry.item.name.ar}`
+                                      : `Increase ${entry.item.name.en}`
+                                  }
+                                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md hover:bg-black/10"
+                                >
+                                  <Plus className="h-2.5 w-2.5" aria-hidden="true" />
+                                </button>
+                              </div>
                               <button
                                 type="button"
                                 onClick={() => handleRemove(entry.item.id)}
@@ -636,6 +1087,138 @@ export function SmhLivePhonePreview({
                           </div>
                         ))}
                       </div>
+
+                      {/* Free Delivery Progress Bar (Demo Example) */}
+                      <div
+                        data-testid="phone-free-delivery-bar"
+                        className={`rounded-xl border px-2.5 py-2 ${
+                          freeDelivery.unlocked
+                            ? 'border-emerald-400/55 bg-emerald-500/12'
+                            : isLight
+                            ? 'border-[#DBA434]/45 bg-[#FFF8E8]'
+                            : 'border-[#DBA434]/35 bg-[#081C40]/90'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-extrabold">
+                          <span
+                            className={
+                              freeDelivery.unlocked
+                                ? isLight
+                                  ? 'text-emerald-800'
+                                  : 'text-emerald-300'
+                                : isLight
+                                ? 'text-[#7C4F10]'
+                                : 'text-[#FCD978]'
+                            }
+                          >
+                            {freeDelivery.unlocked
+                              ? lang === 'ar'
+                                ? '✓ وصلت للتوصيل المجاني (مثال)'
+                                : '✓ Free delivery unlocked (demo)'
+                              : lang === 'ar'
+                              ? `باقي ${formatDemoPrice(freeDelivery.remaining, lang)} للتوصيل المجاني`
+                              : `Add ${formatDemoPrice(freeDelivery.remaining, lang)} for free delivery`}
+                          </span>
+                          <span className={`tabular-nums text-[9.5px] ${mutedText}`}>
+                            {freeDelivery.progressPct}%
+                          </span>
+                        </div>
+                        <div
+                          className={`mt-1.5 h-1.5 w-full overflow-hidden rounded-full ${
+                            isLight ? 'bg-black/10' : 'bg-white/12'
+                          }`}
+                        >
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${
+                              freeDelivery.unlocked ? 'bg-emerald-400' : ''
+                            }`}
+                            style={{
+                              width: `${freeDelivery.progressPct}%`,
+                              backgroundColor: freeDelivery.unlocked
+                                ? undefined
+                                : accentColor,
+                            }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Smart 1-Tap Side/Add-On Upsell Strip */}
+                      {upsellSuggestions.length > 0 && (
+                        <div className={`rounded-xl border border-dashed p-2.5 ${cardBg}`}>
+                          <div className="mb-2 flex items-center justify-between gap-2">
+                            <p
+                              className="text-[10.5px] font-extrabold"
+                              style={{ color: accentColor }}
+                            >
+                              {freeDelivery.unlocked
+                                ? lang === 'ar'
+                                  ? 'كمّل طلبك بإضافة سريعة'
+                                  : 'Complete your order'
+                                : lang === 'ar'
+                                ? 'أضف إضافات وقرّب للتوصيل المجاني'
+                                : 'Add extras to unlock free delivery'}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setActiveTab('menu')}
+                              className={`cursor-pointer text-[9.5px] font-bold hover:underline ${mutedText}`}
+                            >
+                              {lang === 'ar' ? '+ المنيو' : '+ Menu'}
+                            </button>
+                          </div>
+                          <div className="space-y-1.5">
+                            {upsellSuggestions.map((suggested) => (
+                              <div
+                                key={suggested.id}
+                                className={`flex items-center gap-2 rounded-lg border p-1.5 ${dividerLine}`}
+                              >
+                                <img
+                                  src={suggested.image}
+                                  alt={suggested.name[lang]}
+                                  className="h-9 w-9 shrink-0 rounded-md object-cover"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-[10.5px] font-bold leading-tight">
+                                    {suggested.name[lang]}
+                                  </p>
+                                  <p
+                                    className="text-[10px] font-extrabold tabular-nums"
+                                    style={{ color: accentColor }}
+                                  >
+                                    {formatDemoPrice(suggested.price, lang)}
+                                  </p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleAdd(suggested)}
+                                  data-testid="cart-upsell-add"
+                                  aria-label={
+                                    lang === 'ar'
+                                      ? `أضف ${suggested.name.ar} للسلة`
+                                      : `Add ${suggested.name.en} to cart`
+                                  }
+                                  className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 text-[10px] font-extrabold transition-transform active:scale-95"
+                                  style={{
+                                    backgroundColor: logoPalette?.accent
+                                      ? logoPalette.accent
+                                      : isLight
+                                      ? '#020D1E'
+                                      : '#DBA434',
+                                    color: logoPalette?.accent
+                                      ? accentInkColor
+                                      : isLight
+                                      ? '#FCD978'
+                                      : '#020D1E',
+                                  }}
+                                >
+                                  <Plus className="h-3 w-3" aria-hidden="true" />
+                                  <span>{lang === 'ar' ? 'أضف' : 'Add'}</span>
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
                       {/* Frictionless Optional Quick Details */}
                       <div className={`rounded-xl border p-2.5 ${cardBg}`}>
@@ -654,7 +1237,6 @@ export function SmhLivePhonePreview({
                           </button>
                         </div>
 
-                        {/* Delivery / Pickup Toggle */}
                         <div className="mt-2 grid grid-cols-2 gap-1.5">
                           <button
                             type="button"
@@ -712,7 +1294,7 @@ export function SmhLivePhonePreview({
                             placeholder={
                               orderType === 'delivery'
                                 ? lang === 'ar'
-                                  ? 'المنطقة أو ملاحظة (مثلاً: سموحة - بدون شطة)'
+                                  ? 'المنطقة أو ملاحظة (مثلاً: كفر عبده - بدون شطة)'
                                   : 'Area or note (e.g. Smouha - no spice)'
                                 : lang === 'ar'
                                 ? 'ملاحظة للفرع (مثلاً: استلام بعد 20 دقيقة)'
@@ -736,7 +1318,6 @@ export function SmhLivePhonePreview({
             {/* ===== VIEW: AUTHENTIC WHATSAPP CHAT SIMULATION ===== */}
             {activeTab === 'message' && (
               <>
-                {/* WhatsApp Chat Header */}
                 <div className="flex shrink-0 items-center gap-2.5 bg-[#075E54] px-3 py-2 text-white">
                   <button
                     type="button"
@@ -747,13 +1328,7 @@ export function SmhLivePhonePreview({
                     <BackArrow className="h-4 w-4" aria-hidden="true" />
                   </button>
 
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/25 bg-[#020D1E] text-[11px] font-extrabold text-[#FCD978]">
-                    {logoUrl ? (
-                      <img src={logoUrl} alt="" className="h-full w-full bg-white object-contain" />
-                    ) : (
-                      monogram
-                    )}
-                  </div>
+                  {renderLogoBadge('h-8 w-8 rounded-full border border-white/25', 'h-4 w-4')}
 
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-extrabold leading-tight">{displayBrand}</p>
@@ -782,7 +1357,6 @@ export function SmhLivePhonePreview({
                   </button>
                 </div>
 
-                {/* Chat Canvas */}
                 <div
                   className="flex flex-1 flex-col justify-between overflow-y-auto px-3 py-3"
                   style={{
@@ -797,7 +1371,6 @@ export function SmhLivePhonePreview({
                       {lang === 'ar' ? 'اليوم · محاكاة وصول الطلب' : 'Today · Order arrival preview'}
                     </div>
 
-                    {/* Outgoing WhatsApp Message Bubble */}
                     <div
                       key={messageTick}
                       className="smh-wa-arrive ms-auto max-w-[95%] rounded-2xl rounded-se-sm bg-[#005C4B] px-3 py-2.5 text-[11px] leading-relaxed text-[#E9EDEF] shadow-md"
@@ -813,7 +1386,6 @@ export function SmhLivePhonePreview({
                       </div>
                     </div>
 
-                    {/* Honest demo disclosure */}
                     <p className="rounded-lg bg-[#182229]/90 px-2.5 py-1.5 text-[9.5px] leading-relaxed text-[#9DB0B9]">
                       {lang === 'ar'
                         ? 'شفافية: دي محاكاة شكل وصول الرسالة لصاحب المطعم — لم يتم إرسال أي طلب فعلي.'
@@ -821,7 +1393,6 @@ export function SmhLivePhonePreview({
                     </p>
                   </div>
 
-                  {/* Sales Closing Moment right after owner experiences their own message */}
                   <div className="mt-3 rounded-xl border border-[#DBA434]/45 bg-[#041229]/95 p-2.5 text-center">
                     <p className="text-[10.5px] font-bold text-[#FCD978]">
                       {lang === 'ar'
@@ -847,7 +1418,7 @@ export function SmhLivePhonePreview({
               </>
             )}
 
-            {/* Sticky Bottom Bar inside iPhone (shown on Menu & Cart views) */}
+            {/* Sticky Bottom Bar inside iPhone */}
             {activeTab !== 'message' && (
               <div
                 className={`shrink-0 border-t px-3.5 py-2.5 ${dividerLine} ${
@@ -857,10 +1428,20 @@ export function SmhLivePhonePreview({
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className={`text-[9.5px] font-semibold ${mutedText}`}>
-                      {lang === 'ar' ? `الإجمالي (${cartCount} صنف)` : `Total (${cartCount} items)`}
+                      {lang === 'ar'
+                        ? `الإجمالي (${
+                            cartCount === 1
+                              ? 'صنف واحد'
+                              : cartCount === 2
+                                ? 'صنفين'
+                                : cartCount >= 3 && cartCount <= 10
+                                  ? `${cartCount} أصناف`
+                                  : `${cartCount} صنف`
+                          })`
+                        : `Total (${cartCount} ${cartCount === 1 ? 'item' : 'items'})`}
                     </p>
                     <p
-                      className="text-sm font-extrabold tabular-nums"
+                      className={`text-sm font-extrabold tabular-nums ${cartPulse ? 'smh-pop' : ''}`}
                       data-testid="phone-total-amount"
                       style={{ color: accentColor }}
                     >
@@ -871,7 +1452,11 @@ export function SmhLivePhonePreview({
                     type="button"
                     onClick={() => (activeTab === 'menu' ? setActiveTab('cart') : openMessageTab())}
                     data-testid="phone-primary-step-btn"
-                    className="smh-btn-glow inline-flex min-h-[36px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#074C40] px-3 text-[10.5px] font-bold text-white transition-colors hover:bg-[#0A6253]"
+                    className="smh-btn-glow inline-flex min-h-[36px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-[10.5px] font-bold transition-colors"
+                    style={{
+                      backgroundColor: logoPalette?.accent ? logoPalette.accent : '#074C40',
+                      color: logoPalette?.accent ? accentInkColor : '#ffffff',
+                    }}
                   >
                     {activeTab === 'menu' ? (
                       <>

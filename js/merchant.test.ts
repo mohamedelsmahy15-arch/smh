@@ -120,6 +120,40 @@ test('buildDemoShareUrl and buildQrTargetUrl encode demo and theme cleanly and s
   );
 });
 
+test('buildDemoShareUrl and buildQrTargetUrl preserve dynamic specialties, venue, and brand', () => {
+  const comboShare = buildDemoShareUrl('https://smh.example.com/preview?hub=smh', 'waqid', 'dark-grill', {
+    specialties: ['waqid', 'burger', 'crepe'],
+    venue: 'both',
+    brand: 'كبابجي ميامي',
+  });
+  const parsedShare = new URL(comboShare);
+  assert.equal(parsedShare.searchParams.get('demo'), 'waqid');
+  assert.equal(parsedShare.searchParams.get('specialties'), 'waqid,burger,crepe');
+  assert.equal(parsedShare.searchParams.get('venue'), 'both');
+  assert.equal(parsedShare.searchParams.get('brand'), 'كبابجي ميامي');
+  assert.equal(parsedShare.searchParams.get('theme'), 'dark-grill');
+  assert.equal(parsedShare.searchParams.get('hub'), null);
+
+  const comboQr = buildQrTargetUrl('https://smh.example.com/preview?hub=smh', {
+    demo: 'waqid',
+    theme: 'dark-grill',
+    specialties: ['waqid', 'burger'],
+    venue: 'both',
+    brand: 'كبابجي ميامي',
+    table: '4',
+    source: 'qr_table',
+  });
+  const parsedQr = new URL(comboQr);
+  assert.equal(parsedQr.searchParams.get('demo'), 'waqid');
+  assert.equal(parsedQr.searchParams.get('specialties'), 'waqid,burger');
+  assert.equal(parsedQr.searchParams.get('venue'), 'both');
+  assert.equal(parsedQr.searchParams.get('brand'), 'كبابجي ميامي');
+  assert.equal(parsedQr.searchParams.get('table'), '4');
+  assert.equal(parsedQr.searchParams.get('utm_source'), 'qr_table');
+  assert.equal(parsedQr.searchParams.get('hub'), null);
+  assert.equal(parsedQr.hash, '#menu');
+});
+
 test('buildMerchantHubUrl builds direct links for SMH agency and client merchant views', () => {
   assert.equal(
     buildMerchantHubUrl('https://smh.example.com/', 'seafood', 'merchant'),

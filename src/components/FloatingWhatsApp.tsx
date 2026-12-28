@@ -8,12 +8,14 @@ interface FloatingWhatsAppProps {
   config: AppConfig;
   hasCartItems: boolean;
   cartAddCount?: number;
+  scrolled?: boolean;
 }
 
 export function FloatingWhatsApp({
   config,
   hasCartItems,
   cartAddCount = 0,
+  scrolled = true,
 }: FloatingWhatsAppProps) {
   const { whatsapp, business } = config;
   const [bounceTick, setBounceTick] = useState(0);
@@ -35,6 +37,7 @@ export function FloatingWhatsApp({
       : bounceTick % 2 === 1
         ? 'anim-wa-bounce-a'
         : 'anim-wa-bounce-b';
+  const showOnMobile = scrolled || hasCartItems;
 
   return (
     <a
@@ -44,8 +47,12 @@ export function FloatingWhatsApp({
       onClick={() => trackEvent('WhatsAppClick', { placement: 'floating_button' })}
       aria-label={whatsapp.floatingLabel || 'واتساب'}
       data-bounce-tick={bounceTick}
-      className={`wa-float fixed left-4 z-20 flex h-12 w-12 items-center justify-center shadow-lg hover:scale-105 ${
-        hasCartItems ? 'bottom-20' : 'bottom-[4.5rem] md:bottom-5'
+      className={`wa-float fixed left-3 z-20 flex h-11 w-11 items-center justify-center shadow-lg transition-[opacity,transform] duration-300 hover:scale-105 md:left-4 md:h-12 md:w-12 ${
+        hasCartItems ? 'bottom-20' : 'bottom-[4.25rem] md:bottom-5'
+      } ${
+        showOnMobile
+          ? 'translate-y-0 opacity-100 pointer-events-auto'
+          : 'translate-y-2 opacity-0 pointer-events-none md:translate-y-0 md:opacity-100 md:pointer-events-auto'
       } ${bounceClass}`}
       style={{
         backgroundColor: 'var(--t-whatsapp)',

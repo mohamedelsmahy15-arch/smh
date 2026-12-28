@@ -5,6 +5,9 @@ export interface QrUrlOptions {
   source?: string;
   demo?: string;
   theme?: string;
+  specialties?: string[];
+  venue?: string;
+  brand?: string;
 }
 
 export function buildQrTargetUrl(baseUrl: string, options: QrUrlOptions = {}): string {
@@ -20,11 +23,25 @@ export function buildQrTargetUrl(baseUrl: string, options: QrUrlOptions = {}): s
   const table = String(options.table || '').trim();
   const demo = String(options.demo || '').trim();
   const theme = String(options.theme || '').trim();
+  const specialties = Array.isArray(options.specialties)
+    ? options.specialties.map((s) => String(s || '').trim()).filter(Boolean)
+    : [];
+  const venue = String(options.venue || '').trim();
+  const brand = String(options.brand || '').trim();
 
-  if (demo && demo !== 'waqid') {
+  if (demo && (demo !== 'waqid' || specialties.length > 0)) {
     parsed.searchParams.set('demo', demo);
   } else {
     parsed.searchParams.delete('demo');
+  }
+  if (specialties.length > 0) {
+    parsed.searchParams.set('specialties', specialties.join(','));
+    if (venue) {
+      parsed.searchParams.set('venue', venue);
+    }
+  }
+  if (brand) {
+    parsed.searchParams.set('brand', brand);
   }
   if (theme) {
     parsed.searchParams.set('theme', theme);
@@ -44,7 +61,12 @@ export function buildQrTargetUrl(baseUrl: string, options: QrUrlOptions = {}): s
   return parsed.toString();
 }
 
-export function buildDemoShareUrl(baseUrl: string, demoKey: string, themeKey?: string): string {
+export function buildDemoShareUrl(
+  baseUrl: string,
+  demoKey: string,
+  themeKey?: string,
+  extra?: { specialties?: string[]; venue?: string; brand?: string }
+): string {
   const cleanBase = String(baseUrl || '').trim() || 'https://example.com/';
   let parsed: URL;
   try {
@@ -54,8 +76,23 @@ export function buildDemoShareUrl(baseUrl: string, demoKey: string, themeKey?: s
   }
   parsed.search = '';
   parsed.hash = '';
-  if (demoKey && demoKey !== 'waqid') {
+  const specialties = Array.isArray(extra?.specialties)
+    ? extra!.specialties.map((s) => String(s || '').trim()).filter(Boolean)
+    : [];
+  const venue = String(extra?.venue || '').trim();
+  const brand = String(extra?.brand || '').trim();
+
+  if (demoKey && (demoKey !== 'waqid' || specialties.length > 0)) {
     parsed.searchParams.set('demo', demoKey);
+  }
+  if (specialties.length > 0) {
+    parsed.searchParams.set('specialties', specialties.join(','));
+    if (venue) {
+      parsed.searchParams.set('venue', venue);
+    }
+  }
+  if (brand) {
+    parsed.searchParams.set('brand', brand);
   }
   if (themeKey) {
     parsed.searchParams.set('theme', themeKey);

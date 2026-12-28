@@ -256,10 +256,26 @@ export function CartDrawer({
 
   const inCartIds = new Set(lines.map((l) => l.id));
   const availableItems = (config.menu.items || []).filter((i) => !i.soldOut);
-  // Prefer simple (no required size) items first in upsells so 1-tap adds feel effortless
+  const itemCategoryMap = new Map(availableItems.map((i) => [i.id, i.categoryId]));
+  const inCartCategories = new Set(
+    lines
+      .map((l) => itemCategoryMap.get(l.id))
+      .filter((catId): catId is string => Boolean(catId))
+  );
+  const addonPattern = /طحينة|كاتشب|تومية|ثومية|بيبسي|مشروب|كول سلو|بطاطس|فرايز|سلطة|عيش|صوص|كرواسون|أرز صيادية|شوربة|حلقات بصل|إضافة|مخلل/;
+  // Smart upsell ranking: same-category quick add-ons/dips/drinks first, then affordable simple items
   const upsellSuggestions = [...availableItems.filter((i) => !inCartIds.has(i.id))]
-    .sort((a, b) => Number(itemNeedsModal(a)) - Number(itemNeedsModal(b)))
-    .slice(0, 3);
+    .sort((a, b) => {
+      const aSameCat = inCartCategories.has(a.categoryId) ? 1 : 0;
+      const bSameCat = inCartCategories.has(b.categoryId) ? 1 : 0;
+      const aIsAddon = addonPattern.test(`${a.name} ${a.badge || ''}`) || a.price <= 65 ? 1 : 0;
+      const bIsAddon = addonPattern.test(`${b.name} ${b.badge || ''}`) || b.price <= 65 ? 1 : 0;
+      const aScore = aIsAddon * 4 + aSameCat * 2 + (itemNeedsModal(a) ? 0 : 1);
+      const bScore = bIsAddon * 4 + bSameCat * 2 + (itemNeedsModal(b) ? 0 : 1);
+      if (bScore !== aScore) return bScore - aScore;
+      return a.price - b.price;
+    })
+    .slice(0, 4);
 
   const emptySuggestions = availableItems.slice(0, 3);
 

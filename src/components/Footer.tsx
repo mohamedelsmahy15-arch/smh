@@ -6,12 +6,15 @@ import { useReveal } from '../hooks/useReveal';
 import { BrandEmblemFlame, EmberAtmosphere, OrnamentalDivider } from './LuxuryMotion';
 import { scrollToTarget } from '../utils/navigation';
 import type { SmhHubTab } from './SmhControlHub';
+import { BrandLogoMark } from './BrandLogoMark';
 
 export type { SampleKey } from '../config/smhCatalog';
 
 interface FooterProps {
   config: AppConfig;
   activePreset: string;
+  backdropMode?: 'dark' | 'light';
+  showGrillAtmosphere?: boolean;
   availableSections: Set<string>;
   onStartOrder: () => void;
   onOpenSmhHub: (tab?: SmhHubTab) => void;
@@ -20,6 +23,8 @@ interface FooterProps {
 export function Footer({
   config,
   activePreset,
+  backdropMode = 'dark',
+  showGrillAtmosphere: showGrillProp,
   availableSections,
   onStartOrder,
   onOpenSmhHub,
@@ -34,7 +39,7 @@ export function Footer({
 
   const showCtaImg = Boolean(ctaBanner.image) && !ctaImgFailed;
   const isBooking = business.mode === 'booking';
-  const showGrillAtmosphere = activePreset === 'dark-grill' && !isBooking;
+  const showGrillAtmosphere = showGrillProp ?? (activePreset === 'dark-grill' && !isBooking);
   const CtaIcon = isBooking ? Calendar : ShoppingBag;
 
   const quickLinks = [
@@ -70,7 +75,8 @@ export function Footer({
             <div
               className="absolute inset-0"
               style={{
-                background: 'linear-gradient(to top, rgba(11,10,9,0.92), rgba(11,10,9,0.72))',
+                background:
+                  'linear-gradient(to top, color-mix(in srgb, var(--t-bg) 93%, transparent), color-mix(in srgb, var(--t-bg) 70%, transparent))',
               }}
             />
             {showGrillAtmosphere && <EmberAtmosphere />}
@@ -120,17 +126,31 @@ export function Footer({
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
             <div className="md:col-span-6">
-              <div className="flex items-center gap-2.5">
-                {showGrillAtmosphere && <BrandEmblemFlame immediate className="h-7 w-7" />}
-                <span className="font-display text-2xl font-bold" style={{ color: 'var(--t-ink)' }}>
-                  {business.name}
-                </span>
-                <span
-                  className="text-[10px] font-semibold tracking-[0.2em] uppercase"
-                  style={{ color: 'var(--t-secondary)' }}
-                >
-                  {business.latinName}
-                </span>
+              <div className="flex flex-wrap items-center gap-3">
+                {business.logo ? (
+                  <BrandLogoMark
+                    src={business.logo}
+                    alt={business.name}
+                    surface={business.logoSurface}
+                    backdropMode={backdropMode}
+                    size="footer"
+                  />
+                ) : (
+                  showGrillAtmosphere && <BrandEmblemFlame immediate className="h-7 w-7" />
+                )}
+                <div className="flex flex-col">
+                  <span className="font-display text-2xl font-bold leading-tight" style={{ color: 'var(--t-ink)' }}>
+                    {business.name}
+                  </span>
+                  {business.latinName && (
+                    <span
+                      className="text-[10px] font-semibold tracking-[0.2em] uppercase"
+                      style={{ color: 'var(--t-secondary)' }}
+                    >
+                      {business.latinName}
+                    </span>
+                  )}
+                </div>
               </div>
               <p className="mt-3 max-w-md text-sm leading-relaxed" style={{ color: 'var(--t-ink-muted)' }}>
                 {business.description}

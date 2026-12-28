@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   Download,
   Eye,
@@ -15,6 +16,7 @@ import {
   RotateCcw,
   ShieldCheck,
   ShoppingBag,
+  Shuffle,
   Sparkles,
   Store,
   UtensilsCrossed,
@@ -36,6 +38,14 @@ import {
 } from '../../js/challenge.js';
 import { buildWhatsAppUrl, copyTextSafely } from '../../js/whatsapp.js';
 import { SMH_AGENCY_META, SMH_CATALOG, type SampleKey } from '../config/smhCatalog';
+import {
+  SMH_STYLE_FILTER_TABS,
+  filterOrderedPresetsByMood,
+  getNextSmartPresetKey,
+  getPresetShortTitle,
+  orderPresetEntries,
+  type SmhStyleFilter,
+} from '../config/smhStyleMeta';
 
 interface OwnerChallengeGuideProps {
   config: AppConfig;
@@ -48,6 +58,8 @@ interface OwnerChallengeGuideProps {
   hubOpen: boolean;
   firstEditableItemName?: string;
   initialShowRequest?: boolean;
+  isCustomizedPreview?: boolean;
+  presetBrandName?: string;
   onAcceptChallenge: (customBrandName?: string) => void;
   onDismissWelcome: () => void;
   onCloseChallenge: () => void;
@@ -56,6 +68,7 @@ interface OwnerChallengeGuideProps {
   onSwitchPreset: (preset: string) => void;
   onQuickEditPrice?: () => void;
   onTestCustomerOrder?: () => void;
+  onInspectMenuLive?: () => void;
   onScrollToMenu: () => void;
   onSwitchSample: (sample: SampleKey) => void;
   onDownloadConfig: () => void;
@@ -91,6 +104,8 @@ export function OwnerChallengeGuide({
   hubOpen,
   firstEditableItemName,
   initialShowRequest = false,
+  isCustomizedPreview = false,
+  presetBrandName,
   onAcceptChallenge,
   onDismissWelcome,
   onCloseChallenge,
@@ -99,22 +114,38 @@ export function OwnerChallengeGuide({
   onSwitchPreset,
   onQuickEditPrice,
   onTestCustomerOrder,
+  onInspectMenuLive,
   onScrollToMenu,
   onSwitchSample,
   onDownloadConfig,
   onRestartChallenge,
   onFinishAndViewSite,
 }: OwnerChallengeGuideProps) {
-  const [brandInput, setBrandInput] = useState(state.customBrandName || '');
+  const [brandInput, setBrandInput] = useState(state.customBrandName || presetBrandName || '');
+  const [editingBrandInWelcome, setEditingBrandInWelcome] = useState(false);
   const [showRequestBrief, setShowRequestBrief] = useState(initialShowRequest);
   const [requestNote, setRequestNote] = useState('');
   const [copiedBrief, setCopiedBrief] = useState(false);
+  const [styleFilter, setStyleFilter] = useState<SmhStyleFilter>('recommended');
+  const [hubExpanded, setHubExpanded] = useState(false);
+  const [heroExpanded, setHeroExpanded] = useState(false);
+  const [showMoreVictoryOptions, setShowMoreVictoryOptions] = useState(false);
 
   const isDialogOpen = welcomeOpen || (state.accepted && state.stage === 'victory');
 
   useEffect(() => {
-    setBrandInput(state.customBrandName || '');
-  }, [activeSample, state.customBrandName]);
+    setHubExpanded(false);
+    setHeroExpanded(false);
+  }, [hubOpen, state.stage]);
+
+  useEffect(() => {
+    setEditingBrandInWelcome(false);
+    setShowMoreVictoryOptions(false);
+  }, [welcomeOpen, state.stage]);
+
+  useEffect(() => {
+    setBrandInput(state.customBrandName || presetBrandName || '');
+  }, [activeSample, state.customBrandName, presetBrandName]);
 
   useEffect(() => {
     if (state.stage === 'victory' && initialShowRequest) {
@@ -143,14 +174,36 @@ export function OwnerChallengeGuide({
   }, [isDialogOpen, welcomeOpen, onDismissWelcome, onFinishAndViewSite]);
 
   const baseShopName = config.business.name || 'مطعمك';
-  const livePreviewName = brandInput.trim() || baseShopName;
-  const shopName = state.customBrandName || baseShopName;
+  const resolvedPresetBrand = (presetBrandName || '').trim();
+  const hasPrefilledBrand = isCustomizedPreview || Boolean(resolvedPresetBrand);
+  const livePreviewName = brandInput.trim() || resolvedPresetBrand || baseShopName;
+  const shopName = state.customBrandName || resolvedPresetBrand || baseShopName;
   const vocab = getChallengeVocabulary(config.business.businessType, config.business.mode);
   const heroImage = config.hero?.image || '';
-  const presetEntries = Object.entries(config.theme?.presets || {});
-  const initialPresetLabel =
-    config.theme?.presets?.[state.initialPreset]?.label || state.initialPreset;
-  const activePresetLabel = config.theme?.presets?.[activePreset]?.label || activePreset;
+  const orderedPresets = useMemo(
+    () =>
+      orderPresetEntries(
+        Object.entries(config.theme?.presets || {}),
+        config.business.businessType
+      ),
+    [config.theme?.presets, config.business.businessType]
+  );
+  const filteredPresets = useMemo(
+    () => filterOrderedPresetsByMood(orderedPresets, styleFilter),
+    [orderedPresets, styleFilter]
+  );
+  const nextSmartPresetKey = getNextSmartPresetKey(
+    activePreset,
+    filteredPresets.length > 1 ? filteredPresets : orderedPresets
+  );
+  const initialPresetLabel = getPresetShortTitle(
+    state.initialPreset,
+    config.theme?.presets?.[state.initialPreset]?.label || state.initialPreset
+  );
+  const activePresetLabel = getPresetShortTitle(
+    activePreset,
+    config.theme?.presets?.[activePreset]?.label || activePreset
+  );
   const activePresetAccent = config.theme?.presets?.[activePreset]?.colors?.accent || '#e2c278';
   const stageDef = getChallengeStageDef(state.stage);
   const goalDone = isStageGoalCompleted(state, state.stage);
@@ -204,15 +257,15 @@ export function OwnerChallengeGuide({
             />
 
             <div className="relative z-10 flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/45 px-2.5 py-1 text-[10px] font-bold tracking-wider text-zinc-100 uppercase">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/45 px-2.5 py-1 text-[10px] font-bold text-zinc-100">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#e2c278]" aria-hidden="true" />
-                SMH Live Preview
+                {hasPrefilledBrand ? 'معاينة باسم نشاطك' : 'معاينة حيّة من SMH'}
               </span>
             </div>
 
             <div className="relative z-10 mt-6">
-              <p className="text-[10px] font-semibold tracking-[0.18em] text-[#e2c278] uppercase">
-                {brandInput.trim() ? 'اسم نشاطك الحي' : config.business.latinName}
+              <p className="text-[10px] font-semibold tracking-[0.14em] text-[#e2c278]">
+                {hasPrefilledBrand ? 'جاهزة للتجربة فوراً' : config.business.latinName}
               </p>
               <p className="mt-0.5 font-display text-2xl font-bold leading-snug text-white">
                 {livePreviewName}
@@ -227,59 +280,107 @@ export function OwnerChallengeGuide({
           <div className="flex flex-col justify-between p-5 sm:p-7 md:col-span-7">
             <div>
               <p className="text-[11px] font-semibold tracking-wide text-[#e2c278]">
-                {vocab.welcomeHint}
+                {hasPrefilledBrand ? 'أهلاً بيك في جولة صاحب المكان · 30 ثانية' : vocab.welcomeHint}
               </p>
 
               <h2
                 id="challenge-welcome-title"
-                className="mt-1.5 text-xl font-extrabold leading-snug tracking-tight text-white sm:text-[1.65rem]"
+                className="mt-1.5 text-xl font-extrabold leading-snug tracking-tight text-white sm:text-[1.6rem]"
                 style={{ textWrap: 'balance' }}
               >
-                جرّب «{livePreviewName}» كأنه موقعك الحقيقي.
+                {hasPrefilledBrand
+                  ? `كل بيانات «${livePreviewName}» جاهزة — ابدأ التحدي!`
+                  : `جرّب «${livePreviewName}» كأنه موقعك الحقيقي.`}
               </h2>
 
-              {/* Niche Quick-Picker */}
-              <div className="mt-4">
-                <p className="text-[11px] font-semibold text-zinc-400">اختار مجال نشاطك:</p>
-                <div className="mt-2 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap">
-                  {SMH_CATALOG.map((item) => {
-                    const active = item.key === activeSample;
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        onClick={() => onSwitchSample(item.key)}
-                        className={`min-h-[32px] cursor-pointer rounded-xl border px-3 text-[11px] font-bold transition ${
-                          active
-                            ? 'border-[#e2c278] bg-[#e2c278]/15 text-[#e2c278]'
-                            : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25 hover:text-white'
-                        }`}
-                      >
-                        {SHORT_NICHE_LABEL[item.key] || item.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              {hasPrefilledBrand ? (
+                /* Locked Pride Summary Card — NO redundant re-entry! */
+                <div className="mt-4 rounded-2xl border border-[#e2c278]/30 bg-[#e2c278]/[0.07] p-3.5">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0">
+                      <p className="flex items-center gap-1.5 text-xs font-bold text-[#f3dfb0]">
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#e2c278]" aria-hidden="true" />
+                        <span className="truncate">{livePreviewName}</span>
+                      </p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-zinc-300">
+                        {config.business.businessType} · {config.business.city}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setEditingBrandInWelcome((v) => !v)}
+                      className="shrink-0 cursor-pointer rounded-lg border border-white/14 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-zinc-200 transition hover:border-[#e2c278]/50 hover:text-white"
+                    >
+                      {editingBrandInWelcome ? 'إخفاء' : 'تعديل الاسم'}
+                    </button>
+                  </div>
 
-              {/* Optional Personal Brand Name Input (Endowment Effect!) */}
-              <div className="mt-4">
-                <label
-                  htmlFor="challenge-brand-input"
-                  className="block text-[11px] font-semibold text-zinc-300"
-                >
-                  اكتب اسم نشاطك <span className="font-normal text-zinc-500">(اختياري — يتطبق فوراً جوه المعاينة)</span>
-                </label>
-                <input
-                  id="challenge-brand-input"
-                  type="text"
-                  maxLength={40}
-                  value={brandInput}
-                  onChange={(e) => setBrandInput(e.target.value)}
-                  placeholder={`مثال: ${config.business.name || 'مطعم الباشا'}`}
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/14 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-zinc-500 outline-none transition focus:border-[#e2c278]"
-                />
-              </div>
+                  {editingBrandInWelcome && (
+                    <div className="mt-3 border-t border-white/10 pt-3">
+                      <label
+                        htmlFor="challenge-brand-input"
+                        className="block text-[11px] font-semibold text-zinc-300"
+                      >
+                        تعديل اسم نشاطك
+                      </label>
+                      <input
+                        id="challenge-brand-input"
+                        type="text"
+                        maxLength={40}
+                        value={brandInput}
+                        onChange={(e) => setBrandInput(e.target.value)}
+                        placeholder={`مثال: ${baseShopName}`}
+                        className="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/14 bg-black/30 px-3.5 text-sm font-medium text-white placeholder-zinc-500 outline-none transition focus:border-[#e2c278]"
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {/* Niche Quick-Picker (shown only on generic links where user hasn't picked specialties yet) */}
+                  <div className="mt-4">
+                    <p className="text-[11px] font-semibold text-zinc-400">اختار مجال نشاطك:</p>
+                    <div className="mt-2 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap">
+                      {SMH_CATALOG.map((item) => {
+                        const active = item.key === activeSample;
+                        return (
+                          <button
+                            key={item.key}
+                            type="button"
+                            onClick={() => onSwitchSample(item.key)}
+                            className={`min-h-[32px] cursor-pointer rounded-xl border px-3 text-[11px] font-bold transition ${
+                              active
+                                ? 'border-[#e2c278] bg-[#e2c278]/15 text-[#e2c278]'
+                                : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25 hover:text-white'
+                            }`}
+                          >
+                            {SHORT_NICHE_LABEL[item.key] || item.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Optional Personal Brand Name Input */}
+                  <div className="mt-4">
+                    <label
+                      htmlFor="challenge-brand-input"
+                      className="block text-[11px] font-semibold text-zinc-300"
+                    >
+                      اكتب اسم نشاطك <span className="font-normal text-zinc-500">(اختياري — يتطبق فوراً جوه المعاينة)</span>
+                    </label>
+                    <input
+                      id="challenge-brand-input"
+                      type="text"
+                      maxLength={40}
+                      value={brandInput}
+                      onChange={(e) => setBrandInput(e.target.value)}
+                      placeholder={`مثال: ${config.business.name || 'مطعم الباشا'}`}
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/14 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-zinc-500 outline-none transition focus:border-[#e2c278]"
+                    />
+                  </div>
+                </>
+              )}
 
               {/* Hairline-divided 4-step list */}
               <ul className="mt-4 divide-y divide-white/8 border-y border-white/8">
@@ -307,10 +408,16 @@ export function OwnerChallengeGuide({
             <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <button
                 type="button"
-                onClick={() => onAcceptChallenge(brandInput.trim())}
+                onClick={() => onAcceptChallenge(brandInput.trim() || resolvedPresetBrand)}
                 className={`inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl px-6 text-sm font-bold transition ${CHAMPAGNE_BTN_CLASS}`}
               >
-                <span>{brandInput.trim() ? `ابدأ على «${brandInput.trim()}»` : 'اقبل التحدي وابدأ'}</span>
+                <span>
+                  {hasPrefilledBrand
+                    ? `ابدأ التحدي على «${livePreviewName}»`
+                    : brandInput.trim()
+                      ? `ابدأ على «${brandInput.trim()}»`
+                      : 'اقبل التحدي وابدأ'}
+                </span>
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
@@ -337,9 +444,11 @@ export function OwnerChallengeGuide({
     const presetTransition = formatPresetTransition(initialPresetLabel, activePresetLabel);
 
     const requestMessage = buildSmhProjectRequestMessage({
-      templateName: activeCatalogMeta?.name || baseShopName,
+      templateName: isCustomizedPreview
+        ? shopName
+        : activeCatalogMeta?.name || baseShopName,
       businessType: config.business.businessType,
-      customBrandName: state.customBrandName,
+      customBrandName: state.customBrandName || (isCustomizedPreview ? resolvedPresetBrand : null),
       city: config.business.city,
       mode: config.business.mode,
       presetTransition,
@@ -491,73 +600,91 @@ export function OwnerChallengeGuide({
                 </div>
               </div>
 
-              {/* Primary Conversion Bridge to SMH */}
+              {/* Primary Conversion Bridge — 2 Focused Actions Only (Zero Paradox of Choice) */}
               <div className="mt-5 space-y-2.5">
                 <button
                   type="button"
                   onClick={() => setShowRequestBrief(true)}
-                  className={`inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 text-sm font-extrabold transition ${CHAMPAGNE_BTN_CLASS}`}
+                  className={`inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 text-[13px] font-extrabold transition sm:px-5 sm:text-sm ${CHAMPAGNE_BTN_CLASS}`}
                 >
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  <span>حوّل التصميم ده لموقع حقيقي من SMH</span>
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>حوّل «{shopName}» لموقع حقيقي</span>
+                  <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
 
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={onFinishAndViewSite}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/14 bg-white/[0.04] px-4 text-xs font-bold text-zinc-100 transition hover:border-white/25 hover:bg-white/[0.08]"
-                  >
-                    <Eye className="h-4 w-4 text-[#e2c278]" aria-hidden="true" />
-                    <span>شوف موقعك بالتعديلات</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onDownloadConfig}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/14 bg-white/[0.04] px-4 text-xs font-bold text-zinc-100 transition hover:border-white/25 hover:bg-white/[0.08]"
-                  >
-                    <Download className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-                    <span>تحميل config.json</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={onFinishAndViewSite}
+                  className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/14 bg-white/[0.04] px-4 text-xs font-bold text-zinc-100 transition hover:border-white/25 hover:bg-white/[0.08]"
+                >
+                  <Eye className="h-4 w-4 text-[#e2c278]" aria-hidden="true" />
+                  <span>شوف موقعك بالتعديلات</span>
+                </button>
               </div>
 
               <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
-                هذه معاينة محلية على جهازك — عند التنفيذ الفعلي مع SMH يتم ربط دومين خاص وبياناتك وصورك الحقيقية ورقم واتساب مطعمك.
+                معاينة محلية على جهازك — عند التنفيذ الفعلي مع SMH بنركّب دومين خاص باسمك وصورك وأسعارك الحقيقية ورقم واتساب مطعمك.
               </p>
 
-              {/* Switch to another shop demo */}
-              {otherShops.length > 0 && (
-                <div className="mt-5 border-t border-white/8 pt-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-zinc-400">
-                      جرّب التحدي على مجال تاني:
-                    </span>
-                    <button
-                      type="button"
-                      onClick={onRestartChallenge}
-                      className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-zinc-400 transition hover:text-[#e2c278]"
-                    >
-                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                      <span>إعادة التجربة</span>
-                    </button>
-                  </div>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    {otherShops.map((shop) => (
+              {/* Calm Collapsed Extra Options (Keeps config/restart/other-shops out of the primary buying path) */}
+              <div className="mt-4 border-t border-white/8 pt-3">
+                <button
+                  type="button"
+                  aria-expanded={showMoreVictoryOptions}
+                  onClick={() => setShowMoreVictoryOptions((v) => !v)}
+                  className="flex w-full cursor-pointer items-center justify-between rounded-xl px-1 py-1.5 text-[11px] font-semibold text-zinc-400 transition hover:text-zinc-200"
+                >
+                  <span>خيارات إضافية (إعادة التجربة أو حفظ نسخة)</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${showMoreVictoryOptions ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {showMoreVictoryOptions && (
+                  <div className="mt-2.5 space-y-3 rounded-2xl border border-white/8 bg-white/[0.025] p-3">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <button
-                        key={shop.key}
                         type="button"
-                        onClick={() => onSwitchSample(shop.key)}
-                        className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-semibold text-zinc-200 transition hover:border-[#e2c278]/50 hover:text-white"
+                        onClick={onRestartChallenge}
+                        className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-semibold text-zinc-200 transition hover:border-[#e2c278]/40 hover:text-white"
                       >
-                        <Store className="h-3.5 w-3.5 text-[#e2c278]" aria-hidden="true" />
-                        <span>{shop.name}</span>
+                        <RotateCcw className="h-3.5 w-3.5 text-[#e2c278]" aria-hidden="true" />
+                        <span>إعادة الجولة</span>
                       </button>
-                    ))}
+                      <button
+                        type="button"
+                        onClick={onDownloadConfig}
+                        className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-semibold text-zinc-200 transition hover:border-white/25 hover:text-white"
+                      >
+                        <Download className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+                        <span>تحميل نسخة احتياطية</span>
+                      </button>
+                    </div>
+
+                    {!isCustomizedPreview && otherShops.length > 0 && (
+                      <div className="border-t border-white/8 pt-2.5">
+                        <p className="mb-2 text-[11px] font-semibold text-zinc-400">
+                          جرّب التحدي على مجال تاني:
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {otherShops.map((shop) => (
+                            <button
+                              key={shop.key}
+                              type="button"
+                              onClick={() => onSwitchSample(shop.key)}
+                              className="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 text-[11px] font-semibold text-zinc-200 transition hover:border-[#e2c278]/50 hover:text-white"
+                            >
+                              <Store className="h-3 w-3 text-[#e2c278]" aria-hidden="true" />
+                              <span>{shop.name}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           ) : (
             /* SMH Ready-to-Send Project Request Brief View */
@@ -714,9 +841,156 @@ export function OwnerChallengeGuide({
     );
   }
 
-  // 4) Minimal Docked Interactive Host Bar (Steps 1–4)
+  // 4) Compact Single-Row Docked Strip when Merchant Hub is open (prevents covering inputs on mobile)
   const canHighlightNext = state.stage === 'hero' || goalDone;
   const activeStepPercent = Math.min(100, Math.round((stageDef.stepNumber / 4) * 100));
+  const nextStageId: ChallengeStageId =
+    state.stage === 'hero'
+      ? 'style'
+      : state.stage === 'style'
+        ? 'menu'
+        : state.stage === 'menu'
+          ? 'qr'
+          : 'victory';
+  const nextStageLabel =
+    state.stage === 'hero'
+      ? 'بدّل الستايل'
+      : state.stage === 'style'
+        ? vocab.nextToMenuBtn
+        : state.stage === 'menu'
+          ? 'كود QR'
+          : 'النتيجة';
+
+  if (hubOpen && !hubExpanded) {
+    return (
+      <aside
+        role="region"
+        aria-label="شريط التحدي المختصر"
+        dir="rtl"
+        data-testid="challenge-hub-slim-bar"
+        className="fixed inset-x-2.5 bottom-2.5 z-[60] mx-auto max-w-4xl sm:inset-x-4 sm:bottom-3"
+      >
+        <div
+          className="overflow-hidden rounded-2xl border border-white/14"
+          style={SURFACE_STYLE}
+        >
+          <div className="h-[2px] w-full bg-white/8">
+            <div
+              className="h-full bg-[#e2c278] transition-all duration-300"
+              style={{ width: `${activeStepPercent}%` }}
+            />
+          </div>
+          <div className="flex min-h-[54px] items-center justify-between gap-2 px-3 py-1.5 sm:px-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <span
+                className={`inline-flex h-6 shrink-0 items-center justify-center rounded-md px-1.5 font-mono text-[10px] font-bold tabular-nums ${
+                  goalDone && state.stage !== 'hero'
+                    ? 'bg-emerald-500/18 text-emerald-300'
+                    : 'bg-[#e2c278]/16 text-[#e2c278]'
+                }`}
+              >
+                {goalDone && state.stage !== 'hero' ? '✓' : `${stageDef.code}/04`}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[11px] font-bold text-white sm:text-xs">
+                  {goalDone && state.stage !== 'hero'
+                    ? state.stage === 'menu'
+                      ? state.lastModifiedDetail
+                        ? (
+                            <>
+                              <span className="sm:hidden">اتطبّق ✓</span>
+                              <span className="hidden sm:inline">
+                                اتعدّل «{state.lastModifiedItemName || 'الصنف'}» ({state.lastModifiedDetail}) جوه المنيو ✓
+                              </span>
+                            </>
+                          )
+                        : (
+                            <>
+                              <span className="sm:hidden">اتحفظ ✓</span>
+                              <span className="hidden sm:inline">اتحفظ التعديل جوه المنيو ✓</span>
+                            </>
+                          )
+                      : 'جاهز للخطوة التالية ✓'
+                    : state.stage === 'menu'
+                      ? (
+                          <>
+                            <span className="sm:hidden">عدّل أو جرّب</span>
+                            <span className="hidden sm:inline">عدّل أي سعر أو اضغط تجربة سريعة</span>
+                          </>
+                        )
+                      : state.stage === 'qr'
+                        ? 'جهّز كود QR للطاولات'
+                        : stageDef.shortTitle}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {state.stage === 'menu' && onQuickEditPrice && !goalDone && (
+                <button
+                  type="button"
+                  onClick={onQuickEditPrice}
+                  className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#e2c278]/40 bg-[#e2c278]/12 px-2.5 text-[11px] font-bold text-[#e2c278] transition hover:bg-[#e2c278]/20 whitespace-nowrap"
+                >
+                  <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>+10 ج</span>
+                </button>
+              )}
+
+              {state.stage === 'menu' && onInspectMenuLive && goalDone && (
+                <button
+                  type="button"
+                  onClick={onInspectMenuLive}
+                  className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-emerald-500/35 bg-emerald-500/12 px-2.5 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-500/20 whitespace-nowrap"
+                >
+                  <Eye className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>شوفها</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => onGoToStage(nextStageId)}
+                className={`inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1 rounded-lg px-3 text-[11px] font-bold transition whitespace-nowrap ${
+                  canHighlightNext
+                    ? CHAMPAGNE_BTN_CLASS
+                    : 'border border-[#e2c278]/40 bg-[#e2c278]/14 text-[#e2c278] hover:bg-[#e2c278]/22'
+                }`}
+              >
+                <span>{nextStageLabel}</span>
+                <ArrowLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setHubExpanded(true)}
+                aria-label="إظهار تفاصيل الخطوة"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition hover:bg-white/8 hover:text-white"
+              >
+                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onCloseChallenge}
+                aria-label="إنهاء التجربة"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition hover:bg-white/8 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    );
+  }
+
+  // 5) Full Docked Interactive Host Bar (Steps 1–4)
+  // On mobile (< md), keep a sleek single-row strip when browsing the live site so Hero CTAs stay unobstructed.
+  const useCompactMobileHeroStrip =
+    !hubOpen &&
+    (state.stage === 'hero' || state.stage === 'menu' || state.stage === 'qr') &&
+    !heroExpanded;
 
   return (
     <aside
@@ -728,15 +1002,76 @@ export function OwnerChallengeGuide({
           ? 'bottom-3'
           : hasCartBar
             ? 'bottom-[5rem] md:bottom-4'
-            : 'bottom-[4.5rem] md:bottom-4'
+            : 'bottom-[4.25rem] md:bottom-4'
       }`}
     >
+      {useCompactMobileHeroStrip && (
+        <div
+          data-testid="challenge-mobile-hero-strip"
+          className="overflow-hidden rounded-2xl border border-white/16 md:hidden"
+          style={SURFACE_STYLE}
+        >
+          <div className="h-[2px] w-full bg-white/8">
+            <div
+              className="h-full bg-[#e2c278] transition-all duration-300"
+              style={{ width: `${activeStepPercent}%` }}
+            />
+          </div>
+          <div className="flex min-h-[50px] items-center justify-between gap-1.5 px-2.5 py-1.5">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="inline-flex h-6 shrink-0 items-center justify-center rounded-md bg-[#e2c278]/16 px-1.5 font-mono text-[10px] font-bold text-[#e2c278] tabular-nums">
+                {stageDef.code}/04
+              </span>
+              {onTestCustomerOrder && (
+                <button
+                  type="button"
+                  onClick={onTestCustomerOrder}
+                  className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-emerald-500/40 bg-emerald-500/14 px-2.5 text-[11px] font-bold text-emerald-300"
+                >
+                  <ShoppingBag className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>جرّب الإضافات</span>
+                </button>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onGoToStage(nextStageId)}
+                className={`inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2.5 text-[11px] font-bold ${CHAMPAGNE_BTN_CLASS}`}
+              >
+                <span>{nextStageLabel}</span>
+                <ArrowLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setHeroExpanded(true)}
+                aria-label="إظهار تفاصيل الخطوة"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition hover:bg-white/8 hover:text-white"
+              >
+                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={onCloseChallenge}
+                aria-label="إنهاء التجربة"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition hover:bg-white/8 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div
-        className="overflow-hidden rounded-[22px] border border-white/14"
+        className={`overflow-hidden rounded-[22px] border border-white/14 ${
+          useCompactMobileHeroStrip ? 'hidden md:block' : 'block'
+        }`}
         style={SURFACE_STYLE}
       >
-        {/* Ultra-thin Progress Hairline */}
-        <div className="h-[2px] w-full bg-white/8">
+        {/* Progress Hairline */}
+        <div className="h-[3px] w-full bg-white/8">
           <div
             className="h-full bg-[#e2c278] transition-all duration-300"
             style={{ width: `${activeStepPercent}%` }}
@@ -761,7 +1096,7 @@ export function OwnerChallengeGuide({
                   onClick={() => onGoToStage(item.id)}
                   className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                     isCurrent
-                      ? 'bg-white/10 text-white'
+                      ? 'bg-[#e2c278]/14 text-white ring-1 ring-[#e2c278]/35'
                       : isDone
                         ? 'text-emerald-300 hover:bg-white/5'
                         : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-300'
@@ -774,16 +1109,19 @@ export function OwnerChallengeGuide({
                   >
                     {isDone && !isCurrent ? '✓' : item.code}
                   </span>
-                  <span className="hidden sm:inline">{stepLabel}</span>
+                  <span className={isCurrent ? 'inline' : 'hidden sm:inline'}>{stepLabel}</span>
                 </button>
               );
             })}
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
+            <span className="ml-1 hidden rounded-md bg-white/6 px-2 py-0.5 font-mono text-[10px] font-bold text-[#e2c278] tabular-nums sm:inline">
+              {activeStepPercent}%
+            </span>
             <button
               type="button"
-              onClick={onToggleMinimize}
+              onClick={() => (hubOpen ? setHubExpanded(false) : onToggleMinimize())}
               aria-label="تصغير الدليل"
               className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition hover:bg-white/8 hover:text-white"
             >
@@ -800,95 +1138,146 @@ export function OwnerChallengeGuide({
           </div>
         </div>
 
-        {/* Calm Editorial Copy */}
-        <div className="px-4 py-3 sm:px-5 sm:py-3.5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <p
-                className={`text-[11px] font-semibold ${
-                  goalDone && state.stage !== 'hero' ? 'text-emerald-300' : 'text-[#e2c278]'
-                }`}
-              >
-                {goalDone && state.stage !== 'hero'
-                  ? '✓ تم التنفيذ بنجاح'
-                  : state.stage === 'menu'
-                    ? vocab.menuEyebrow
-                    : state.stage === 'qr'
-                      ? vocab.qrEyebrow
-                      : stageDef.hostEyebrow}
-              </p>
-              <p className="mt-1 text-sm font-semibold leading-snug text-white">
-                {goalDone && state.stage !== 'hero'
-                  ? state.stage === 'menu'
-                    ? vocab.menuSuccessLine
-                    : state.stage === 'qr'
-                      ? vocab.qrSuccessLine
-                      : stageDef.successLine
-                  : getChallengeHostPrompt(
-                      state.stage,
-                      shopName,
-                      config.business.businessType,
-                      config.business.mode
-                    )}
-              </p>
-              {(!goalDone || state.stage === 'hero') && (
-                <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                  {state.stage === 'hero'
-                    ? vocab.heroHint
+        <div className={state.stage === 'style' ? 'px-3.5 py-2 sm:px-4 sm:py-2' : 'px-3.5 py-2.5 sm:px-5 sm:py-3'}>
+          {/* Calm Editorial Copy (hidden during Stage 2 so the Hero CTA stays 100% unobstructed) */}
+          <div className={state.stage === 'style' ? 'hidden' : 'block'}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <p
+                  className={`text-[11px] font-semibold ${
+                    goalDone && state.stage !== 'hero' ? 'text-emerald-300' : 'text-[#e2c278]'
+                  }`}
+                >
+                  {goalDone && state.stage !== 'hero'
+                    ? '✓ تم التنفيذ بنجاح'
                     : state.stage === 'menu'
-                      ? vocab.menuHint
+                      ? vocab.menuEyebrow
                       : state.stage === 'qr'
-                        ? vocab.qrHint
-                        : stageDef.hostHint}
+                        ? vocab.qrEyebrow
+                        : stageDef.hostEyebrow}
                 </p>
-              )}
+                <p className="mt-0.5 text-sm font-semibold leading-snug text-white">
+                  {goalDone && state.stage !== 'hero'
+                    ? state.stage === 'menu'
+                      ? vocab.menuSuccessLine
+                      : state.stage === 'qr'
+                        ? vocab.qrSuccessLine
+                        : stageDef.successLine
+                    : getChallengeHostPrompt(
+                        state.stage,
+                        shopName,
+                        config.business.businessType,
+                        config.business.mode
+                      )}
+                </p>
+                {(!goalDone || state.stage === 'hero') && (
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                    {state.stage === 'hero'
+                      ? vocab.heroHint
+                      : state.stage === 'menu'
+                        ? vocab.menuHint
+                        : state.stage === 'qr'
+                          ? vocab.qrHint
+                          : stageDef.hostHint}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Stage 2: Realistic Swatch Cards for Instant Theme Preview */}
-          {state.stage === 'style' && presetEntries.length > 0 && (
-            <div className="mt-2.5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {presetEntries.map(([key, preset]) => {
+          {/* Stage 2: Sleek Smart Style Switcher (Zero truncation, specialty mood filters, 1-tap next) */}
+          {state.stage === 'style' && orderedPresets.length > 0 && (
+            <div data-testid="challenge-style-switcher">
+              {/* Filter Tabs + Live Count + Smart Cycle Button (single ultra-compact row) */}
+              <div className="flex items-center justify-between gap-2 pb-1.5">
+                <div className="no-scrollbar flex min-w-0 items-center gap-1 overflow-x-auto">
+                  {SMH_STYLE_FILTER_TABS.map((f) => {
+                    const active = styleFilter === f.key;
+                    const count =
+                      f.key === 'all'
+                        ? orderedPresets.length
+                        : f.key === 'recommended'
+                          ? orderedPresets.filter((p) => p.recommended).length
+                          : orderedPresets.filter((p) => p.mood === f.key).length;
+                    return (
+                      <button
+                        key={f.key}
+                        type="button"
+                        onClick={() => setStyleFilter(f.key)}
+                        className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-[11px] font-bold transition whitespace-nowrap ${
+                          active
+                            ? 'bg-[#e2c278]/18 text-[#f3dfb0] ring-1 ring-[#e2c278]/40'
+                            : 'text-zinc-400 hover:bg-white/6 hover:text-zinc-200'
+                        }`}
+                      >
+                        <span>{f.label}</span>
+                        <span className="font-mono text-[9.5px] opacity-70 tabular-nums">{count}</span>
+                      </button>
+                    );
+                  })}
+                  {state.styleChanges > 0 && (
+                    <span className="hidden shrink-0 items-center gap-1 pr-2 text-[10.5px] font-bold text-emerald-300 md:inline-flex whitespace-nowrap">
+                      <span>· ✓ {state.styleChanges}</span>
+                      <span className="font-medium text-zinc-400">
+                        ({formatPresetTransition(initialPresetLabel, activePresetLabel)})
+                      </span>
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onSwitchPreset(nextSmartPresetKey)}
+                  data-testid="challenge-next-style-btn"
+                  className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 text-[11px] font-bold text-zinc-100 transition hover:border-[#e2c278]/50 hover:text-[#f3dfb0] whitespace-nowrap"
+                >
+                  <Shuffle className="h-3 w-3 text-[#e2c278]" aria-hidden="true" />
+                  <span>جرّب التالي</span>
+                </button>
+              </div>
+
+              {/* Single-row crisp scrollable style chips (NEVER truncates with ...) */}
+              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                {filteredPresets.map(({ key, value: preset, recommended, shortTitle, shortUse }) => {
                   const isSelected = activePreset === key;
                   return (
                     <button
                       key={key}
                       type="button"
                       onClick={() => onSwitchPreset(key)}
-                      className={`inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-[11px] font-semibold transition whitespace-nowrap ${
+                      title={shortUse}
+                      className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3 py-1 text-right transition whitespace-nowrap ${
                         isSelected
-                          ? 'border-[#e2c278] bg-[#e2c278]/14 text-white'
-                          : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25 hover:text-white'
+                          ? 'border-[#e2c278] bg-[#e2c278]/16 text-white shadow-[0_0_0_1px_rgba(226,194,120,0.28)]'
+                          : 'border-white/10 bg-white/[0.04] text-zinc-200 hover:border-white/25 hover:bg-white/[0.08]'
                       }`}
                     >
                       <span
-                        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-md border border-white/20"
+                        className="inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md border border-white/20"
                         style={{ backgroundColor: preset?.colors?.bg || '#111' }}
                         aria-hidden="true"
                       >
                         <span
-                          className="h-2 w-2 rounded-full"
+                          className="h-2.5 w-2.5 rounded-full"
                           style={{ backgroundColor: preset?.colors?.accent || '#e2c278' }}
                         />
                       </span>
-                      <span>{preset?.label || key}</span>
+                      <span className="text-[11.5px] font-bold">{shortTitle}</span>
+                      {recommended && (
+                        <Sparkles
+                          className={`h-3 w-3 shrink-0 ${
+                            isSelected ? 'text-[#f3dfb0]' : 'text-[#e2c278]/85'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      )}
                     </button>
                   );
                 })}
               </div>
-              {state.styleChanges > 0 && (
-                <p className="mt-2 text-[11px] font-medium text-zinc-400">
-                  التغيير الحي:{' '}
-                  <span className="font-semibold text-zinc-200">
-                    {formatPresetTransition(initialPresetLabel, activePresetLabel)}
-                  </span>
-                </p>
-              )}
             </div>
           )}
 
-          {/* Stage 3: 1-Tap Quick-Try Price Proof */}
+          {/* Stage 3: 1-Tap Quick-Try Price Proof + View Live Menu */}
           {state.stage === 'menu' && onQuickEditPrice && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
               <span className="text-[11px] text-zinc-300">
@@ -896,18 +1285,30 @@ export function OwnerChallengeGuide({
                   ? `تم التحديث: ${state.lastModifiedItemName} (${state.lastModifiedDetail})`
                   : 'عايز تشوف النتيجة فوراً من غير كتابة؟'}
               </span>
-              <button
-                type="button"
-                onClick={onQuickEditPrice}
-                className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#e2c278]/45 bg-[#e2c278]/12 px-3 text-[11px] font-bold text-[#e2c278] transition hover:bg-[#e2c278]/20"
-              >
-                <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {firstEditableItemName
-                    ? `جرّب +10 ج على «${firstEditableItemName}»`
-                    : 'جرّب تعديل سريع للسعر'}
-                </span>
-              </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {onInspectMenuLive && (
+                  <button
+                    type="button"
+                    onClick={onInspectMenuLive}
+                    className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-white/14 bg-white/[0.04] px-3 text-[11px] font-semibold text-zinc-200 transition hover:border-white/30 hover:text-white"
+                  >
+                    <Eye className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                    <span>شوف المنيو والإضافات</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onQuickEditPrice}
+                  className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#e2c278]/45 bg-[#e2c278]/12 px-3 text-[11px] font-bold text-[#e2c278] transition hover:bg-[#e2c278]/20"
+                >
+                  <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {firstEditableItemName
+                      ? `جرّب +10 ج على «${firstEditableItemName}»`
+                      : 'جرّب تعديل سريع للسعر'}
+                  </span>
+                </button>
+              </div>
             </div>
           )}
 
@@ -937,16 +1338,17 @@ export function OwnerChallengeGuide({
                     <button
                       type="button"
                       onClick={onTestCustomerOrder}
-                      className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/12 px-3 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20"
+                      className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/12 px-3 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20"
                     >
-                      <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{vocab.testFlowBtn}</span>
+                      <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span className="sm:hidden">جرّب الإضافات</span>
+                      <span className="hidden sm:inline">{vocab.testFlowBtn}</span>
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={onScrollToMenu}
-                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-white/12 px-3 text-xs font-semibold text-zinc-200 transition hover:border-white/25 hover:text-white"
+                    className="hidden min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-white/12 px-3 text-xs font-semibold text-zinc-200 transition hover:border-white/25 hover:text-white sm:inline-flex"
                   >
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{vocab.viewCatalogBtn}</span>

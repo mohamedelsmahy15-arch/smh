@@ -266,6 +266,12 @@ export function OffersSection({ config, layout = 'editorial', onAddCombo }: Offe
           </div>
         )}
 
+        {offers.combos && offers.combos.length > 1 && (
+          <p className="mt-2 text-center text-[11px] font-medium md:hidden" style={{ color: 'var(--t-ink-muted)' }}>
+            اسحب يمين وشمال لتصفح باقي العروض
+          </p>
+        )}
+
         <OrnamentalDivider className="mt-12" />
       </div>
     </section>

@@ -3,6 +3,7 @@ import { ArrowDown, Calendar, ShoppingBag, Sparkles } from 'lucide-react';
 import type { AppConfig, TemplateLayout } from '../types';
 import { BrandEmblemFlame, EmberAtmosphere, LiveBeacon } from './LuxuryMotion';
 import { isSectionAvailable, scrollToTarget } from '../utils/navigation';
+import { BrandLogoMark } from './BrandLogoMark';
 
 interface HeroProps {
   config: AppConfig;
@@ -23,7 +24,7 @@ export function Hero({
   availableSections,
   onStartOrder,
 }: HeroProps) {
-  const { business, hero, ui } = config;
+  const { business, hero, ui, seo } = config;
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
@@ -33,6 +34,40 @@ export function Hero({
   const showImage = Boolean(hero.image) && !imgFailed;
   const isBooking = business.mode === 'booking';
   const CtaIcon = isBooking ? Calendar : ShoppingBag;
+  const backdropMode: 'dark' | 'light' =
+    config.theme?.presets?.[activePreset]?.mode === 'light' ? 'light' : 'dark';
+  const renderHeroLogoLockup = (variant: 'default' | 'street' = 'default', heroBackdrop: 'dark' | 'light' = backdropMode) => {
+    if (!business.logo) return null;
+    return (
+      <div className="anim-hero-rise mt-3.5 flex flex-wrap items-center gap-3 sm:mt-4" style={{ animationDelay: '70ms' }}>
+        <BrandLogoMark
+          src={business.logo}
+          alt={business.name}
+          surface={business.logoSurface}
+          backdropMode={heroBackdrop}
+          size="hero"
+          variant={variant}
+          dataTestId="preview-hero-logo"
+        />
+        <div className="flex flex-col justify-center">
+          <span
+            className="font-display text-lg font-bold leading-tight sm:text-xl"
+            style={{ color: heroBackdrop === 'dark' && showImage ? '#f6f1ea' : 'var(--t-ink)' }}
+          >
+            {business.name}
+          </span>
+          {(business.latinName || business.establishedYear) && (
+            <span
+              className="mt-0.5 text-[11px] font-semibold tracking-[0.14em] uppercase"
+              style={{ color: heroBackdrop === 'dark' && showImage ? '#d6b67c' : 'var(--t-secondary)' }}
+            >
+              {business.establishedYear ? `منذ ${business.establishedYear}` : business.latinName}
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  };
   const secondaryTarget =
     hero.secondaryCtaTarget && isSectionAvailable(hero.secondaryCtaTarget, availableSections)
       ? hero.secondaryCtaTarget
@@ -47,8 +82,11 @@ export function Hero({
     }
   };
 
-  /* ── Variant A: ALEX-SEA (Mediterranean coastal arch split, bright sand canvas) ── */
-  if (activePreset === 'alex-sea') {
+  /* ── Variant A: ALEX-SEA / MIDNIGHT-SEA (Mediterranean coastal arch for seafood/cafe/gelato, clean frame for pizza/grill/burger) ── */
+  if (activePreset === 'alex-sea' || activePreset === 'midnight-sea') {
+    const useCoastalArch = /سمك|أسماك|اسماك|بحر|سي فود|كافيه|قهو|جيلاتي|حلويات|seafood|cafe|gelato/i.test(
+      `${seo?.servesCuisine || ''} ${business.businessType || ''}`
+    );
     return (
       <section
         id="top"
@@ -67,13 +105,19 @@ export function Hero({
           {showImage && (
             <div className="order-1 lg:order-2 lg:col-span-5">
               <div
-                className="relative mx-auto max-w-sm overflow-hidden rounded-t-[999px] border-2 p-2 sm:max-w-md lg:max-w-none"
+                className={`relative mx-auto max-w-sm overflow-hidden border-2 p-1.5 sm:max-w-md lg:max-w-none ${
+                  useCoastalArch ? 'rounded-t-[999px]' : 'rounded-2xl'
+                }`}
                 style={{
                   borderColor: 'color-mix(in srgb, var(--t-secondary) 55%, var(--t-line))',
                   backgroundColor: 'var(--t-surface)',
                 }}
               >
-                <div className="aspect-[4/4.2] overflow-hidden rounded-t-[999px]">
+                <div
+                  className={`overflow-hidden ${
+                    useCoastalArch ? 'aspect-[4/4.2] rounded-t-[999px]' : 'aspect-[4/3.4] rounded-xl'
+                  }`}
+                >
                   <img
                     src={hero.image}
                     alt={hero.imageAlt || business.name}
@@ -97,23 +141,27 @@ export function Hero({
               }}
             >
               <span>{hero.eyebrow}</span>
-              <span aria-hidden="true">·</span>
+              <span className="hidden sm:inline" aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1.5" style={{ color: isOpen ? 'var(--t-success)' : 'var(--t-danger)' }}>
                 <LiveBeacon isOpen={isOpen} />
                 <span>{isOpen ? ui.openNow : ui.closedNow}</span>
               </span>
             </div>
 
-            <div className="anim-hero-rise mt-4 flex flex-wrap items-baseline gap-3">
-              <span className="font-display text-4xl font-bold sm:text-6xl" style={{ color: 'var(--t-ink)' }}>
-                {business.name}
-              </span>
-              {business.establishedYear && (
-                <span className="text-xs font-semibold tracking-wider" style={{ color: 'var(--t-secondary)' }}>
-                  منذ {business.establishedYear}
+            {business.logo ? (
+              renderHeroLogoLockup('default')
+            ) : (
+              <div className="anim-hero-rise mt-4 flex flex-wrap items-center gap-3">
+                <span className="font-display text-4xl font-bold sm:text-6xl" style={{ color: 'var(--t-ink)' }}>
+                  {business.name}
                 </span>
-              )}
-            </div>
+                {business.establishedYear && (
+                  <span className="text-xs font-semibold tracking-wider" style={{ color: 'var(--t-secondary)' }}>
+                    منذ {business.establishedYear}
+                  </span>
+                )}
+              </div>
+            )}
 
             <h1
               className="anim-hero-rise font-display mt-3 text-2xl font-bold leading-[1.3] sm:text-4xl lg:text-[2.65rem]"
@@ -240,15 +288,18 @@ export function Hero({
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{hero.eyebrow}</span>
-                <span aria-hidden="true">·</span>
+                <span className="hidden sm:inline" aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1" style={{ color: isOpen ? 'var(--t-success)' : 'var(--t-danger)' }}>
                   <LiveBeacon isOpen={isOpen} />
                   <span>{isOpen ? ui.openNow : ui.closedNow}</span>
                 </span>
               </div>
 
+              {business.logo && renderHeroLogoLockup('default')}
               <h1
-                className="anim-hero-rise font-display mt-3 text-3xl font-bold leading-[1.25] sm:text-4xl lg:text-5xl"
+                className={`anim-hero-rise font-display text-3xl font-bold leading-[1.25] sm:text-4xl lg:text-5xl ${
+                  business.logo ? 'mt-3' : 'mt-3'
+                }`}
                 style={{ color: 'var(--t-ink)', textWrap: 'balance' }}
               >
                 {hero.headline}
@@ -350,20 +401,26 @@ export function Hero({
               </span>
             </div>
 
-            <div className="anim-hero-rise mt-4 flex flex-wrap items-baseline gap-3" style={{ animationDelay: '70ms' }}>
-              <span
-                className="font-display text-4xl font-black leading-none sm:text-7xl"
-                style={{ color: 'var(--t-accent)' }}
-              >
-                {business.name}
-              </span>
-              <span
-                className="text-xs font-black tracking-[0.2em] uppercase"
-                style={{ color: 'var(--t-ink)' }}
-              >
-                {business.latinName}
-              </span>
-            </div>
+            {business.logo ? (
+              renderHeroLogoLockup('street')
+            ) : (
+              <div className="anim-hero-rise mt-4 flex flex-wrap items-center gap-3" style={{ animationDelay: '70ms' }}>
+                <span
+                  className="font-display text-4xl font-black leading-none sm:text-7xl"
+                  style={{ color: 'var(--t-accent)' }}
+                >
+                  {business.name}
+                </span>
+                {business.latinName && (
+                  <span
+                    className="text-xs font-black tracking-[0.2em] uppercase"
+                    style={{ color: 'var(--t-ink)' }}
+                  >
+                    {business.latinName}
+                  </span>
+                )}
+              </div>
+            )}
 
             <h1
               className="anim-hero-rise font-display mt-3 text-2xl font-black leading-[1.15] sm:text-5xl"
@@ -464,6 +521,7 @@ export function Hero({
               </span>
             </div>
 
+            {business.logo && renderHeroLogoLockup('default')}
             <h1
               className="anim-hero-rise font-display mt-3 text-3xl font-medium leading-[1.28] sm:text-5xl"
               style={{ color: 'var(--t-ink)', textWrap: 'balance', animationDelay: '100ms' }}
@@ -542,14 +600,14 @@ export function Hero({
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(to top, var(--t-hero-veil) 0%, rgba(11,10,9,0.52) 48%, rgba(11,10,9,0.22) 100%)',
+                'linear-gradient(to top, color-mix(in srgb, var(--t-bg) 94%, transparent) 0%, color-mix(in srgb, var(--t-bg) 72%, transparent) 54%, color-mix(in srgb, var(--t-bg) 28%, transparent) 100%)',
             }}
           />
           <div
             className="absolute inset-0 hidden md:block"
             style={{
               background:
-                'linear-gradient(to left, rgba(11,10,9,0.82) 0%, rgba(11,10,9,0.42) 48%, rgba(11,10,9,0.06) 100%)',
+                'linear-gradient(to left, color-mix(in srgb, var(--t-bg) 88%, transparent) 0%, color-mix(in srgb, var(--t-bg) 50%, transparent) 50%, color-mix(in srgb, var(--t-bg) 10%, transparent) 100%)',
             }}
           />
           {showGrillAtmosphere && <EmberAtmosphere dense />}
@@ -564,7 +622,7 @@ export function Hero({
         />
       )}
 
-      <div className="relative z-10 mx-auto flex min-h-[430px] max-w-6xl flex-col justify-end px-4 py-10 sm:min-h-[540px] sm:px-6 lg:min-h-[590px] lg:py-20">
+      <div className="relative z-10 mx-auto flex min-h-[410px] max-w-6xl flex-col justify-end px-4 py-8 sm:min-h-[470px] sm:px-6 lg:min-h-[490px] lg:py-11">
         <div
           className="max-w-2xl"
           style={{ color: showImage ? '#f5efe6' : 'var(--t-ink)' }}
@@ -574,7 +632,7 @@ export function Hero({
             style={{ color: showImage ? '#e2c99d' : 'var(--t-secondary)' }}
           >
             <span>{hero.eyebrow}</span>
-            <span aria-hidden="true">·</span>
+            <span className="hidden sm:inline" aria-hidden="true">·</span>
             <span
               className="inline-flex items-center gap-1.5 font-semibold"
               style={{
@@ -596,32 +654,38 @@ export function Hero({
             </span>
           </div>
 
-          <div
-            className="anim-hero-rise mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-1 sm:mt-4"
-            style={{ animationDelay: '90ms' }}
-          >
-            {showGrillAtmosphere && !isBooking && <BrandEmblemFlame immediate className="h-8 w-8 sm:h-11 sm:w-11" />}
-            <span className="font-display text-4xl font-bold leading-none sm:text-6xl">
-              {business.name}
-            </span>
-            <span
-              className="text-xs font-semibold tracking-[0.22em] uppercase"
-              style={{ color: showImage ? '#d6b67c' : 'var(--t-secondary)' }}
+          {business.logo ? (
+            renderHeroLogoLockup('default', showImage ? 'dark' : backdropMode)
+          ) : (
+            <div
+              className="anim-hero-rise mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-2 sm:mt-4"
+              style={{ animationDelay: '90ms' }}
             >
-              {business.latinName}
-            </span>
-          </div>
+              {showGrillAtmosphere && !isBooking && <BrandEmblemFlame immediate className="h-8 w-8 sm:h-11 sm:w-11" />}
+              <span className="font-display text-4xl font-bold leading-none [text-shadow:0_2px_16px_rgba(0,0,0,0.85)] sm:text-6xl">
+                {business.name}
+              </span>
+              {business.latinName && (
+                <span
+                  className="text-xs font-semibold tracking-[0.22em] uppercase"
+                  style={{ color: showImage ? '#d6b67c' : 'var(--t-secondary)' }}
+                >
+                  {business.latinName}
+                </span>
+              )}
+            </div>
+          )}
 
           <h1
-            className="anim-hero-rise font-display mt-3.5 text-2xl font-bold leading-[1.24] sm:mt-5 sm:text-4xl lg:text-5xl"
+            className="anim-hero-rise font-display mt-3.5 text-2xl font-bold leading-[1.24] [text-shadow:0_2px_18px_rgba(0,0,0,0.9)] sm:mt-5 sm:text-4xl lg:text-5xl"
             style={{ textWrap: 'balance', animationDelay: '160ms' }}
           >
             {hero.headline}
           </h1>
 
           <p
-            className="anim-hero-rise mt-3 max-w-xl text-sm leading-relaxed sm:mt-4 sm:text-lg"
-            style={{ color: showImage ? '#dfd5c9' : 'var(--t-ink-muted)', animationDelay: '240ms' }}
+            className="anim-hero-rise mt-3 max-w-xl text-sm leading-relaxed [text-shadow:0_1px_12px_rgba(0,0,0,0.9)] sm:mt-4 sm:text-lg"
+            style={{ color: showImage ? '#f0e8dd' : 'var(--t-ink-muted)', animationDelay: '240ms' }}
           >
             {hero.subheadline}
           </p>
@@ -651,7 +715,9 @@ export function Hero({
               style={{
                 borderColor: showImage ? 'rgba(243,236,226,0.42)' : 'var(--t-line)',
                 color: showImage ? '#f5efe6' : 'var(--t-ink)',
-                backgroundColor: showImage ? 'rgba(11,10,9,0.42)' : 'var(--t-surface)',
+                backgroundColor: showImage
+                  ? 'color-mix(in srgb, var(--t-bg) 45%, transparent)'
+                  : 'var(--t-surface)',
                 borderRadius: 'var(--t-radius-button)',
               }}
             >

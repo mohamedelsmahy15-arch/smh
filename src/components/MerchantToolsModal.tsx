@@ -81,7 +81,18 @@ export function MerchantToolsModal({
 
   const baseUrl =
     typeof window !== 'undefined' ? window.location.origin + window.location.pathname : 'https://example.com/';
+  const searchParams =
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const specList = (searchParams?.get('specialties') || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   const targetUrl = buildQrTargetUrl(baseUrl, {
+    demo: searchParams?.get('demo') || undefined,
+    specialties: specList.length > 0 ? specList : undefined,
+    venue: searchParams?.get('venue') || undefined,
+    brand: searchParams?.get('brand') || undefined,
+    theme: searchParams?.get('theme') || undefined,
     table: tableNumber.trim(),
     source: tableNumber.trim() ? 'qr_table' : 'qr_menu',
   });

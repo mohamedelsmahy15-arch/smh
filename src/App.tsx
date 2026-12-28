@@ -88,6 +88,17 @@ import { SmhControlHub, type SmhHubRole, type SmhHubTab } from './components/Smh
 import { OwnerChallengeGuide } from './components/OwnerChallengeGuide';
 import { PreviewTierBanner } from './components/smh/PreviewTierBanner';
 import type { SmhPackageId } from './utils/smhSite';
+import type { HeroDemoCategoryKey, VenueMode } from './data/smhDemoMenuData';
+import {
+  composeSpecialtyAppConfig,
+  loadPreviewLogoData,
+  parseSpecialtyList,
+  parseVenueMode,
+} from './utils/smhComboBuilder';
+import {
+  BRAND_AUTO_PRESET_KEY,
+  loadPreviewLogoPalette,
+} from './utils/smhLogoTheme';
 
 interface AppProps {
   tierContext?: SmhPackageId | null;
@@ -111,6 +122,8 @@ const DEFAULT_SECTIONS = [
 
 function getInitialUrlState(): {
   sample: SampleKey;
+  specialties: HeroDemoCategoryKey[];
+  venue: VenueMode;
   theme: string | null;
   openHub: boolean;
   hubRole: SmhHubRole;
@@ -120,7 +133,9 @@ function getInitialUrlState(): {
 } {
   if (typeof window === 'undefined') {
     return {
-      sample: 'waqid',
+      sample: 'seafood',
+      specialties: [],
+      venue: 'restaurant',
       theme: null,
       openHub: false,
       hubRole: 'agency',
@@ -131,6 +146,8 @@ function getInitialUrlState(): {
   }
   const params = new URLSearchParams(window.location.search);
   const demoParam = params.get('demo');
+  const specialties = parseSpecialtyList(params.get('specialties'));
+  const venue = parseVenueMode(params.get('venue'));
   const themeParam = params.get('theme');
   const hubParam = params.get('hub');
   const rawBrand = (params.get('brand') || '').trim().slice(0, 48);
@@ -139,7 +156,9 @@ function getInitialUrlState(): {
   const isMerchantHub = hubParam === 'merchant';
   const isAgencyHub = hubParam === 'smh' || window.location.hash === '#smh';
   return {
-    sample: isValidSampleKey(demoParam) ? demoParam : 'waqid',
+    sample: isValidSampleKey(demoParam) ? demoParam : 'seafood',
+    specialties,
+    venue,
     theme: themeParam && themeParam.trim() ? themeParam.trim() : null,
     openHub: !startChallenge && (isMerchantHub || isAgencyHub),
     hubRole: isMerchantHub ? 'merchant' : 'agency',
@@ -153,7 +172,7 @@ function syncBrowserUrl(sample: SampleKey, theme?: string | null) {
   if (typeof window === 'undefined') return;
   try {
     const url = new URL(window.location.href);
-    if (sample && sample !== 'waqid') {
+    if (sample && sample !== 'seafood') {
       url.searchParams.set('demo', sample);
     } else {
       url.searchParams.delete('demo');
@@ -217,18 +236,50 @@ export default function App({
 }: AppProps = {}) {
   const initialUrl = useMemo(() => getInitialUrlState(), []);
 
-  const [config, setConfig] = useState<AppConfig>(defaultConfig);
+  const hasDynamicSpecialties = initialUrl.specialties.length > 0;
+  const initialLogo = useMemo(
+    () => (hasDynamicSpecialties ? loadPreviewLogoData(initialUrl.brand) : null),
+    [hasDynamicSpecialties, initialUrl.brand]
+  );
+  const initialLogoPalette = useMemo(
+    () => (hasDynamicSpecialties ? loadPreviewLogoPalette(initialUrl.brand) : null),
+    [hasDynamicSpecialties, initialUrl.brand]
+  );
+
+  const initialComposedConfig = useMemo<AppConfig>(() => {
+    if (!hasDynamicSpecialties) return defaultConfig;
+    return composeSpecialtyAppConfig(defaultConfig, {
+      specialties: initialUrl.specialties,
+      venueMode: initialUrl.venue,
+      brandName: initialUrl.brand,
+      logoUrl: initialLogo,
+      logoPalette: initialLogoPalette,
+    });
+  }, [
+    hasDynamicSpecialties,
+    initialUrl.specialties,
+    initialUrl.venue,
+    initialUrl.brand,
+    initialLogo,
+    initialLogoPalette,
+  ]);
+
+  const [config, setConfig] = useState<AppConfig>(initialComposedConfig);
   const [activeSample, setActiveSample] = useState<SampleKey>(initialUrl.sample);
   const [activePreset, setActivePreset] = useState<string>(
-    initialUrl.theme || defaultConfig.theme.preset
+    initialUrl.theme || initialComposedConfig.theme.preset
   );
   const [presetOverridden, setPresetOverridden] = useState(Boolean(initialUrl.theme));
 
+  const dynamicStorageKey = hasDynamicSpecialties
+    ? `${initialUrl.sample}__${initialUrl.specialties.join('-')}__${initialUrl.venue}`
+    : initialUrl.sample;
+
   const [cartLines, setCartLines] = useState<CartLine[]>(() =>
-    loadCartFromStorage(getTenantStorageKey(CART_STORAGE_KEY, initialUrl.sample))
+    loadCartFromStorage(getTenantStorageKey(CART_STORAGE_KEY, dynamicStorageKey))
   );
   const [favorites, setFavorites] = useState<string[]>(() =>
-    loadFavoritesFromStorage(getTenantStorageKey(FAVORITES_STORAGE_KEY, initialUrl.sample))
+    loadFavoritesFromStorage(getTenantStorageKey(FAVORITES_STORAGE_KEY, dynamicStorageKey))
   );
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [appliedPromo, setAppliedPromo] = useState<string>('');
@@ -247,20 +298,22 @@ export default function App({
     initialUrl.openHub && initialUrl.hubRole === 'agency'
   );
   const [hasLocalOverride, setHasLocalOverride] = useState<boolean>(() =>
-    Boolean(loadMerchantOverride(initialUrl.sample))
+    hasDynamicSpecialties ? false : Boolean(loadMerchantOverride(initialUrl.sample))
   );
   const [challenge, setChallenge] = useState<ChallengeProgress>(() => {
-    const base = createInitialChallengeState(initialUrl.theme || defaultConfig.theme.preset);
-    if (initialUrl.startChallenge && initialUrl.brand) {
-      return setChallengeBrandName(
-        { ...base, accepted: true, stage: 'hero' },
-        initialUrl.brand
-      );
+    const base = createInitialChallengeState(
+      initialUrl.theme || initialComposedConfig.theme.preset
+    );
+    if (initialUrl.startChallenge && (initialUrl.brand || hasDynamicSpecialties)) {
+      const acceptedBase: ChallengeProgress = { ...base, accepted: true, stage: 'hero' };
+      return initialUrl.brand
+        ? setChallengeBrandName(acceptedBase, initialUrl.brand)
+        : acceptedBase;
     }
     return base;
   });
   const [challengeWelcomeOpen, setChallengeWelcomeOpen] = useState<boolean>(
-    initialUrl.startChallenge && !initialUrl.brand
+    initialUrl.startChallenge && !initialUrl.brand && !hasDynamicSpecialties
   );
   const [challengeMinimized, setChallengeMinimized] = useState<boolean>(false);
   const [challengeShowRequest, setChallengeShowRequest] = useState<boolean>(false);
@@ -271,18 +324,18 @@ export default function App({
   );
 
   const initialCustomer = useMemo(
-    () => loadCustomerFromStorage(getTenantStorageKey(CUSTOMER_STORAGE_KEY, initialUrl.sample)),
-    [initialUrl.sample]
+    () => loadCustomerFromStorage(getTenantStorageKey(CUSTOMER_STORAGE_KEY, dynamicStorageKey)),
+    [dynamicStorageKey]
   );
   const [hasSavedInfo, setHasSavedInfo] = useState<boolean>(() =>
     Boolean(initialCustomer?.name || initialCustomer?.phone || initialCustomer?.address)
   );
 
   const [form, setForm] = useState<CheckoutForm>(() => {
-    const zoneExists = defaultConfig.delivery.zones?.some(
+    const zoneExists = initialComposedConfig.delivery.zones?.some(
       (z) => z.id === initialCustomer?.zoneId
     );
-    const paymentExists = defaultConfig.delivery.paymentMethods?.some(
+    const paymentExists = initialComposedConfig.delivery.paymentMethods?.some(
       (p) => p.id === initialCustomer?.payment
     );
     return {
@@ -291,17 +344,31 @@ export default function App({
       phone: initialCustomer?.phone || '',
       zoneId: zoneExists
         ? initialCustomer!.zoneId
-        : defaultConfig.delivery.zones?.[0]?.id || '',
+        : initialComposedConfig.delivery.zones?.[0]?.id || '',
       address: initialCustomer?.address || '',
       payment: paymentExists
         ? initialCustomer!.payment
-        : defaultConfig.delivery.paymentMethods?.[0]?.id || 'cash',
+        : initialComposedConfig.delivery.paymentMethods?.[0]?.id || 'cash',
       note: '',
     };
   });
 
-  // Load initial demo config from URL (?demo=...&theme=...) respecting local preview overrides
+  // Load initial demo config from URL (?demo=...&specialties=...&venue=...&theme=...)
   useEffect(() => {
+    if (hasDynamicSpecialties) {
+      setConfig(initialComposedConfig);
+      const nextTheme =
+        initialUrl.theme && initialComposedConfig.theme.presets[initialUrl.theme]
+          ? initialUrl.theme
+          : initialComposedConfig.theme.preset;
+      setActivePreset(nextTheme);
+      setPresetOverridden(
+        Boolean(initialUrl.theme && initialComposedConfig.theme.presets[initialUrl.theme])
+      );
+      setHasLocalOverride(false);
+      return;
+    }
+
     const targetSample = initialUrl.sample;
     const saved = loadMerchantOverride(targetSample);
     if (saved) {
@@ -375,6 +442,11 @@ export default function App({
   const isBookingMode = config.business.mode === 'booking';
 
   const sectionOrder = useMemo(() => {
+    // Keep conversion-psychology section order locked on dynamic specialty previews
+    // so switching visual styles only transforms palette, surfaces, and mood — never scrambles sections.
+    if (hasDynamicSpecialties && Array.isArray(config.sections) && config.sections.length > 0) {
+      return config.sections;
+    }
     if (presetOverridden && currentPreset?.defaultSections?.length) {
       return currentPreset.defaultSections;
     }
@@ -385,7 +457,7 @@ export default function App({
       return currentPreset.defaultSections;
     }
     return DEFAULT_SECTIONS;
-  }, [config.sections, currentPreset?.defaultSections, presetOverridden]);
+  }, [hasDynamicSpecialties, config.sections, currentPreset?.defaultSections, presetOverridden]);
 
   const availableSections = useMemo(
     () => getAvailableSections(config, sectionOrder),
@@ -396,24 +468,44 @@ export default function App({
     scrolled: headerScrolled,
     setActiveId: setActiveSection,
   } = useActiveSection(['top', ...sectionOrder]);
-  const showGrillAtmosphere = activePreset === 'dark-grill' && !isBookingMode;
+  const isWarmLogoHue =
+    !initialLogoPalette ||
+    initialLogoPalette.hue < 45 ||
+    initialLogoPalette.hue >= 330;
+  const showGrillAtmosphere =
+    (activePreset === 'dark-grill' ||
+      (activePreset === BRAND_AUTO_PRESET_KEY && isWarmLogoHue)) &&
+    !isBookingMode &&
+    (!hasDynamicSpecialties || initialUrl.specialties[0] === 'waqid');
 
-  // Apply theme CSS vars + dynamic SEO + tracking
+  // Apply theme CSS variables synchronously — zero lag, never re-inits tracking or fires ViewContent
   useEffect(() => {
-    const presetObj = applyThemeCssVariables(activePreset, config);
+    applyThemeCssVariables(activePreset, config);
+  }, [activePreset, config.theme]);
+
+  // Apply SEO meta & initialize tracking only when the active business/demo changes
+  useEffect(() => {
+    const presetObj =
+      config.theme.presets[activePreset] ||
+      config.theme.presets[config.theme.preset] ||
+      Object.values(config.theme.presets)[0];
     applySeoAndThemeMeta(config, presetObj);
     initTracking(config.tracking || {});
     trackEvent('ViewContent', { content_name: config.business.name });
-  }, [config, activePreset]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config.business.name, config.seo?.title, activeSample]);
 
-  // Persist cart & favorites isolated per tenant
-  useEffect(() => {
-    saveCartToStorage(cartLines, getTenantStorageKey(CART_STORAGE_KEY, activeSample));
-  }, [cartLines, activeSample]);
+  // Persist cart & favorites isolated per tenant (or dynamic combo session)
+  const persistStorageKey =
+    hasDynamicSpecialties && activeSample === initialUrl.sample ? dynamicStorageKey : activeSample;
 
   useEffect(() => {
-    saveFavoritesToStorage(favorites, getTenantStorageKey(FAVORITES_STORAGE_KEY, activeSample));
-  }, [favorites, activeSample]);
+    saveCartToStorage(cartLines, getTenantStorageKey(CART_STORAGE_KEY, persistStorageKey));
+  }, [cartLines, persistStorageKey]);
+
+  useEffect(() => {
+    saveFavoritesToStorage(favorites, getTenantStorageKey(FAVORITES_STORAGE_KEY, persistStorageKey));
+  }, [favorites, persistStorageKey]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -601,7 +693,14 @@ export default function App({
     setSelectedItem(null);
     setBookingService(null);
     setChallengeShowRequest(false);
-    setChallenge(createInitialChallengeState(activePreset));
+    const base = createInitialChallengeState(activePreset);
+    const preservedName = (
+      challenge.customBrandName ||
+      (hasDynamicSpecialties && activeSample === initialUrl.sample
+        ? initialUrl.brand || config.business.name
+        : '')
+    ).trim();
+    setChallenge(preservedName ? setChallengeBrandName(base, preservedName) : base);
     setChallengeMinimized(false);
     setChallengeWelcomeOpen(true);
   };
@@ -630,7 +729,12 @@ export default function App({
   const handleTestCustomerOrderFromChallenge = () => {
     setChallenge((prev) => recordOrderTest(prev));
     setChallengeMinimized(true);
-    const firstAvailable = config.menu.items.find((i) => canAddItem(i)) || null;
+    const firstWithModifiers =
+      config.menu.items.find(
+        (i) => canAddItem(i) && ((i.addons?.length || 0) > 0 || (i.sizes?.length || 0) > 0)
+      ) || null;
+    const firstAvailable =
+      firstWithModifiers || config.menu.items.find((i) => canAddItem(i)) || null;
     const vocab = getChallengeVocabulary(config.business.businessType, config.business.mode);
     if (isBookingMode) {
       if (firstAvailable) {
@@ -719,6 +823,9 @@ export default function App({
         targetItem.name,
         `${oldPrice} ${currencyLabel} ← ${nextPrice} ${currencyLabel}`
       )
+    );
+    showToast(
+      `✓ اتعدّل «${targetItem.name}» من ${oldPrice} إلى ${nextPrice} ${currencyLabel} — اتطبّق فوراً في المنيو!`
     );
   };
 
@@ -959,10 +1066,13 @@ export default function App({
     }
   };
 
+  const activeBackdropMode: 'dark' | 'light' =
+    currentPreset?.mode === 'light' ? 'light' : 'dark';
+
   return (
     <div
       dir="rtl"
-      className="min-h-screen transition-colors duration-200"
+      className="min-h-screen"
       style={{ backgroundColor: 'var(--t-bg)', color: 'var(--t-ink)' }}
     >
       {showSmhReturnBanner && onBackToSite && (
@@ -972,6 +1082,7 @@ export default function App({
       <Header
         config={config}
         layout={activeLayout}
+        backdropMode={activeBackdropMode}
         itemCount={totals.itemCount}
         isOpen={openStatus.isOpen}
         activeSection={activeSection}
@@ -986,6 +1097,8 @@ export default function App({
       <Footer
         config={config}
         activePreset={activePreset}
+        backdropMode={activeBackdropMode}
+        showGrillAtmosphere={showGrillAtmosphere}
         availableSections={availableSections}
         onStartOrder={handleStartOrder}
         onOpenSmhHub={handleOpenSmhHub}
@@ -1018,6 +1131,7 @@ export default function App({
         config={config}
         hasCartItems={!isBookingMode && totals.itemCount > 0}
         cartAddCount={cartAddCount}
+        scrolled={headerScrolled}
       />
 
       <ItemOptionsModal
@@ -1095,8 +1209,12 @@ export default function App({
         !bookingService &&
         tierContext !== 'launch' && (
           <div
-            className={`fixed right-4 z-30 flex flex-col items-end gap-2 ${
-              !isBookingMode && totals.itemCount > 0 ? 'bottom-20' : 'bottom-[4.5rem] md:bottom-5'
+            className={`fixed right-3 z-30 flex flex-col items-end gap-2 transition-[opacity,transform] duration-300 md:right-4 ${
+              !isBookingMode && totals.itemCount > 0 ? 'bottom-20' : 'bottom-[4.25rem] md:bottom-5'
+            } ${
+              headerScrolled || (!isBookingMode && totals.itemCount > 0)
+                ? 'translate-y-0 opacity-100 pointer-events-auto'
+                : 'translate-y-2 opacity-0 pointer-events-none md:translate-y-0 md:opacity-100 md:pointer-events-auto'
             }`}
           >
             {(computeChallengeSummary(challenge).milestonesDone > 0 ||
@@ -1104,7 +1222,7 @@ export default function App({
               <button
                 type="button"
                 onClick={handleOpenProjectRequestFromHub}
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-[#e2c278] px-4 text-xs font-extrabold text-[#111214] shadow-[0_10px_28px_rgba(226,194,120,0.28)] transition hover:bg-[#ecd08b] active:scale-[0.985]"
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-[#e2c278] px-3.5 text-xs font-extrabold text-[#111214] shadow-[0_10px_28px_rgba(226,194,120,0.28)] transition hover:bg-[#ecd08b] active:scale-[0.985] md:px-4"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="whitespace-nowrap">ملخص طلبي من SMH</span>
@@ -1114,10 +1232,12 @@ export default function App({
             <button
               type="button"
               onClick={handleOpenChallenge}
-              className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-[#0d1016]/95 px-4 text-xs font-semibold text-zinc-100 shadow-[0_12px_32px_rgba(0,0,0,0.48)] transition hover:border-[#e2c278]/60 hover:text-white active:scale-[0.985]"
+              data-testid="floating-challenge-btn"
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#0d1016]/95 px-3.5 text-xs font-semibold text-zinc-100 shadow-[0_12px_32px_rgba(0,0,0,0.48)] transition hover:border-[#e2c278]/60 hover:text-white active:scale-[0.985] md:min-h-[42px] md:gap-2 md:px-4"
             >
               <Trophy className="h-3.5 w-3.5 text-[#e2c278]" aria-hidden="true" />
-              <span className="whitespace-nowrap">
+              <span className="whitespace-nowrap md:hidden">تحدي المالك</span>
+              <span className="hidden whitespace-nowrap md:inline">
                 {getChallengeLauncherLabel(config.business.businessType, config.business.mode)}
               </span>
             </button>
@@ -1159,6 +1279,9 @@ export default function App({
         }
         onStartChallenge={handleOpenChallenge}
         onRequestProject={handleOpenProjectRequestFromHub}
+        specialties={hasDynamicSpecialties && activeSample === initialUrl.sample ? initialUrl.specialties : undefined}
+        venue={hasDynamicSpecialties && activeSample === initialUrl.sample ? initialUrl.venue : undefined}
+        brand={challenge.customBrandName || (hasDynamicSpecialties && activeSample === initialUrl.sample ? initialUrl.brand : undefined)}
       />
 
       <OwnerChallengeGuide
@@ -1172,6 +1295,12 @@ export default function App({
         hubOpen={smhHub.open}
         firstEditableItemName={config.menu.items[0]?.name}
         initialShowRequest={challengeShowRequest}
+        isCustomizedPreview={hasDynamicSpecialties && activeSample === initialUrl.sample}
+        presetBrandName={
+          hasDynamicSpecialties && activeSample === initialUrl.sample
+            ? (initialUrl.brand || config.business.name)
+            : undefined
+        }
         onAcceptChallenge={handleAcceptChallenge}
         onDismissWelcome={() => setChallengeWelcomeOpen(false)}
         onCloseChallenge={handleCloseChallenge}
@@ -1180,6 +1309,13 @@ export default function App({
         onSwitchPreset={handleSwitchPreset}
         onQuickEditPrice={handleQuickChallengeEditPrice}
         onTestCustomerOrder={handleTestCustomerOrderFromChallenge}
+        onInspectMenuLive={() => {
+          setSmhHub((prev) => ({ ...prev, open: false }));
+          setChallengeMinimized(true);
+          window.setTimeout(() => {
+            document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 80);
+        }}
         onScrollToMenu={() => {
           document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }}

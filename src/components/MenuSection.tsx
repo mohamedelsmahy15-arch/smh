@@ -686,24 +686,33 @@ export function MenuSection({
                   )}
                 </div>
 
-                {category.bannerImage && !bannerErrors[category.id] && (
-                  <div
-                    className={`mt-5 overflow-hidden ${isStreet ? 'layout-street-card' : ''}`}
-                    style={{ borderRadius: 'var(--t-radius-card)' }}
-                  >
-                    <img
-                      src={category.bannerImage}
-                      alt={category.bannerAlt || category.name}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      onError={() =>
-                        setBannerErrors((prev) => ({ ...prev, [category.id]: true }))
-                      }
-                      className="h-48 w-full object-cover transition-transform duration-700 hover:scale-[1.03] sm:h-64"
-                    />
-                  </div>
-                )}
+                {(() => {
+                  const normHero = (config.hero?.image || '').replace(/^\/+/, '');
+                  const normBanner = (category.bannerImage || '').replace(/^\/+/, '');
+                  const isRepeatedSingleBanner =
+                    config.menu.categories.length === 1 && normBanner && normBanner === normHero;
+                  if (!category.bannerImage || bannerErrors[category.id] || isRepeatedSingleBanner) {
+                    return null;
+                  }
+                  return (
+                    <div
+                      className={`mt-5 overflow-hidden ${isStreet ? 'layout-street-card' : ''}`}
+                      style={{ borderRadius: 'var(--t-radius-card)' }}
+                    >
+                      <img
+                        src={category.bannerImage}
+                        alt={category.bannerAlt || category.name}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setBannerErrors((prev) => ({ ...prev, [category.id]: true }))
+                        }
+                        className="h-48 w-full object-cover transition-transform duration-700 hover:scale-[1.03] sm:h-64"
+                      />
+                    </div>
+                  );
+                })()}
 
                 {isStreet ? (
                   <ul className="m-0 mt-5 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2">

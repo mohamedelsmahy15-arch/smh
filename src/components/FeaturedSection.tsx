@@ -83,7 +83,7 @@ function FeaturedCard({
               <img
                 src={item.image}
                 alt={item.imageAlt || item.name}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setFailed(true)}
@@ -244,13 +244,19 @@ export function FeaturedSection({
 }: FeaturedSectionProps) {
   const { ref, visible } = useReveal<HTMLElement>(0.08);
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const featured = getFeaturedItems(config.menu.items, 4);
+  const distinctFeaturedCats = new Set(
+    config.menu.items.filter((i) => i.featured && !i.soldOut).map((i) => i.categoryId)
+  ).size;
+  const featuredLimit = distinctFeaturedCats === 3 ? 6 : 4;
+  const featured = getFeaturedItems(config.menu.items, featuredLimit);
   if (featured.length === 0) return null;
   const isBooking = config.business.mode === 'booking';
   const gridCols =
-    layout === 'minimal-clean'
+    layout === 'minimal-clean' || featured.length === 3 || featured.length === 6
       ? 'md:grid-cols-2 lg:grid-cols-3 md:gap-6'
-      : 'md:grid-cols-2 lg:grid-cols-4 md:gap-5';
+      : featured.length === 2
+        ? 'md:grid-cols-2 md:gap-6'
+        : 'md:grid-cols-2 lg:grid-cols-4 md:gap-5';
 
   const scrollTrack = (dir: 'next' | 'prev') => {
     const el = trackRef.current;

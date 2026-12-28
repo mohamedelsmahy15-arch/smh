@@ -155,3 +155,23 @@ test('getChallengeVocabulary and briefs adapt cleanly for clinic booking and fas
   assert.ok(waUrl.startsWith('https://wa.me/201024235205?text='));
 });
 
+test('customized multi-specialty brief reflects owner brand and combo without leaking generic demo name', () => {
+  const comboBrief = buildSmhProjectRequestMessage({
+    templateName: 'فرن لوران',
+    businessType: 'مطعم (بيتزا · مشويات · كريب وشاورما)',
+    customBrandName: 'فرن لوران',
+    city: 'الإسكندرية',
+    mode: 'order',
+    presetTransition: 'سهرة فخمة ← ستريت فود دافئ',
+    editedItemName: 'مارجريتا نابولي',
+    editedDetail: '195 ج ← 205 ج',
+    qrTested: true,
+  });
+  assert.match(comboBrief, /فرن لوران/);
+  assert.match(comboBrief, /بيتزا · مشويات · كريب وشاورما/);
+  assert.match(comboBrief, /سهرة فخمة ← ستريت فود دافئ/);
+  assert.match(comboBrief, /مارجريتا نابولي \(195 ج ← 205 ج\)/);
+  assert.doesNotMatch(comboBrief, /وقيد/);
+});
+
+

@@ -22,6 +22,21 @@ import {
   type SmhLang,
   type SmhPackageId,
 } from '../../utils/smhSite';
+import {
+  SPECIALTY_GALLERY_ITEMS,
+  savePreviewLogoData,
+} from '../../utils/smhComboBuilder';
+import {
+  savePreviewLogoPalette,
+  type LogoPalette,
+} from '../../utils/smhLogoTheme';
+import {
+  DEFAULT_HERO_SPECIALTY,
+  getDemoCategoryMeta,
+  getVenueModeLabel,
+  type HeroDemoCategoryKey,
+  type VenueMode,
+} from '../../data/smhDemoMenuData';
 import { SmhHeader } from './SmhHeader';
 import { SmhHeroSection } from './SmhHeroSection';
 import { SmhStoryChapters } from './SmhStoryChapters';
@@ -54,6 +69,20 @@ export function SmhLandingPage({ onNavigatePreview }: SmhLandingPageProps) {
   const [lang, setLang] = useState<SmhLang>('ar');
   const [preselectedPackage, setPreselectedPackage] = useState<SmhPackageId | 'unsure'>('smart');
   const [selectedWork, setSelectedWork] = useState<PortfolioModalItem | null>(null);
+
+  // Unified client preview identity shared across Hero iPhone, Tablet flow, Challenge CTA, Gallery, and Contact Form
+  const [venueMode, setVenueMode] = useState<VenueMode>('restaurant');
+  const [selectedCategories, setSelectedCategories] = useState<HeroDemoCategoryKey[]>([
+    DEFAULT_HERO_SPECIALTY,
+  ]);
+  const [brandName, setBrandName] = useState('');
+  const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
+  const [logoPalette, setLogoPalette] = useState<LogoPalette | null>(null);
+
+  const primaryMeta = getDemoCategoryMeta(selectedCategories[0] || DEFAULT_HERO_SPECIALTY);
+  const prefillBusinessType = `${getVenueModeLabel(venueMode, lang)} — ${selectedCategories
+    .map((k) => getDemoCategoryMeta(k).label[lang])
+    .join(' · ')}`;
 
   const t = SMH_COPY[lang];
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -88,11 +117,25 @@ export function SmhLandingPage({ onNavigatePreview }: SmhLandingPageProps) {
   }, [selectedWork]);
 
   const handleOpenChallenge = () => {
-    onNavigatePreview(buildPreviewUrl({ sample: 'waqid', tier: 'smart', challenge: true }));
+    const cleanBrand = brandName.trim();
+    if (logoDataUrl) {
+      savePreviewLogoData(logoDataUrl, cleanBrand || null);
+      savePreviewLogoPalette(logoPalette, cleanBrand || null);
+    }
+    onNavigatePreview(
+      buildPreviewUrl({
+        sample: primaryMeta.previewSample,
+        specialties: selectedCategories,
+        venue: venueMode,
+        brand: cleanBrand || undefined,
+        tier: 'smart',
+        challenge: true,
+      })
+    );
   };
 
-  const handleOpenHub = () => {
-    onNavigatePreview(buildPreviewUrl({ sample: 'waqid', hub: 'smh' }));
+  const handleOpenPublicGallery = () => {
+    document.getElementById('specialty-gallery')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleSelectPackageForInquiry = (pkgId: SmhPackageId) => {
@@ -155,7 +198,20 @@ export function SmhLandingPage({ onNavigatePreview }: SmhLandingPageProps) {
 
         <main>
           {/* 01. THE LIVE RESTAURANT EXPERIENCE */}
-          <SmhHeroSection lang={lang} onNavigatePreview={onNavigatePreview} />
+          <SmhHeroSection
+            lang={lang}
+            venueMode={venueMode}
+            selectedCategories={selectedCategories}
+            brandName={brandName}
+            logoDataUrl={logoDataUrl}
+            logoPalette={logoPalette}
+            onVenueModeChange={setVenueMode}
+            onSelectedCategoriesChange={setSelectedCategories}
+            onBrandNameChange={setBrandName}
+            onLogoDataUrlChange={setLogoDataUrl}
+            onLogoPaletteChange={setLogoPalette}
+            onNavigatePreview={onNavigatePreview}
+          />
 
           {/* 02. CUSTOMER PROBLEM · 03. OWNER PROBLEM · 04. 3-STEP SOLUTION */}
           <SmhStoryChapters lang={lang} />
@@ -163,8 +219,13 @@ export function SmhLandingPage({ onNavigatePreview }: SmhLandingPageProps) {
           {/* 05. FIVE-STAGE CUSTOMER JOURNEY & BEFORE/AFTER COMPARISON */}
           <SmhProblemFlow
             lang={lang}
+            brandName={brandName}
+            logoUrl={logoDataUrl}
+            logoPalette={logoPalette}
+            selectedCategories={selectedCategories}
+            venueMode={venueMode}
             onOpenChallenge={handleOpenChallenge}
-            onOpenHub={handleOpenHub}
+            onOpenGallery={handleOpenPublicGallery}
           />
 
           {/* 06. FROM ORDER TO RESTAURANT OPERATIONS — Manager / Cashier / KDS */}
@@ -328,6 +389,109 @@ export function SmhLandingPage({ onNavigatePreview }: SmhLandingPageProps) {
                   </div>
                 </SmhCard>
               </div>
+
+              {/* C. Standalone Ready Landing Pages for ALL 8 Alexandria Specialties */}
+              <div
+                id="specialty-gallery"
+                className="smh-rv mt-12 scroll-mt-20 border-t border-[#D3D3D3]/12 pt-10"
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="max-w-2xl">
+                    <p className="text-[11px] font-bold text-[#FCD978]">
+                      {lang === 'ar'
+                        ? 'ج · معرض صفحات الهبوط الجاهزة لكل تخصص (بيانات تجريبية)'
+                        : 'C · Ready Landing Pages by Specialty (Interactive Demos)'}
+                    </p>
+                    <h3 className="mt-1.5 text-xl font-extrabold text-white sm:text-2xl">
+                      {lang === 'ar'
+                        ? 'اختار تخصص مطعمك وافتح صفحته الكاملة فوراً'
+                        : 'Pick your specialty and launch its full landing page'}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#D3D3D3]/80 sm:text-sm">
+                      {lang === 'ar'
+                        ? 'كل تخصص له تصميمه وصوره ومنيوه الكامل — ولو مكانك بيجمع أكتر من قسم (مثلاً مشويات + برجر + كريب)، تقدر تدمجهم من الأداة فوق باسم مطعمك ولوجوك.'
+                        : 'Every specialty ships with tailored visuals and menu — and you can combine up to 3 sections with your own name and logo in the Hero builder above.'}
+                    </p>
+                  </div>
+                  <a
+                    href="#hero"
+                    className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-[#DBA434]/55 bg-[#041229] px-4 py-2 text-xs font-extrabold text-[#FCD978] transition-colors hover:bg-[#DBA434] hover:text-[#020D1E] sm:self-auto"
+                  >
+                    <span>
+                      {lang === 'ar' ? 'ادمج لحد 3 تخصصات باسمك' : 'Combine up to 3 sections'}
+                    </span>
+                    <ArrowIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+
+                <div
+                  className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+                  data-testid="specialty-gallery-grid"
+                >
+                  {SPECIALTY_GALLERY_ITEMS.map((spec) => (
+                    <SmhCard
+                      key={spec.key}
+                      className="smh-icon-trigger smh-ico-eye flex flex-col overflow-hidden rounded-2xl border border-[#D3D3D3]/14 bg-[#041229]"
+                    >
+                      <button
+                        type="button"
+                        data-testid={`gallery-spec-${spec.key}`}
+                        onClick={() => {
+                          const cleanBrand = brandName.trim();
+                          if (logoDataUrl) {
+                            savePreviewLogoData(logoDataUrl, cleanBrand || null);
+                            savePreviewLogoPalette(logoPalette, cleanBrand || null);
+                          }
+                          onNavigatePreview(
+                            buildPreviewUrl({
+                              sample: spec.previewSample,
+                              specialties: [spec.key],
+                              venue: spec.group === 'cafe' ? 'cafe' : 'restaurant',
+                              brand: cleanBrand || undefined,
+                              tier: 'smart',
+                              challenge: true,
+                            })
+                          );
+                        }}
+                        className="flex h-full w-full cursor-pointer flex-col text-start focus-visible:outline-[#DBA434]"
+                      >
+                        <div className="smh-media-zoom relative aspect-[16/10] w-full overflow-hidden bg-[#081C40]">
+                          <img
+                            src={spec.heroImage}
+                            alt={spec.label[lang]}
+                            className="h-full w-full object-cover object-center"
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                          />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020D1E]/90 via-transparent to-transparent" />
+                          <span className="absolute bottom-2.5 start-2.5 rounded-md bg-[#020D1E]/85 px-2 py-0.5 text-[10px] font-bold text-[#FCD978]">
+                            {lang === 'ar' ? 'نموذج تجريبي' : 'Demo Page'}
+                          </span>
+                        </div>
+                        <div className="flex flex-1 flex-col justify-between p-4">
+                          <div>
+                            <h4 className="text-sm font-extrabold text-white">
+                              {spec.label[lang]}
+                            </h4>
+                            <p className="mt-1 text-[11.5px] leading-relaxed text-[#D3D3D3]/80">
+                              {spec.tagline[lang]}
+                            </p>
+                          </div>
+                          <div className="mt-3 flex items-center justify-between border-t border-[#D3D3D3]/10 pt-2.5 text-[11px] font-bold text-[#FCD978]">
+                            <span className="inline-flex items-center gap-1">
+                              <Eye className="smh-ico h-3.5 w-3.5" aria-hidden="true" />
+                              <span>{lang === 'ar' ? 'افتح الصفحة الكاملة' : 'Open full page'}</span>
+                            </span>
+                            <span className="text-[10px] font-semibold text-[#D3D3D3]/70">
+                              {spec.itemCount} {lang === 'ar' ? 'أصناف' : 'items'}
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    </SmhCard>
+                  ))}
+                </div>
+              </div>
             </div>
           </section>
 
@@ -336,10 +500,16 @@ export function SmhLandingPage({ onNavigatePreview }: SmhLandingPageProps) {
             lang={lang}
             onSelectPackageForInquiry={handleSelectPackageForInquiry}
             onNavigatePreview={onNavigatePreview}
+            onOpenChallenge={handleOpenChallenge}
           />
 
           <SmhDiscoverySection
             lang={lang}
+            brandName={brandName}
+            logoDataUrl={logoDataUrl}
+            logoPalette={logoPalette}
+            venueMode={venueMode}
+            selectedCategories={selectedCategories}
             onNavigatePreview={onNavigatePreview}
             onSelectPackage={handleSelectPackageForInquiry}
           />
@@ -482,7 +652,12 @@ export function SmhLandingPage({ onNavigatePreview }: SmhLandingPageProps) {
           </section>
 
           {/* 9. CONTACT */}
-          <SmhContactSection lang={lang} preselectedPackage={preselectedPackage} />
+          <SmhContactSection
+            lang={lang}
+            preselectedPackage={preselectedPackage}
+            prefillBusinessName={brandName.trim()}
+            prefillBusinessType={prefillBusinessType}
+          />
         </main>
 
         {/* 10. QUIET FOOTER */}

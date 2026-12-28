@@ -154,6 +154,8 @@ export interface AppConfig {
     mode?: 'order' | 'booking';
     name: string;
     latinName: string;
+    logo?: string;
+    logoSurface?: 'dark' | 'light' | 'transparent';
     tagline: string;
     description: string;
     businessType: string;

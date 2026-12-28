@@ -66,7 +66,7 @@ export function AnnouncementBar({ config, availableSections }: AnnouncementBarPr
                 scrollToTarget(announcement.ctaTarget);
               }
             }}
-            className="inline-flex min-h-[40px] items-center px-1.5 font-semibold underline underline-offset-4 transition-opacity hover:opacity-80 whitespace-nowrap"
+            className="hidden min-h-[40px] items-center px-1.5 font-semibold underline underline-offset-4 transition-opacity hover:opacity-80 whitespace-nowrap sm:inline-flex"
             style={{ color: 'var(--t-accent)' }}
           >
             {announcement.ctaText}

@@ -8,6 +8,8 @@ interface BeforeAfterSliderProps {
   afterLabel: string;
   hint: string;
   ariaLabel: string;
+  beforeImage?: string;
+  compact?: boolean;
 }
 
 const CAPTION_TEXT: Record<SmhLang, { before: string; after: string }> = {
@@ -27,6 +29,8 @@ export function BeforeAfterSlider({
   afterLabel,
   hint,
   ariaLabel,
+  beforeImage = '/assets/smh/hero-before.webp',
+  compact = false,
 }: BeforeAfterSliderProps) {
   const [position, setPosition] = useState(56);
   const [touched, setTouched] = useState(false);
@@ -160,13 +164,17 @@ export function BeforeAfterSlider({
       >
         <div
           dir="ltr"
-          className="relative aspect-[4/3] max-h-[480px] w-full overflow-hidden rounded-[0.75rem] bg-[#081C40] sm:aspect-[16/9]"
+          className={`relative w-full overflow-hidden rounded-[0.75rem] bg-[#081C40] ${
+            compact
+              ? 'aspect-[16/10] max-h-[340px] sm:aspect-[16/9] sm:max-h-[370px]'
+              : 'aspect-[4/3] max-h-[480px] sm:aspect-[16/9]'
+          }`}
         >
           {/* Base image: After (SMH organized experience) */}
           <img
             src="/assets/smh/hero-after.webp"
             alt={afterLabel}
-            className="pointer-events-none h-full w-full select-none object-cover object-center"
+            className="pointer-events-none h-full w-full select-none object-cover object-[50%_22%]"
             referrerPolicy="no-referrer"
           />
 
@@ -176,9 +184,9 @@ export function BeforeAfterSlider({
             style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
           >
             <img
-              src="/assets/smh/hero-before.webp"
+              src={beforeImage}
               alt={beforeLabel}
-              className="h-full w-full select-none object-cover object-center"
+              className="h-full w-full select-none object-cover object-[50%_26%]"
               referrerPolicy="no-referrer"
             />
           </div>

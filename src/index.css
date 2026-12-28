@@ -64,6 +64,11 @@
   font-family: 'Cairo', system-ui, -apple-system, sans-serif;
 }
 
+.smh-display-ar {
+  font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.012em;
+}
+
 .smh-font-en {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
@@ -817,6 +822,25 @@
   animation: smh-anim-grill 0.56s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.smh-ico-burger:hover .smh-ico,
+.smh-ico-burger:focus-visible .smh-ico {
+  animation: smh-anim-gelato 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.smh-ico-crepe:hover .smh-ico,
+.smh-ico-crepe:focus-visible .smh-ico {
+  animation: smh-anim-cafe 0.6s ease-in-out;
+}
+
+.smh-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.smh-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @keyframes smh-wa-arrive {
   0% {
     opacity: 0;
@@ -832,8 +856,57 @@
   animation: smh-wa-arrive 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes smh-fade-in {
+  0% {
+    opacity: 0.25;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.smh-fade-in {
+  animation: smh-fade-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes smh-list-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.smh-list-in {
+  animation: smh-list-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes smh-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.smh-pop {
+  animation: smh-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .smh-wa-arrive {
+  .smh-wa-arrive,
+  .smh-fade-in,
+  .smh-list-in,
+  .smh-pop {
     animation: none;
   }
 }

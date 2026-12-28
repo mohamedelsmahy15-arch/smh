@@ -93,9 +93,35 @@ export function groupMenuByCategory(categories, items, query = '') {
  * @returns {Array<any>}
  */
 export function getFeaturedItems(items, limit = 4) {
-  const featured = (items || []).filter((item) => item.featured && !item.soldOut);
-  if (featured.length > 0) return featured.slice(0, limit);
-  return (items || []).filter((item) => !item.soldOut).slice(0, limit);
+  const source = (items || []).filter((item) => item.featured && !item.soldOut);
+  const pool = source.length > 0 ? source : (items || []).filter((item) => !item.soldOut);
+
+  // Interleave round-robin by categoryId so multi-specialty menus represent every category fairly.
+  const buckets = new Map();
+  for (const item of pool) {
+    const key = item.categoryId || '__default__';
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(item);
+  }
+  if (buckets.size <= 1) {
+    return pool.slice(0, limit);
+  }
+
+  const interleaved = [];
+  const lists = Array.from(buckets.values());
+  let round = 0;
+  let added = true;
+  while (added && interleaved.length < limit) {
+    added = false;
+    for (const list of lists) {
+      if (round < list.length && interleaved.length < limit) {
+        interleaved.push(list[round]);
+        added = true;
+      }
+    }
+    round += 1;
+  }
+  return interleaved;
 }
 
 /**

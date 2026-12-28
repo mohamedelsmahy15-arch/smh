@@ -46,6 +46,21 @@ test('getFeaturedItems excludes sold-out items', () => {
   assert.deepEqual(feat.map((i) => i.id), ['kofta', 'kebab']);
 });
 
+test('getFeaturedItems interleaves round-robin across multiple categories', () => {
+  const multiItems = [
+    { id: 'w1', categoryId: 'cat-waqid', name: 'كفتة', price: 200, featured: true },
+    { id: 'w2', categoryId: 'cat-waqid', name: 'كباب', price: 260, featured: true },
+    { id: 'p1', categoryId: 'cat-pizza', name: 'مارجريتا', price: 195, featured: true },
+    { id: 'p2', categoryId: 'cat-pizza', name: 'بيبروني', price: 245, featured: true },
+    { id: 'c1', categoryId: 'cat-crepe', name: 'شاورما', price: 95, featured: true },
+    { id: 'c2', categoryId: 'cat-crepe', name: 'كريب كرنشي', price: 135, featured: true },
+  ];
+  const feat4 = getFeaturedItems(multiItems, 4);
+  assert.deepEqual(feat4.map((i) => i.id), ['w1', 'p1', 'c1', 'w2']);
+  const feat6 = getFeaturedItems(multiItems, 6);
+  assert.deepEqual(feat6.map((i) => i.id), ['w1', 'p1', 'c1', 'w2', 'p2', 'c2']);
+});
+
 test('canAddItem blocks sold-out items', () => {
   assert.equal(canAddItem(items[0]), true);
   assert.equal(canAddItem(items[2]), false);

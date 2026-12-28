@@ -15,15 +15,22 @@ import { SmhCard } from './SmhCard';
 interface SmhContactSectionProps {
   lang: SmhLang;
   preselectedPackage: SmhPackageId | 'unsure';
+  prefillBusinessName?: string;
+  prefillBusinessType?: string;
 }
 
-export function SmhContactSection({ lang, preselectedPackage }: SmhContactSectionProps) {
+export function SmhContactSection({
+  lang,
+  preselectedPackage,
+  prefillBusinessName = '',
+  prefillBusinessType = '',
+}: SmhContactSectionProps) {
   const t = SMH_COPY[lang].contactSection;
 
   const [form, setForm] = useState<SmhInquiryForm>({
     name: '',
-    businessName: '',
-    businessType: '',
+    businessName: prefillBusinessName,
+    businessType: prefillBusinessType,
     phone: '',
     packageId: preselectedPackage,
     note: '',
@@ -31,10 +38,22 @@ export function SmhContactSection({ lang, preselectedPackage }: SmhContactSectio
   const [errors, setErrors] = useState<SmhFormErrors>({});
   const [preparedUrl, setPreparedUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [touchedFields, setTouchedFields] = useState({
+    businessName: false,
+    businessType: false,
+  });
 
   useEffect(() => {
     setForm((prev) => ({ ...prev, packageId: preselectedPackage }));
   }, [preselectedPackage]);
+
+  useEffect(() => {
+    setForm((prev) => ({
+      ...prev,
+      businessName: touchedFields.businessName ? prev.businessName : prefillBusinessName,
+      businessType: touchedFields.businessType ? prev.businessType : prefillBusinessType,
+    }));
+  }, [prefillBusinessName, prefillBusinessType, touchedFields.businessName, touchedFields.businessType]);
 
   const handleCopyPhone = async () => {
     try {
@@ -198,6 +217,7 @@ export function SmhContactSection({ lang, preselectedPackage }: SmhContactSectio
                     type="text"
                     value={form.businessName}
                     onChange={(e) => {
+                      setTouchedFields((prev) => ({ ...prev, businessName: true }));
                       setForm((prev) => ({ ...prev, businessName: e.target.value }));
                       if (errors.businessName) {
                         setErrors((prev) => ({ ...prev, businessName: undefined }));
@@ -222,7 +242,10 @@ export function SmhContactSection({ lang, preselectedPackage }: SmhContactSectio
                     id="smh-type"
                     type="text"
                     value={form.businessType}
-                    onChange={(e) => setForm((prev) => ({ ...prev, businessType: e.target.value }))}
+                    onChange={(e) => {
+                      setTouchedFields((prev) => ({ ...prev, businessType: true }));
+                      setForm((prev) => ({ ...prev, businessType: e.target.value }));
+                    }}
                     placeholder={t.placeholders.businessType}
                     className="mt-2 h-11 w-full rounded-md border border-white/15 bg-[#06142B] px-3.5 text-sm text-white placeholder-[#D3D3D3]/40 focus:border-[#DBA434] focus:outline-none"
                   />

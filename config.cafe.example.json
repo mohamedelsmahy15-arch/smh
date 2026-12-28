@@ -100,165 +100,209 @@
     "faq"
   ],
   "theme": {
-    "preset": "light-cafe",
+    "preset": "espresso-lounge",
     "presets": {
-      "dark-grill": {
-        "label": "مشويات داكن",
+      "dark-noir": {
+        "label": "سهرة فخمة · ذهب",
         "layout": "editorial",
         "mode": "dark",
         "colors": {
-          "bg": "#0b0a09",
-          "surface": "#151210",
-          "surfaceElevated": "#1d1916",
-          "line": "rgba(243, 236, 226, 0.14)",
-          "ink": "#f3ece2",
-          "inkMuted": "#a89d91",
-          "accent": "#d9541a",
-          "accentHover": "#e66227",
-          "accentInk": "#140c08",
-          "secondary": "#b5965f",
+          "bg": "#080a0f",
+          "surface": "#111520",
+          "surfaceElevated": "#1a2030",
+          "line": "rgba(244, 241, 234, 0.14)",
+          "ink": "#f4f1ea",
+          "inkMuted": "#ada79c",
+          "accent": "#dba434",
+          "accentHover": "#e9b94f",
+          "accentInk": "#090b10",
+          "secondary": "#d9c398",
           "danger": "#ef6652",
           "success": "#4ab772",
           "whatsapp": "#1fa855",
           "whatsappInk": "#04180c",
-          "heroVeil": "rgba(11, 10, 9, 0.96)"
+          "heroVeil": "rgba(8, 10, 15, 0.92)"
         },
         "fonts": {
-          "display": "'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif",
-          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
-          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap"
-        },
-        "radius": {
-          "card": "4px",
-          "button": "4px",
-          "input": "4px",
-          "tab": "2px"
-        },
-        "defaultSections": [
-          "hero",
-          "trust",
-          "featured",
-          "menu",
-          "offers",
-          "story",
-          "reviews",
-          "delivery",
-          "faq"
-        ]
-      },
-      "street-bold": {
-        "label": "جريء (ستريت)",
-        "layout": "street-bold",
-        "mode": "light",
-        "colors": {
-          "bg": "#fffae8",
-          "surface": "#ffffff",
-          "surfaceElevated": "#ffe375",
-          "line": "#18130d",
-          "ink": "#18130d",
-          "inkMuted": "#4a3f30",
-          "accent": "#d62317",
-          "accentHover": "#b3190f",
-          "accentInk": "#fffef7",
-          "secondary": "#18130d",
-          "danger": "#b91c1c",
-          "success": "#146c35",
-          "whatsapp": "#16a34a",
-          "whatsappInk": "#052010",
-          "heroVeil": "rgba(24, 19, 13, 0.85)"
-        },
-        "fonts": {
-          "display": "'Cairo', 'Readex Pro', sans-serif",
+          "display": "'Cairo', system-ui, sans-serif",
           "body": "'Cairo', system-ui, sans-serif",
-          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Readex+Pro:wght@600;700&display=swap"
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
         },
         "radius": {
-          "card": "0px",
-          "button": "0px",
-          "input": "0px",
-          "tab": "0px"
+          "card": "12px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "8px"
         },
         "defaultSections": [
           "hero",
+          "trust",
+          "featured",
           "offers",
           "menu",
-          "featured",
-          "trust",
           "reviews",
           "delivery",
+          "faq",
+          "story"
+        ]
+      },
+      "dark-grill": {
+        "label": "فحم وعنبر · مشويات",
+        "layout": "editorial",
+        "mode": "dark",
+        "colors": {
+          "bg": "#0b0807",
+          "surface": "#16100d",
+          "surfaceElevated": "#221813",
+          "line": "rgba(243, 236, 226, 0.14)",
+          "ink": "#f5ede3",
+          "inkMuted": "#b3a292",
+          "accent": "#e56a25",
+          "accentHover": "#f27d3b",
+          "accentInk": "#140904",
+          "secondary": "#c49a5d",
+          "danger": "#ef6652",
+          "success": "#4ab772",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(11, 8, 7, 0.94)"
+        },
+        "fonts": {
+          "display": "'Cairo', system-ui, sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+        },
+        "radius": {
+          "card": "6px",
+          "button": "6px",
+          "input": "6px",
+          "tab": "4px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
           "story",
+          "reviews",
+          "delivery",
           "faq"
         ]
       },
-      "minimal-clean": {
-        "label": "مينيمال فاخر",
-        "layout": "minimal-clean",
-        "mode": "light",
+      "midnight-sea": {
+        "label": "بحري ليلي · فيروز",
+        "layout": "editorial",
+        "mode": "dark",
         "colors": {
-          "bg": "#faf9f7",
-          "surface": "#ffffff",
-          "surfaceElevated": "#f1efeb",
-          "line": "rgba(24, 24, 22, 0.12)",
-          "ink": "#181816",
-          "inkMuted": "#66645e",
-          "accent": "#181816",
-          "accentHover": "#32322d",
-          "accentInk": "#faf9f7",
-          "secondary": "#8b7355",
-          "danger": "#b42318",
-          "success": "#1f6a3d",
-          "whatsapp": "#1f7a44",
-          "whatsappInk": "#ffffff",
-          "heroVeil": "rgba(24, 24, 22, 0.78)"
+          "bg": "#050e17",
+          "surface": "#0b1c2c",
+          "surfaceElevated": "#12293f",
+          "line": "rgba(218, 238, 248, 0.14)",
+          "ink": "#eef6fb",
+          "inkMuted": "#98b4c7",
+          "accent": "#24a8c4",
+          "accentHover": "#3bc0dc",
+          "accentInk": "#03121a",
+          "secondary": "#d4b16a",
+          "danger": "#ef6652",
+          "success": "#3cc48c",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(5, 14, 23, 0.9)"
         },
         "fonts": {
-          "display": "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif",
-          "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
-          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Readex+Pro:wght@400;500;600&display=swap"
+          "display": "'Cairo', system-ui, sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
         },
         "radius": {
-          "card": "2px",
-          "button": "2px",
-          "input": "2px",
-          "tab": "0px"
+          "card": "16px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "9999px"
         },
         "defaultSections": [
           "hero",
-          "story",
+          "trust",
           "featured",
           "menu",
           "offers",
-          "trust",
-          "delivery",
+          "story",
           "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "velvet-roma": {
+        "label": "روما ليلي · نبيتي",
+        "layout": "editorial",
+        "mode": "dark",
+        "colors": {
+          "bg": "#0f080a",
+          "surface": "#1b0f13",
+          "surfaceElevated": "#29171d",
+          "line": "rgba(246, 232, 232, 0.14)",
+          "ink": "#f7efef",
+          "inkMuted": "#bda6aa",
+          "accent": "#d94854",
+          "accentHover": "#e9606c",
+          "accentInk": "#fff6f7",
+          "secondary": "#e0b875",
+          "danger": "#f26b6b",
+          "success": "#4ab772",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(15, 8, 10, 0.92)"
+        },
+        "fonts": {
+          "display": "'Cairo', system-ui, sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+        },
+        "radius": {
+          "card": "14px",
+          "button": "9999px",
+          "input": "10px",
+          "tab": "9999px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "offers",
+          "menu",
+          "story",
+          "reviews",
+          "delivery",
           "faq"
         ]
       },
       "warm-street": {
-        "label": "ستريت فود دافئ",
+        "label": "سهرة ذهبي · ستريت",
         "layout": "editorial",
-        "mode": "light",
+        "mode": "dark",
         "colors": {
-          "bg": "#fff7ec",
-          "surface": "#ffffff",
-          "surfaceElevated": "#ffeed6",
-          "line": "rgba(43, 22, 13, 0.14)",
-          "ink": "#2b160d",
-          "inkMuted": "#6e4d3d",
-          "accent": "#c8281d",
-          "accentHover": "#ad1f15",
-          "accentInk": "#fffaf3",
-          "secondary": "#c98600",
-          "danger": "#b91c1c",
-          "success": "#15803d",
-          "whatsapp": "#15803d",
-          "whatsappInk": "#ffffff",
-          "heroVeil": "rgba(28, 12, 6, 0.9)"
+          "bg": "#110c08",
+          "surface": "#1d140e",
+          "surfaceElevated": "#291c14",
+          "line": "rgba(255, 238, 210, 0.15)",
+          "ink": "#fdf3e3",
+          "inkMuted": "#c2ab91",
+          "accent": "#f0a324",
+          "accentHover": "#f8b646",
+          "accentInk": "#170d04",
+          "secondary": "#e56b3a",
+          "danger": "#f26b5e",
+          "success": "#49bf73",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(17, 12, 8, 0.9)"
         },
         "fonts": {
-          "display": "'Readex Pro', 'Cairo', sans-serif",
+          "display": "'Cairo', system-ui, sans-serif",
           "body": "'Cairo', system-ui, sans-serif",
-          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Readex+Pro:wght@500;600;700&display=swap"
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
         },
         "radius": {
           "card": "12px",
@@ -278,37 +322,125 @@
           "faq"
         ]
       },
-      "light-cafe": {
-        "label": "كافيه هادئ",
-        "layout": "minimal-clean",
-        "mode": "light",
+      "street-bold": {
+        "label": "جريء ليلي · حار",
+        "layout": "street-bold",
+        "mode": "dark",
         "colors": {
-          "bg": "#f8f4ee",
-          "surface": "#ffffff",
-          "surfaceElevated": "#efe9df",
-          "line": "rgba(35, 31, 27, 0.12)",
-          "ink": "#231f1b",
-          "inkMuted": "#695f56",
-          "accent": "#4d6150",
-          "accentHover": "#3f5042",
-          "accentInk": "#faf8f4",
-          "secondary": "#9e774e",
-          "danger": "#c24136",
-          "success": "#2e6f46",
-          "whatsapp": "#1d7a42",
-          "whatsappInk": "#ffffff",
-          "heroVeil": "rgba(26, 22, 18, 0.88)"
+          "bg": "#0e0b0a",
+          "surface": "#1a1412",
+          "surfaceElevated": "#261d1a",
+          "line": "#f2c14e",
+          "ink": "#fff8eb",
+          "inkMuted": "#c7b6a3",
+          "accent": "#ff4d2e",
+          "accentHover": "#ff6a4f",
+          "accentInk": "#fffaf7",
+          "secondary": "#ffcb38",
+          "danger": "#ff6659",
+          "success": "#45c46d",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(14, 11, 10, 0.88)"
         },
         "fonts": {
-          "display": "'Readex Pro', 'Tajawal', sans-serif",
-          "body": "'Tajawal', system-ui, sans-serif",
-          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap"
+          "display": "'Cairo', system-ui, sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+        },
+        "radius": {
+          "card": "0px",
+          "button": "0px",
+          "input": "0px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "offers",
+          "menu",
+          "featured",
+          "trust",
+          "reviews",
+          "delivery",
+          "story",
+          "faq"
+        ]
+      },
+      "espresso-lounge": {
+        "label": "لاونج إسبريسو · قهوة",
+        "layout": "minimal-clean",
+        "mode": "dark",
+        "colors": {
+          "bg": "#0e0a08",
+          "surface": "#19120e",
+          "surfaceElevated": "#261b15",
+          "line": "rgba(238, 224, 208, 0.14)",
+          "ink": "#f4ebe1",
+          "inkMuted": "#b9a796",
+          "accent": "#c89666",
+          "accentHover": "#d8ab7e",
+          "accentInk": "#160d07",
+          "secondary": "#e8d4bc",
+          "danger": "#e26a5a",
+          "success": "#4ab772",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(14, 10, 8, 0.9)"
+        },
+        "fonts": {
+          "display": "'Cairo', system-ui, sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
         },
         "radius": {
           "card": "14px",
           "button": "10px",
           "input": "10px",
           "tab": "10px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
+      "gelato-soir": {
+        "label": "سهرة فستق وتوت · حلو",
+        "layout": "editorial",
+        "mode": "dark",
+        "colors": {
+          "bg": "#0a0c12",
+          "surface": "#141824",
+          "surfaceElevated": "#1e2436",
+          "line": "rgba(236, 232, 244, 0.14)",
+          "ink": "#f7f3f7",
+          "inkMuted": "#b3adc0",
+          "accent": "#d68c72",
+          "accentHover": "#e4a088",
+          "accentInk": "#190c08",
+          "secondary": "#7cc6a4",
+          "danger": "#ef6c72",
+          "success": "#4ec992",
+          "whatsapp": "#1fa855",
+          "whatsappInk": "#04180c",
+          "heroVeil": "rgba(10, 12, 18, 0.88)"
+        },
+        "fonts": {
+          "display": "'Cairo', system-ui, sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+        },
+        "radius": {
+          "card": "18px",
+          "button": "9999px",
+          "input": "12px",
+          "tab": "9999px"
         },
         "defaultSections": [
           "hero",
@@ -322,8 +454,52 @@
           "faq"
         ]
       },
+      "light-cafe": {
+        "label": "كافيه نهاري (فاتح)",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#f8f4ee",
+          "surface": "#ffffff",
+          "surfaceElevated": "#efe9df",
+          "line": "rgba(35, 31, 27, 0.12)",
+          "ink": "#231f1b",
+          "inkMuted": "#695f56",
+          "accent": "#6e4228",
+          "accentHover": "#57331e",
+          "accentInk": "#fffaf5",
+          "secondary": "#9e774e",
+          "danger": "#c24136",
+          "success": "#2e6f46",
+          "whatsapp": "#1d7a42",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(26, 22, 18, 0.88)"
+        },
+        "fonts": {
+          "display": "'Cairo', system-ui, sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+        },
+        "radius": {
+          "card": "14px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "10px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
+      },
       "alex-sea": {
-        "label": "بحر إسكندرية",
+        "label": "بحر إسكندرية (فاتح)",
         "layout": "editorial",
         "mode": "light",
         "colors": {
@@ -344,9 +520,9 @@
           "heroVeil": "rgba(10, 29, 44, 0.84)"
         },
         "fonts": {
-          "display": "'Amiri', 'Cairo', serif",
-          "body": "'IBM Plex Sans Arabic', 'Cairo', sans-serif",
-          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+          "display": "'Cairo', system-ui, sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
         },
         "radius": {
           "card": "12px",
@@ -367,7 +543,7 @@
         ]
       },
       "alex-retro": {
-        "label": "كورنيش زمان",
+        "label": "كورنيش زمان (فاتح)",
         "layout": "minimal-clean",
         "mode": "light",
         "colors": {
@@ -388,9 +564,9 @@
           "heroVeil": "rgba(28, 58, 50, 0.78)"
         },
         "fonts": {
-          "display": "'Amiri', 'Cairo', serif",
-          "body": "'Cairo', 'IBM Plex Sans Arabic', sans-serif",
-          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;500;600;700;800&display=swap"
+          "display": "'Cairo', system-ui, sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
         },
         "radius": {
           "card": "16px",
@@ -407,6 +583,50 @@
           "trust",
           "reviews",
           "delivery",
+          "faq"
+        ]
+      },
+      "minimal-clean": {
+        "label": "مينيمال فاخر (فاتح)",
+        "layout": "minimal-clean",
+        "mode": "light",
+        "colors": {
+          "bg": "#faf9f7",
+          "surface": "#ffffff",
+          "surfaceElevated": "#f1efeb",
+          "line": "rgba(24, 24, 22, 0.12)",
+          "ink": "#181816",
+          "inkMuted": "#66645e",
+          "accent": "#181816",
+          "accentHover": "#32322d",
+          "accentInk": "#faf9f7",
+          "secondary": "#8b7355",
+          "danger": "#b42318",
+          "success": "#1f6a3d",
+          "whatsapp": "#1f7a44",
+          "whatsappInk": "#ffffff",
+          "heroVeil": "rgba(24, 24, 22, 0.78)"
+        },
+        "fonts": {
+          "display": "'Cairo', system-ui, sans-serif",
+          "body": "'Cairo', system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+        },
+        "radius": {
+          "card": "2px",
+          "button": "2px",
+          "input": "2px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "delivery",
+          "reviews",
           "faq"
         ]
       }

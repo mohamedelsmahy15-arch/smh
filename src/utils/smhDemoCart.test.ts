@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  getBrandMonogram,
+  filterDemoMenuItems,
+  formatLiveClock,
   getDemoItemsForCategory,
   getDemoItemsForSubTab,
+  getSearchableItemsForSelection,
+  getSearchableItemsForSession,
   getSpecialtiesForVenueMode,
+  toggleSpecialtySelection,
 } from '../data/smhDemoMenuData';
 import {
   addItemToDemoCart,
@@ -81,51 +85,99 @@ test('buildDemoWhatsAppOrderPreview includes brand, items, unit prices, total, a
   assert.match(msgEn, /no real order was sent/i);
 });
 
-test('new pizza and crispy specialties and combined cafe mode work correctly', () => {
+test('all 8 Alexandria specialties including burger and crepe/shawarma load cleanly', () => {
   const restSpecs = getSpecialtiesForVenueMode('restaurant').map((s) => s.key);
-  assert.deepEqual(restSpecs, ['waqid', 'pizza', 'crispy', 'seafood']);
+  assert.deepEqual(restSpecs, ['waqid', 'burger', 'crepe', 'pizza', 'crispy', 'seafood']);
 
   const cafeSpecs = getSpecialtiesForVenueMode('cafe').map((s) => s.key);
   assert.deepEqual(cafeSpecs, ['cafe', 'gelato']);
 
-  const pizzaItems = getDemoItemsForCategory('pizza');
-  const crispyItems = getDemoItemsForCategory('crispy');
-  assert.ok(pizzaItems.length >= 3);
-  assert.ok(crispyItems.length >= 3);
+  assert.ok(getDemoItemsForCategory('burger').length >= 3);
+  assert.ok(getDemoItemsForCategory('crepe').length >= 3);
+  assert.ok(getDemoItemsForCategory('pizza').length >= 3);
+  assert.ok(getDemoItemsForCategory('crispy').length >= 3);
 
-  const comboCafeItems = getDemoItemsForSubTab('pizza', 'cafe', 'both');
+  const comboCafeItems = getDemoItemsForSubTab('burger', 'cafe', 'both');
   assert.ok(comboCafeItems.length >= 2);
   assert.equal(comboCafeItems[0].category, 'cafe');
 
-  const restaurantOnlyCafeTab = getDemoItemsForSubTab('pizza', 'cafe', 'restaurant');
+  const restaurantOnlyCafeTab = getDemoItemsForSubTab('burger', 'cafe', 'restaurant');
   assert.equal(restaurantOnlyCafeTab.length, 0);
 });
 
-test('brand monogram and agency inquiry builder produce clean localized outputs', () => {
-  assert.equal(getBrandMonogram('مطعم النيل'), 'ن');
-  assert.equal(getBrandMonogram('فرن نابولي إسكندرية'), 'ن');
-  assert.equal(getBrandMonogram('Napoli Oven'), 'NO');
-  assert.equal(getBrandMonogram(''), 'SM');
+test('in-phone search works across combined restaurant+cafe menu and normalizes Arabic characters', () => {
+  const comboPool = getSearchableItemsForSession('burger', 'both');
+  assert.ok(comboPool.some((i) => i.category === 'burger'));
+  assert.ok(comboPool.some((i) => i.category === 'cafe'));
+
+  // Alef/hamza normalization: "ايس" matches "آيس سبانش لاتيه"
+  const latteHits = filterDemoMenuItems(comboPool, 'ايس');
+  assert.equal(latteHits.length, 1);
+  assert.equal(latteHits[0].id, 'cafe-spanish-latte');
+
+  // Teh marbuta normalization: "جبنه" or "مشروم"
+  const mushroomHits = filterDemoMenuItems(comboPool, 'مشروم');
+  assert.equal(mushroomHits.length, 1);
+  assert.equal(mushroomHits[0].id, 'burger-truffle');
+
+  // English search
+  const smashHits = filterDemoMenuItems(comboPool, 'smash');
+  assert.equal(smashHits.length, 1);
+
+  // Empty query returns full list
+  assert.equal(filterDemoMenuItems(comboPool, '   ').length, comboPool.length);
+
+  // Non-matching query returns empty array
+  assert.equal(filterDemoMenuItems(comboPool, 'xyz999').length, 0);
+});
+
+test('live clock formatter and agency inquiry builder work accurately', () => {
+  assert.equal(formatLiveClock(new Date('2026-12-26T00:05:00')), '12:05');
+  assert.equal(formatLiveClock(new Date('2026-12-26T15:30:00')), '3:30');
+  assert.equal(formatLiveClock(new Date('2026-12-26T09:08:00')), '9:08');
 
   const inquiryAr = buildAgencyInquiryFromDemo({
-    brandName: 'فرن نابولي',
+    brandName: 'سماش هاوس',
     venueMode: 'both',
-    specialtyLabel: 'بيتزا',
+    specialtyLabel: 'برجر',
+    specialtyLabels: ['برجر', 'بيتزا'],
     lang: 'ar',
   });
-  assert.match(inquiryAr, /فرن نابولي/);
+  assert.match(inquiryAr, /سماش هاوس/);
   assert.match(inquiryAr, /مطعم وكافيه/);
-  assert.match(inquiryAr, /بيتزا/);
+  assert.match(inquiryAr, /برجر \+ بيتزا/);
+});
 
-  const inquiryEn = buildAgencyInquiryFromDemo({
-    brandName: 'Crunchy Bite',
-    venueMode: 'restaurant',
-    specialtyLabel: 'Crispy Chicken',
-    lang: 'en',
-  });
-  assert.match(inquiryEn, /Crunchy Bite/);
-  assert.match(inquiryEn, /Restaurant/);
-  assert.match(inquiryEn, /Crispy Chicken/);
+test('multi-select specialty toggle enforces max 3, keeps at least 1, and merges search pool', () => {
+  // Never drops below 1 selection
+  const single = toggleSpecialtySelection(['waqid'], 'waqid');
+  assert.deepEqual(single.next, ['waqid']);
+  assert.equal(single.hitLimit, false);
+
+  // Add second and third
+  const two = toggleSpecialtySelection(['waqid'], 'pizza');
+  assert.deepEqual(two.next, ['waqid', 'pizza']);
+  const three = toggleSpecialtySelection(two.next, 'burger');
+  assert.deepEqual(three.next, ['waqid', 'pizza', 'burger']);
+  assert.equal(three.hitLimit, false);
+
+  // Fourth is blocked cleanly with hitLimit = true
+  const fourth = toggleSpecialtySelection(three.next, 'crepe');
+  assert.deepEqual(fourth.next, ['waqid', 'pizza', 'burger']);
+  assert.equal(fourth.hitLimit, true);
+
+  // Removing one works cleanly
+  const removed = toggleSpecialtySelection(three.next, 'pizza');
+  assert.deepEqual(removed.next, ['waqid', 'burger']);
+
+  // Combined search pool includes all selected specialties + cafe corner when mode is both
+  const multiPool = getSearchableItemsForSelection(['burger', 'pizza'], 'both');
+  assert.ok(multiPool.some((i) => i.category === 'burger'));
+  assert.ok(multiPool.some((i) => i.category === 'pizza'));
+  assert.ok(multiPool.some((i) => i.category === 'cafe'));
+  assert.equal(filterDemoMenuItems(multiPool, 'بيبروني').length, 1);
+  assert.equal(filterDemoMenuItems(multiPool, 'سماش').length, 1);
+  assert.equal(filterDemoMenuItems(multiPool, 'لاتيه').length, 1);
 });
 
 test('empty cart preview shows helpful prompt and price formatting respects language', () => {
@@ -134,3 +186,71 @@ test('empty cart preview shows helpful prompt and price formatting respects lang
   assert.equal(formatDemoPrice(340, 'ar'), '340 ج.م');
   assert.equal(formatDemoPrice(340, 'en'), '340 EGP');
 });
+
+test('smart upsells match cart specialty, never mix savory with cafe, and free delivery bar unlocks cleanly', async () => {
+  const {
+    DEFAULT_HERO_SPECIALTY,
+    DEMO_FREE_DELIVERY_THRESHOLD,
+    DEMO_MENU_ITEMS,
+    getSmartUpsellsForCart,
+  } = await import('../data/smhDemoMenuData');
+  const { getDemoFreeDeliveryProgress } = await import('./smhDemoCart');
+
+  assert.equal(DEFAULT_HERO_SPECIALTY, 'seafood');
+  assert.equal(DEMO_FREE_DELIVERY_THRESHOLD, 350);
+
+  // Every specialty has at least 5 balanced items
+  for (const key of ['waqid', 'burger', 'crepe', 'pizza', 'crispy', 'seafood', 'cafe', 'gelato'] as const) {
+    assert.ok(getDemoItemsForCategory(key).length >= 5, `${key} should have >= 5 items`);
+  }
+
+  // Lamb chops and Arabic shawarma meal are main dishes, never side upsells
+  assert.equal(DEMO_MENU_ITEMS.find((i) => i.id === 'waqid-chops')?.subTab, 'main');
+  assert.equal(DEMO_MENU_ITEMS.find((i) => i.id === 'crepe-arabic-meal')?.subTab, 'main');
+
+  // "both" venue mode allows selecting gelato too
+  const bothSpecs = getSpecialtiesForVenueMode('both').map((s) => s.key);
+  assert.ok(bothSpecs.includes('gelato'));
+  assert.ok(bothSpecs.includes('seafood'));
+
+  // Seafood cart suggests tahina/cola/rice — never lamb chops or coffee
+  const seafoodUpsells = getSmartUpsellsForCart(['seafood-sea-bass'], ['seafood'], 3);
+  assert.ok(seafoodUpsells.some((i) => i.id === 'seafood-tahina' || i.id === 'seafood-cola'));
+  assert.ok(!seafoodUpsells.some((i) => i.id === 'waqid-chops'));
+
+  // Burger cart suggests ketchup dips & cola & fries
+  const burgerUpsells = getSmartUpsellsForCart(['burger-smash'], ['burger'], 3);
+  assert.ok(burgerUpsells.some((i) => i.id === 'burger-dips'));
+  assert.ok(burgerUpsells.some((i) => i.id === 'burger-cola'));
+
+  // Pure cafe cart never suggests savory dips or cola
+  const cafeUpsells = getSmartUpsellsForCart(['cafe-spanish-latte'], ['cafe', 'waqid'], 3);
+  assert.ok(cafeUpsells.every((i) => i.category === 'cafe'));
+
+  // Free delivery progress bar math + WhatsApp line
+  const before = getDemoFreeDeliveryProgress(290, 350);
+  assert.equal(before.unlocked, false);
+  assert.equal(before.remaining, 60);
+  assert.equal(before.progressPct, 83);
+
+  const after = getDemoFreeDeliveryProgress(360, 350);
+  assert.equal(after.unlocked, true);
+  assert.equal(after.remaining, 0);
+  assert.equal(after.progressPct, 100);
+
+  const seaBass = DEMO_MENU_ITEMS.find((i) => i.id === 'seafood-sea-bass')!;
+  const tahina = DEMO_MENU_ITEMS.find((i) => i.id === 'seafood-tahina')!;
+  const cola = DEMO_MENU_ITEMS.find((i) => i.id === 'seafood-cola')!;
+  let cart = addItemToDemoCart([], seaBass);
+  cart = addItemToDemoCart(cart, tahina);
+  cart = addItemToDemoCart(cart, cola);
+  const waUnlocked = buildDemoWhatsAppOrderPreview({
+    brandName: 'مرسى بحري',
+    cart,
+    lang: 'ar',
+    orderType: 'delivery',
+    freeDeliveryThreshold: 350,
+  });
+  assert.match(waUnlocked, /التوصيل: مجاني/);
+});
+

@@ -17,10 +17,12 @@ import type { AppConfig, TemplateLayout } from '../types';
 import { buildWhatsAppUrl } from '../../js/whatsapp.js';
 import { LiveBeacon, ScrollProgressBar } from './LuxuryMotion';
 import { scrollToTarget } from '../utils/navigation';
+import { BrandLogoMark } from './BrandLogoMark';
 
 interface HeaderProps {
   config: AppConfig;
   layout?: TemplateLayout;
+  backdropMode?: 'dark' | 'light';
   itemCount: number;
   isOpen: boolean;
   activeSection: string;
@@ -33,6 +35,7 @@ interface HeaderProps {
 export function Header({
   config,
   layout = 'editorial',
+  backdropMode = 'dark',
   itemCount,
   isOpen,
   activeSection,
@@ -148,13 +151,28 @@ export function Header({
               e.preventDefault();
               handleJump('top');
             }}
-            className="tactile inline-flex shrink-0 items-center gap-2 whitespace-nowrap hover:opacity-85"
+            className="tactile inline-flex min-w-0 items-center gap-2 sm:gap-2.5 whitespace-nowrap hover:opacity-90"
             style={{ color: 'var(--t-ink)' }}
           >
-            <span className="font-display text-xl font-bold tracking-normal sm:text-2xl">
+            {business.logo && (
+              <BrandLogoMark
+                src={business.logo}
+                alt={business.name}
+                surface={business.logoSurface}
+                backdropMode={backdropMode}
+                size="header"
+                variant={isStreet ? 'street' : 'default'}
+                dataTestId="preview-header-logo"
+              />
+            )}
+            <span
+              className={`font-display truncate font-bold tracking-normal ${
+                business.logo ? 'text-base sm:text-lg max-w-[140px] sm:max-w-[230px]' : 'text-lg sm:text-2xl max-w-[180px] sm:max-w-none'
+              }`}
+            >
               {business.name}
             </span>
-            <span className="hidden sm:inline-flex" title={isOpen ? ui.openNow : ui.closedNow}>
+            <span className="hidden shrink-0 sm:inline-flex" title={isOpen ? ui.openNow : ui.closedNow}>
               <LiveBeacon isOpen={isOpen} />
             </span>
           </a>

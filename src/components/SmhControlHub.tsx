@@ -3,6 +3,7 @@ import {
   AlertCircle,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   Download,
   ExternalLink,
@@ -20,6 +21,7 @@ import {
   Save,
   Search,
   Settings2,
+  Shuffle,
   Sparkles,
   Store,
   Trash2,
@@ -34,6 +36,13 @@ import {
   type SampleKey,
   type SmhCatalogGroup,
 } from '../config/smhCatalog';
+import {
+  SMH_STYLE_FILTER_TABS,
+  filterOrderedPresetsByMood,
+  getNextSmartPresetKey,
+  orderPresetEntries,
+  type SmhStyleFilter,
+} from '../config/smhStyleMeta';
 import {
   addMerchantItem,
   applyMerchantBusinessPatch,
@@ -50,6 +59,7 @@ import {
 import { buildChallengeShareUrl, getChallengeVocabulary } from '../../js/challenge.js';
 import { copyTextSafely } from '../../js/whatsapp.js';
 import { compressImageFileToDataUrl } from '../utils/imageUpload';
+import { BrandLogoMark } from './BrandLogoMark';
 
 export type SmhHubRole = 'agency' | 'merchant';
 export type SmhHubTab = 'showcase' | 'overview' | 'brand' | 'menu' | 'qr';
@@ -74,6 +84,9 @@ interface SmhControlHubProps {
   onQrAction?: () => void;
   onStartChallenge?: () => void;
   onRequestProject?: () => void;
+  specialties?: string[];
+  venue?: string;
+  brand?: string | null;
 }
 
 const FILTER_TABS: Array<{ key: SmhCatalogGroup; label: string }> = [
@@ -103,6 +116,9 @@ export function SmhControlHub({
   onQrAction,
   onStartChallenge,
   onRequestProject,
+  specialties = [],
+  venue,
+  brand,
 }: SmhControlHubProps) {
   const [role, setRole] = useState<SmhHubRole>(initialRole);
   const [tab, setTab] = useState<SmhHubTab>(
@@ -122,11 +138,13 @@ export function SmhControlHub({
   const [feedback, setFeedback] = useState<{ text: string; tone: 'ok' | 'warn' | 'err' } | null>(
     null
   );
+  const [styleFilter, setStyleFilter] = useState<SmhStyleFilter>('recommended');
 
-  // Menu editor filters + add item form
+  // Menu editor filters + collapsible add item form
   const [menuQuery, setMenuQuery] = useState('');
   const [menuCatFilter, setMenuCatFilter] = useState<string>('all');
   const [missingPhotoOnly, setMissingPhotoOnly] = useState(false);
+  const [showAddItemForm, setShowAddItemForm] = useState(false);
   const [newName, setNewName] = useState('');
   const [newPrice, setNewPrice] = useState('');
   const [newCat, setNewCat] = useState(config.menu.categories[0]?.id || '');
@@ -141,6 +159,7 @@ export function SmhControlHub({
   const [useBrandColor, setUseBrandColor] = useState(true);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [copiedQrUrl, setCopiedQrUrl] = useState(false);
+  const [showAdvancedBackup, setShowAdvancedBackup] = useState(false);
 
   // Config JSON Import state
   const importInputRef = useRef<HTMLInputElement | null>(null);
@@ -167,6 +186,8 @@ export function SmhControlHub({
     setDirty(false);
     setNewCat(config.menu.categories[0]?.id || '');
     setMenuCatFilter('all');
+    setShowAddItemForm(false);
+    setShowAdvancedBackup(false);
     setImportPreview(null);
     setImportErrors([]);
     setTableLabel(getChallengeVocabulary(config.business.businessType, config.business.mode).qrDefaultLabel);
@@ -192,8 +213,26 @@ export function SmhControlHub({
       : 'https://smh-digital.example.com/';
 
   const draftThemeKey = draft.theme?.preset || activePreset;
+  const draftPresetObj = draft.theme?.presets?.[draftThemeKey];
+  const draftBackdropMode: 'dark' | 'light' =
+    draftPresetObj?.mode === 'light' ? 'light' : 'dark';
   const stats = useMemo(() => computeMerchantStats(draft), [draft]);
-  const presetKeys = Object.keys(draft.theme?.presets || {});
+  const orderedPresets = useMemo(
+    () =>
+      orderPresetEntries(
+        Object.entries(draft.theme?.presets || {}),
+        draft.business.businessType
+      ),
+    [draft.theme?.presets, draft.business.businessType]
+  );
+  const filteredPresets = useMemo(
+    () => filterOrderedPresetsByMood(orderedPresets, styleFilter),
+    [orderedPresets, styleFilter]
+  );
+  const nextSmartPresetKey = getNextSmartPresetKey(
+    draftThemeKey,
+    filteredPresets.length > 1 ? filteredPresets : orderedPresets
+  );
   const isBooking = draft.business.mode === 'booking';
   const nicheVocab = useMemo(
     () => getChallengeVocabulary(draft.business.businessType, draft.business.mode),
@@ -205,10 +244,13 @@ export function SmhControlHub({
       buildQrTargetUrl(baseUrl, {
         demo: activeSample,
         theme: draftThemeKey,
+        specialties: specialties.length > 0 ? specialties : undefined,
+        venue: specialties.length > 0 ? venue : undefined,
+        brand: brand || undefined,
         table: qrSource === 'qr_table' ? tableNumber.trim() : '',
         source: qrSource,
       }),
-    [baseUrl, activeSample, draftThemeKey, qrSource, tableNumber]
+    [baseUrl, activeSample, draftThemeKey, specialties, venue, brand, qrSource, tableNumber]
   );
 
   useEffect(() => {
@@ -481,6 +523,7 @@ export function SmhControlHub({
     setNewPrice('');
     setNewDesc('');
     setNewImage('');
+    setShowAddItemForm(false);
     notify('اتضاف الصنف للمسودة — اضغط «حفظ وتطبيق» عشان يظهر للعملاء', 'ok');
   };
 
@@ -519,14 +562,14 @@ export function SmhControlHub({
           { key: 'overview', label: 'ملخص نشاطي', shortLabel: 'ملخصي', desc: `حالة ${nicheVocab.menuShort} والخطوات`, icon: Home },
           { key: 'brand', label: 'النشاط والمظهر', shortLabel: 'المظهر', desc: 'الاسم والصور والألوان', icon: Store },
           { key: 'menu', label: `${nicheVocab.menuShort} والصور`, shortLabel: nicheVocab.menuShort, desc: nicheVocab.menuNavDesc, icon: Settings2 },
-          { key: 'qr', label: 'QR والاستيراد', shortLabel: 'QR', desc: nicheVocab.qrNavDesc, icon: QrCode },
+          { key: 'qr', label: 'كود QR', shortLabel: 'QR', desc: nicheVocab.qrNavDesc, icon: QrCode },
         ]
       : [
           { key: 'showcase', label: 'معرض المنتجات', shortLabel: 'المعرض', desc: '6 نماذج جاهزة للعرض', icon: Layers },
           { key: 'overview', label: 'ملخص النشاط', shortLabel: 'ملخص', desc: 'نظرة سريعة على النشاط', icon: Home },
           { key: 'brand', label: 'النشاط والمظهر', shortLabel: 'المظهر', desc: 'بيانات وصور الواجهة', icon: Store },
           { key: 'menu', label: `${nicheVocab.menuShort} والصور`, shortLabel: nicheVocab.menuShort, desc: nicheVocab.menuNavDesc, icon: Settings2 },
-          { key: 'qr', label: 'QR والاستيراد', shortLabel: 'QR', desc: 'توليد QR واستيراد JSON', icon: QrCode },
+          { key: 'qr', label: 'QR والنسخة الاحتياطية', shortLabel: 'QR', desc: 'توليد QR والنسخ الاحتياطي', icon: QrCode },
         ];
 
   const resolveImageSrc = (src?: string) => {
@@ -537,7 +580,11 @@ export function SmhControlHub({
   };
 
   const heroSrc = resolveImageSrc(draft.hero.image);
-  const storeShareUrl = buildDemoShareUrl(baseUrl, activeSample, draftThemeKey);
+  const storeShareUrl = buildDemoShareUrl(baseUrl, activeSample, draftThemeKey, {
+    specialties: specialties.length > 0 ? specialties : undefined,
+    venue: specialties.length > 0 ? venue : undefined,
+    brand: brand || undefined,
+  });
   const merchantHubShareUrl = buildMerchantHubUrl(baseUrl, activeSample, 'merchant');
 
   return (
@@ -595,11 +642,7 @@ export function SmhControlHub({
       <header className="flex min-h-[64px] shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-[#0b1220] px-4 py-2 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-black tracking-tight ${
-              role === 'merchant'
-                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                : 'border-amber-500/40 bg-amber-500/15 text-amber-400'
-            }`}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#e2c278]/35 bg-[#e2c278]/12 font-black tracking-tight text-[#e2c278]"
           >
             {role === 'merchant' ? (
               <Store className="h-5 w-5" aria-hidden="true" />
@@ -664,9 +707,9 @@ export function SmhControlHub({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 text-xs font-bold text-white transition hover:border-amber-500/60 hover:bg-slate-800 sm:text-sm whitespace-nowrap"
+            className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 text-xs font-bold text-white transition hover:border-[#e2c278]/50 hover:bg-slate-800 sm:text-sm whitespace-nowrap"
           >
-            <Eye className="h-4 w-4 text-amber-400" aria-hidden="true" />
+            <Eye className="h-4 w-4 text-[#e2c278]" aria-hidden="true" />
             <span>{role === 'merchant' ? 'شوف محلك الآن' : 'عرض الموقع'}</span>
             <X className="h-4 w-4 text-slate-400" aria-hidden="true" />
           </button>
@@ -715,9 +758,7 @@ export function SmhControlHub({
               const Icon = item.icon;
               const active = tab === item.key;
               const accentClass =
-                role === 'merchant'
-                  ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
-                  : 'border-amber-500/50 bg-amber-500/15 text-amber-300';
+                'border-[#e2c278]/45 bg-[#e2c278]/12 text-[#f3dfb0]';
               return (
                 <button
                   key={item.key}
@@ -731,11 +772,7 @@ export function SmhControlHub({
                 >
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      active
-                        ? role === 'merchant'
-                          ? 'text-emerald-400'
-                          : 'text-amber-400'
-                        : 'text-slate-400'
+                      active ? 'text-[#e2c278]' : 'text-slate-400'
                     }`}
                     aria-hidden="true"
                   />
@@ -816,7 +853,7 @@ export function SmhControlHub({
         {/* Scrollable Content */}
         <div
           className={`min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 ${
-            challengeActive ? 'pb-56 sm:pb-52' : ''
+            challengeActive ? 'pb-24 sm:pb-24' : ''
           }`}
         >
           <div className="mx-auto max-w-6xl space-y-6">
@@ -843,16 +880,16 @@ export function SmhControlHub({
 
             {/* Persistent Unsaved Changes Bar */}
             {dirty && (tab === 'brand' || tab === 'menu' || tab === 'overview') && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-amber-200 sm:text-sm">
-                  <Sparkles className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e2c278]/40 bg-[#e2c278]/10 px-4 py-3">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#f3dfb0] sm:text-sm">
+                  <Sparkles className="h-4 w-4 shrink-0 text-[#e2c278]" aria-hidden="true" />
                   <span>عندك تعديلات لسه ما اتحفظتش — اضغط حفظ عشان تظهر في موقعك فوراً</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleSaveDraft}
-                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl bg-amber-500 px-4 text-xs font-bold text-slate-950 hover:bg-amber-400 whitespace-nowrap"
+                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#e2c278] px-4 text-xs font-bold text-[#111214] hover:bg-[#ecd08b] whitespace-nowrap"
                   >
                     <Save className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>حفظ وتطبيق</span>
@@ -929,7 +966,7 @@ export function SmhControlHub({
                       value={catalogQuery}
                       onChange={(e) => setCatalogQuery(e.target.value)}
                       placeholder="ابحث عن نموذج أو نشاط..."
-                      className="min-h-[42px] w-full rounded-xl border border-slate-700 bg-[#1e293b] pr-10 pl-4 text-sm text-white placeholder-slate-400 outline-none focus:border-amber-500"
+                      className="min-h-[42px] w-full rounded-xl border border-slate-700 bg-[#1e293b] pr-10 pl-4 text-sm text-white placeholder-slate-400 outline-none focus:border-[#e2c278]"
                     />
                   </div>
                 </div>
@@ -1113,10 +1150,21 @@ export function SmhControlHub({
                           </span>
                           <span className="text-xs text-slate-400">{draft.business.city}</span>
                         </div>
-                        <h2 className="mt-2 text-2xl font-black text-white">
-                          {draft.business.name}
-                        </h2>
-                        <p className="mt-1 text-sm text-slate-300">
+                        <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                          {draft.business.logo && (
+                            <BrandLogoMark
+                              src={draft.business.logo}
+                              alt={draft.business.name}
+                              surface={draft.business.logoSurface}
+                              backdropMode="dark"
+                              size="header"
+                            />
+                          )}
+                          <h2 className="text-2xl font-black text-white">
+                            {draft.business.name}
+                          </h2>
+                        </div>
+                        <p className="mt-1.5 text-sm text-slate-300">
                           {draft.hero.headline}
                         </p>
                         <p className="mt-2 text-xs text-slate-400">
@@ -1132,7 +1180,7 @@ export function SmhControlHub({
                         <button
                           type="button"
                           onClick={onClose}
-                          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-amber-500 px-5 text-sm font-bold text-slate-950 hover:bg-amber-400 whitespace-nowrap"
+                          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-[#e2c278] px-5 text-sm font-bold text-[#111214] hover:bg-[#ecd08b] whitespace-nowrap"
                         >
                           <Eye className="h-4 w-4" aria-hidden="true" />
                           <span>شوف محلك الآن</span>
@@ -1150,7 +1198,7 @@ export function SmhControlHub({
                           onClick={() =>
                             handleCopy('overview-hub', merchantHubShareUrl)
                           }
-                          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 sm:text-sm whitespace-nowrap"
+                          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-slate-600 bg-slate-800/80 px-4 text-xs font-bold text-slate-200 hover:bg-slate-700 sm:text-sm whitespace-nowrap"
                         >
                           <Copy className="h-4 w-4" aria-hidden="true" />
                           <span>
@@ -1161,9 +1209,9 @@ export function SmhControlHub({
                           <button
                             type="button"
                             onClick={onStartChallenge}
-                            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-amber-400/50 bg-amber-500/15 px-4 text-xs font-bold text-amber-200 hover:bg-amber-500/25 sm:text-sm whitespace-nowrap"
+                            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-[#e2c278]/40 bg-[#e2c278]/10 px-4 text-xs font-bold text-[#f3dfb0] hover:bg-[#e2c278]/18 sm:text-sm whitespace-nowrap"
                           >
-                            <Sparkles className="h-4 w-4" aria-hidden="true" />
+                            <Sparkles className="h-4 w-4 text-[#e2c278]" aria-hidden="true" />
                             <span>ابدأ التحدي التفاعلي</span>
                           </button>
                         )}
@@ -1245,9 +1293,9 @@ export function SmhControlHub({
                     <button
                       type="button"
                       onClick={() => setTab('brand')}
-                      className="cursor-pointer rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-right transition hover:border-amber-500/50"
+                      className="cursor-pointer rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-right transition hover:border-[#e2c278]/50"
                     >
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-xs font-black text-amber-300">
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#e2c278]/18 text-xs font-black text-[#e2c278]">
                         1
                       </span>
                       <p className="mt-2 text-sm font-bold text-white">بيانات محلك والمظهر</p>
@@ -1259,9 +1307,9 @@ export function SmhControlHub({
                     <button
                       type="button"
                       onClick={() => setTab('menu')}
-                      className="cursor-pointer rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-right transition hover:border-amber-500/50"
+                      className="cursor-pointer rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-right transition hover:border-[#e2c278]/50"
                     >
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-xs font-black text-amber-300">
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#e2c278]/18 text-xs font-black text-[#e2c278]">
                         2
                       </span>
                       <p className="mt-2 text-sm font-bold text-white">المنيو والأسعار والصور</p>
@@ -1273,14 +1321,14 @@ export function SmhControlHub({
                     <button
                       type="button"
                       onClick={() => setTab('qr')}
-                      className="cursor-pointer rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-right transition hover:border-amber-500/50"
+                      className="cursor-pointer rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-right transition hover:border-[#e2c278]/50"
                     >
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/20 text-xs font-black text-emerald-300">
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#e2c278]/18 text-xs font-black text-[#e2c278]">
                         3
                       </span>
-                      <p className="mt-2 text-sm font-bold text-white">كود QR واستيراد/حفظ الملف</p>
+                      <p className="mt-2 text-sm font-bold text-white">كود QR جاهز للطباعة</p>
                       <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                        اطبع كارت الطاولة وحمّل نسخة احتياطية من ملف بياناتك أو استورد ملف قديم بسهولة.
+                        اطبع كارت الطاولة وحطّه على الترابيزات عشان الزبون يفتح المنيو ويطلب فوراً.
                       </p>
                     </button>
                   </div>
@@ -1301,43 +1349,194 @@ export function SmhControlHub({
                   <button
                     type="button"
                     onClick={handleSaveDraft}
-                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-amber-500 px-5 text-sm font-bold text-slate-950 hover:bg-amber-400 whitespace-nowrap"
+                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-[#e2c278] px-5 text-sm font-bold text-[#111214] hover:bg-[#ecd08b] whitespace-nowrap"
                   >
                     <Save className="h-4 w-4" aria-hidden="true" />
                     <span>حفظ وتطبيق</span>
                   </button>
                 </div>
 
-                {/* Theme Selector */}
-                {presetKeys.length > 0 && (
-                  <section className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5">
-                    <div className="flex items-center gap-2">
-                      <Palette className="h-4 w-4 text-amber-400" aria-hidden="true" />
-                      <h3 className="text-sm font-bold text-white sm:text-base">ستايل وألوان محلك</h3>
+                {/* Smart Visual Style Studio */}
+                {orderedPresets.length > 0 && (
+                  <section
+                    data-testid="hub-style-studio"
+                    className="rounded-2xl border border-slate-700/80 bg-[#152036] p-4 sm:p-5"
+                  >
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-start gap-2.5">
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#e2c278]/35 bg-[#e2c278]/12 text-[#e2c278]">
+                          <Palette className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <div>
+                          <h3 className="text-sm font-bold text-white sm:text-base">
+                            استوديو الستايل والألوان الذكي
+                          </h3>
+                          <p className="mt-0.5 text-xs text-slate-400">
+                            مرتّبة تلقائياً حسب نشاط «{draft.business.businessType}» — أي ضغطة بتغيّر شكل موقعك فوراً.
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTheme(nextSmartPresetKey)}
+                        data-testid="hub-next-style-btn"
+                        className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#e2c278]/40 bg-[#e2c278]/12 px-3.5 text-xs font-bold text-[#f3dfb0] transition hover:bg-[#e2c278]/20 whitespace-nowrap"
+                      >
+                        <Shuffle className="h-3.5 w-3.5 text-[#e2c278]" aria-hidden="true" />
+                        <span>جرّب الستايل الذكي التالي</span>
+                      </button>
                     </div>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {presetKeys.map((key) => {
-                        const preset = draft.theme.presets[key];
+
+                    {/* Logo Integration Live Preview Banner (shown when a logo is uploaded) */}
+                    {draft.business.logo && (
+                      <div
+                        className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5"
+                        style={{
+                          backgroundColor: draftPresetObj?.colors?.bg || '#0b0e14',
+                          borderColor: draftPresetObj?.colors?.line || 'rgba(255,255,255,0.12)',
+                        }}
+                      >
+                        <div className="flex items-center gap-3">
+                          <BrandLogoMark
+                            src={draft.business.logo}
+                            alt={draft.business.name}
+                            surface={draft.business.logoSurface}
+                            backdropMode={draftBackdropMode}
+                            size="hub"
+                          />
+                          <div>
+                            <p
+                              className="text-xs font-bold sm:text-sm"
+                              style={{ color: draftPresetObj?.colors?.ink || '#f6f1ec' }}
+                            >
+                              شكل لوجو «{draft.business.name}» على الستايل الحالي
+                            </p>
+                            <p
+                              className="mt-0.5 text-[11px]"
+                              style={{ color: draftPresetObj?.colors?.inkMuted || '#bfb2a8' }}
+                            >
+                              {draft.business.logoSurface === 'transparent'
+                                ? 'لوجو شفاف — مدمج بدون أي إطار'
+                                : draft.business.logoSurface === 'dark' && draftBackdropMode === 'dark'
+                                  ? 'خلفية داكنة — دمج سلس مع التصميم بدون مربع'
+                                  : draft.business.logoSurface === 'light' && draftBackdropMode === 'light'
+                                    ? 'خلفية فاتحة — دمج سلس مع التصميم'
+                                    : 'تم وضع برواز أنيق يحافظ على وضوح ألوان اللوجو'}
+                            </p>
+                          </div>
+                        </div>
+                        <span
+                          className="rounded-lg px-2.5 py-1 text-[11px] font-bold"
+                          style={{
+                            backgroundColor: draftPresetObj?.colors?.accent || '#e2c278',
+                            color: draftPresetObj?.colors?.accentInk || '#111214',
+                          }}
+                        >
+                          اللون الأساسي
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Smart Mood Filter Tabs */}
+                    <div className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto pb-1">
+                      {SMH_STYLE_FILTER_TABS.map((f) => {
+                        const active = styleFilter === f.key;
+                        const count =
+                          f.key === 'all'
+                            ? orderedPresets.length
+                            : f.key === 'recommended'
+                              ? orderedPresets.filter((p) => p.recommended).length
+                              : orderedPresets.filter((p) => p.mood === f.key).length;
+                        return (
+                          <button
+                            key={f.key}
+                            type="button"
+                            onClick={() => setStyleFilter(f.key)}
+                            className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition whitespace-nowrap ${
+                              active
+                                ? 'border-[#e2c278]/55 bg-[#e2c278]/16 text-[#f3dfb0]'
+                                : 'border-slate-700/80 bg-slate-900/50 text-slate-300 hover:border-slate-500 hover:text-white'
+                            }`}
+                          >
+                            <span>{f.label}</span>
+                            <span className="rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
+                              {count}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Visual Swatch Mockup Cards Grid */}
+                    <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+                      {filteredPresets.map(({ key, value: preset, recommended, shortTitle, shortUse, mood }) => {
                         const active = draftThemeKey === key;
+                        const c = preset?.colors;
                         return (
                           <button
                             key={key}
                             type="button"
                             onClick={() => handleSelectTheme(key)}
-                            className={`inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border px-4 text-xs font-bold transition whitespace-nowrap ${
+                            data-testid={`hub-style-card-${key}`}
+                            className={`group flex cursor-pointer flex-col overflow-hidden rounded-xl border text-right transition ${
                               active
-                                ? 'border-amber-500 bg-amber-500 text-slate-950'
-                                : 'border-slate-700 bg-slate-900/70 text-slate-200 hover:border-slate-500'
+                                ? 'border-[#e2c278] bg-slate-900/90 ring-1 ring-[#e2c278]/45'
+                                : 'border-slate-700/80 bg-slate-900/55 hover:border-slate-500 hover:bg-slate-900/85'
                             }`}
                           >
-                            <span
-                              className={`h-3 w-3 rounded-full border ${
-                                active ? 'border-slate-950/35' : 'border-white/25'
-                              }`}
-                              style={{ backgroundColor: preset?.colors?.accent || '#f59e0b' }}
+                            {/* Live Mini Site Swatch */}
+                            <div
+                              className="relative flex h-14 w-full flex-col justify-between p-2.5"
+                              style={{ backgroundColor: c?.bg || '#0d1016' }}
                               aria-hidden="true"
-                            />
-                            <span>{preset?.label || key}</span>
+                            >
+                              <div className="flex items-center justify-between gap-1">
+                                <span
+                                  className="h-1.5 w-10 rounded-full"
+                                  style={{ backgroundColor: c?.ink || '#fff', opacity: 0.85 }}
+                                />
+                                <span
+                                  className="h-3 w-3 rounded-full border border-white/25"
+                                  style={{ backgroundColor: c?.accent || '#e2c278' }}
+                                />
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  className="h-4 flex-1 rounded-md border border-white/10"
+                                  style={{ backgroundColor: c?.surface || '#191d24' }}
+                                />
+                                <span
+                                  className="h-4 w-10 rounded-md"
+                                  style={{ backgroundColor: c?.accent || '#e2c278' }}
+                                />
+                              </div>
+                              {active && (
+                                <span className="absolute top-1.5 left-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#e2c278] text-[#111214]">
+                                  <Check className="h-2.5 w-2.5 stroke-[3]" />
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex flex-1 flex-col gap-1 p-2.5">
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="truncate text-xs font-bold text-white">
+                                  {shortTitle}
+                                </span>
+                                {recommended ? (
+                                  <span className="shrink-0 rounded bg-[#e2c278]/18 px-1.5 py-0.5 text-[9.5px] font-bold text-[#f3dfb0]">
+                                    {key === 'brand-auto' ? 'لوجوك' : 'مقترح'}
+                                  </span>
+                                ) : (
+                                  <span className="shrink-0 text-[9.5px] font-medium text-slate-500">
+                                    {mood === 'light' ? 'فاتح' : 'داكن'}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="truncate text-[10.5px] text-slate-400">
+                                {shortUse || preset?.label || key}
+                              </p>
+                            </div>
                           </button>
                         );
                       })}
@@ -1369,7 +1568,7 @@ export function SmhControlHub({
                           type="button"
                           disabled={uploadingTarget === 'hero'}
                           onClick={() => heroUploadRef.current?.click()}
-                          className="inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-amber-500/15 border border-amber-500/50 px-3 text-xs font-bold text-amber-300 hover:bg-amber-500/25 disabled:opacity-60 whitespace-nowrap"
+                          className="inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#e2c278]/45 bg-[#e2c278]/12 px-3 text-xs font-bold text-[#f3dfb0] hover:bg-[#e2c278]/20 disabled:opacity-60 whitespace-nowrap"
                         >
                           <Upload className="h-4 w-4" aria-hidden="true" />
                           <span>{uploadingTarget === 'hero' ? 'جاري الضغط...' : 'رفع صورة من جهازك'}</span>
@@ -1401,7 +1600,7 @@ export function SmhControlHub({
                               applyMerchantBusinessPatch(prev, { heroHeadline: e.target.value })
                             )
                           }
-                          className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                          className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-[#e2c278]"
                         />
                       </label>
                       <label className="block">
@@ -1416,7 +1615,7 @@ export function SmhControlHub({
                               applyMerchantBusinessPatch(prev, { heroSubheadline: e.target.value })
                             )
                           }
-                          className="w-full rounded-xl border border-slate-600 bg-slate-900 p-3 text-sm text-white outline-none focus:border-amber-500"
+                          className="w-full rounded-xl border border-slate-600 bg-slate-900 p-3 text-sm text-white outline-none focus:border-[#e2c278]"
                         />
                       </label>
                       <label className="block">
@@ -1437,7 +1636,7 @@ export function SmhControlHub({
                               applyMerchantBusinessPatch(prev, { heroImage: e.target.value })
                             )
                           }
-                          className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-xs text-white placeholder-slate-400 outline-none focus:border-amber-500"
+                          className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-xs text-white placeholder-slate-400 outline-none focus:border-[#e2c278]"
                         />
                       </label>
                     </div>
@@ -1458,7 +1657,7 @@ export function SmhControlHub({
                             applyMerchantBusinessPatch(prev, { name: e.target.value })
                           )
                         }
-                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-[#e2c278]"
                       />
                     </label>
                     <label className="block">
@@ -1474,7 +1673,7 @@ export function SmhControlHub({
                             applyMerchantBusinessPatch(prev, { latinName: e.target.value })
                           )
                         }
-                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-[#e2c278]"
                       />
                     </label>
                     <label className="block">
@@ -1490,7 +1689,7 @@ export function SmhControlHub({
                             applyMerchantBusinessPatch(prev, { whatsapp: e.target.value })
                           )
                         }
-                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white tabular-nums outline-none focus:border-amber-500"
+                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white tabular-nums outline-none focus:border-[#e2c278]"
                       />
                     </label>
                     <label className="block sm:col-span-2">
@@ -1503,7 +1702,7 @@ export function SmhControlHub({
                             applyMerchantBusinessPatch(prev, { branchAddress: e.target.value })
                           )
                         }
-                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-[#e2c278]"
                       />
                     </label>
                     <label className="block">
@@ -1520,7 +1719,7 @@ export function SmhControlHub({
                             })
                           )
                         }
-                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                        className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-[#e2c278]"
                       />
                     </label>
 
@@ -1541,7 +1740,7 @@ export function SmhControlHub({
                                 })
                               )
                             }
-                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white tabular-nums outline-none focus:border-amber-500"
+                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white tabular-nums outline-none focus:border-[#e2c278]"
                           />
                         </label>
                         <label className="block">
@@ -1559,7 +1758,7 @@ export function SmhControlHub({
                                 })
                               )
                             }
-                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white tabular-nums outline-none focus:border-amber-500"
+                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white tabular-nums outline-none focus:border-[#e2c278]"
                           />
                         </label>
                         <label className="block">
@@ -1577,7 +1776,7 @@ export function SmhControlHub({
                                 })
                               )
                             }
-                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white tabular-nums outline-none focus:border-amber-500"
+                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white tabular-nums outline-none focus:border-[#e2c278]"
                           />
                         </label>
                       </>
@@ -1589,111 +1788,131 @@ export function SmhControlHub({
 
             {/* ==================== MENU & PHOTOS TAB ==================== */}
             {tab === 'menu' && (
-              <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-700/80 bg-[#1e293b] p-4">
+              <div className="space-y-4 sm:space-y-5">
+                {/* Calm Single-Focus Toolbar */}
+                <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-700/80 bg-[#1e293b] p-3.5 sm:p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={handleSaveDraft}
-                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-amber-500 px-4 text-xs font-bold text-slate-950 hover:bg-amber-400 sm:text-sm whitespace-nowrap"
+                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-[#e2c278] px-4 text-xs font-bold text-[#111214] transition hover:bg-[#ecd08b] sm:text-sm whitespace-nowrap"
                     >
                       <Save className="h-4 w-4" aria-hidden="true" />
                       <span>حفظ وتطبيق المعاينة</span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => setTab('qr')}
-                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 text-xs font-semibold text-white hover:bg-slate-700 sm:text-sm whitespace-nowrap"
+                      aria-expanded={showAddItemForm || draft.menu.items.length === 0}
+                      onClick={() => setShowAddItemForm((v) => !v)}
+                      className={`inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition sm:text-sm whitespace-nowrap ${
+                        showAddItemForm
+                          ? 'border-[#e2c278]/45 bg-[#e2c278]/12 text-[#f3dfb0]'
+                          : 'border-slate-600 bg-slate-800/90 text-slate-100 hover:border-slate-500 hover:bg-slate-800'
+                      }`}
                     >
-                      <FileJson className="h-4 w-4 text-amber-400" aria-hidden="true" />
-                      <span>استيراد / تحميل ملف المنيو</span>
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      <span>{isBooking ? 'إضافة خدمة جديدة' : 'إضافة صنف جديد'}</span>
                     </button>
                   </div>
-                  <p className="text-xs text-slate-400">
-                    الصور المرفوعة بتتضغط تلقائياً للمعاينة السريعة على جهازك
+                  <p className="text-[11px] text-slate-400 sm:text-xs">
+                    اضغط على أي سعر أو صورة لتعديله فوراً
                   </p>
                 </div>
 
-                {/* Add Item Card with Photo Upload */}
-                <form
-                  onSubmit={handleAddDraftItem}
-                  className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5"
-                >
-                  <h2 className="text-base font-bold text-white">
-                    {isBooking ? 'إضافة خدمة جديدة' : 'إضافة صنف جديد'}
-                  </h2>
-                  <div className="mt-4 flex flex-col gap-4 sm:flex-row">
-                    <button
-                      type="button"
-                      onClick={() => newItemUploadRef.current?.click()}
-                      className="flex h-24 w-24 shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-amber-500/50 bg-slate-900 text-amber-300 transition hover:bg-slate-800"
-                    >
-                      {newImage ? (
-                        <img
-                          src={resolveImageSrc(newImage)}
-                          alt="معاينة الصورة"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <>
-                          <ImagePlus className="h-6 w-6" aria-hidden="true" />
-                          <span className="mt-1 text-[10px] font-bold">
-                            {uploadingTarget === 'new-item' ? 'جاري...' : 'رفع صورة'}
-                          </span>
-                        </>
-                      )}
-                    </button>
-
-                    <div className="flex-1 space-y-3">
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <input
-                          type="text"
-                          required
-                          value={newName}
-                          onChange={(e) => setNewName(e.target.value)}
-                          placeholder="اسم الصنف"
-                          className="min-h-[42px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white placeholder-slate-400 outline-none focus:border-amber-500"
-                        />
-                        <input
-                          type="number"
-                          required
-                          min={0}
-                          value={newPrice}
-                          onChange={(e) => setNewPrice(e.target.value)}
-                          placeholder={`السعر (${draft.business.currencyLabel})`}
-                          className="min-h-[42px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white placeholder-slate-400 tabular-nums outline-none focus:border-amber-500"
-                        />
-                        <select
-                          value={newCat}
-                          onChange={(e) => setNewCat(e.target.value)}
-                          className="min-h-[42px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
-                        >
-                          {draft.menu.categories.map((cat) => (
-                            <option key={cat.id} value={cat.id}>
-                              {cat.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="flex flex-col gap-3 sm:flex-row">
-                        <input
-                          type="text"
-                          value={newDesc}
-                          onChange={(e) => setNewDesc(e.target.value)}
-                          placeholder="وصف مختصر يفتح نفس العميل..."
-                          className="min-h-[42px] flex-1 rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white placeholder-slate-400 outline-none focus:border-amber-500"
-                        />
+                {/* Collapsible Add Item Card (Hidden by default so existing dishes sit above the fold) */}
+                {(showAddItemForm || draft.menu.items.length === 0) && (
+                  <form
+                    onSubmit={handleAddDraftItem}
+                    className="rounded-2xl border border-[#e2c278]/30 bg-[#1e293b] p-4 sm:p-5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="text-sm font-bold text-white sm:text-base">
+                        {isBooking ? 'إضافة خدمة جديدة' : 'إضافة صنف جديد'}
+                      </h2>
+                      {draft.menu.items.length > 0 && (
                         <button
-                          type="submit"
-                          className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 px-5 text-sm font-bold text-amber-300 hover:bg-amber-500/25 whitespace-nowrap"
+                          type="button"
+                          onClick={() => setShowAddItemForm(false)}
+                          aria-label="إغلاق نموذج إضافة صنف"
+                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white"
                         >
-                          <Plus className="h-4 w-4" aria-hidden="true" />
-                          <span>إضافة للمسودة</span>
+                          <X className="h-4 w-4" aria-hidden="true" />
                         </button>
+                      )}
+                    </div>
+                    <div className="mt-3.5 flex flex-col gap-3.5 sm:flex-row">
+                      <button
+                        type="button"
+                        onClick={() => newItemUploadRef.current?.click()}
+                        className="flex h-20 w-20 shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-500 bg-slate-900 text-slate-300 transition hover:border-[#e2c278]/60 hover:text-[#e2c278] sm:h-24 sm:w-24"
+                      >
+                        {newImage ? (
+                          <img
+                            src={resolveImageSrc(newImage)}
+                            alt="معاينة الصورة"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <>
+                            <ImagePlus className="h-5 w-5" aria-hidden="true" />
+                            <span className="mt-1 text-[10px] font-bold">
+                              {uploadingTarget === 'new-item' ? 'جاري...' : 'رفع صورة'}
+                            </span>
+                          </>
+                        )}
+                      </button>
+
+                      <div className="flex-1 space-y-2.5">
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                          <input
+                            type="text"
+                            required
+                            value={newName}
+                            onChange={(e) => setNewName(e.target.value)}
+                            placeholder="اسم الصنف"
+                            className="min-h-[42px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white placeholder-slate-400 outline-none focus:border-[#e2c278]"
+                          />
+                          <input
+                            type="number"
+                            required
+                            min={0}
+                            value={newPrice}
+                            onChange={(e) => setNewPrice(e.target.value)}
+                            placeholder={`السعر (${draft.business.currencyLabel})`}
+                            className="min-h-[42px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white placeholder-slate-400 tabular-nums outline-none focus:border-[#e2c278]"
+                          />
+                          <select
+                            value={newCat}
+                            onChange={(e) => setNewCat(e.target.value)}
+                            className="min-h-[42px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-[#e2c278]"
+                          >
+                            {draft.menu.categories.map((cat) => (
+                              <option key={cat.id} value={cat.id}>
+                                {cat.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="flex flex-col gap-2.5 sm:flex-row">
+                          <input
+                            type="text"
+                            value={newDesc}
+                            onChange={(e) => setNewDesc(e.target.value)}
+                            placeholder="وصف مختصر يفتح نفس العميل..."
+                            className="min-h-[42px] flex-1 rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white placeholder-slate-400 outline-none focus:border-[#e2c278]"
+                          />
+                          <button
+                            type="submit"
+                            className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#e2c278]/45 bg-[#e2c278]/14 px-5 text-sm font-bold text-[#f3dfb0] transition hover:bg-[#e2c278]/22 whitespace-nowrap"
+                          >
+                            <Plus className="h-4 w-4" aria-hidden="true" />
+                            <span>إضافة للمسودة</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </form>
+                  </form>
+                )}
 
                 {/* Existing Items List */}
                 <section className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5">
@@ -1706,7 +1925,7 @@ export function SmhControlHub({
                         value={menuCatFilter}
                         onChange={(e) => setMenuCatFilter(e.target.value)}
                         aria-label="فلترة حسب القسم"
-                        className="min-h-[40px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-xs font-semibold text-white outline-none focus:border-amber-500"
+                        className="min-h-[40px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-xs font-semibold text-white outline-none focus:border-[#e2c278]"
                       >
                         <option value="all">كل الأقسام</option>
                         {draft.menu.categories.map((cat) => (
@@ -1721,7 +1940,7 @@ export function SmhControlHub({
                         onClick={() => setMissingPhotoOnly((v) => !v)}
                         className={`min-h-[40px] cursor-pointer rounded-xl border px-3 text-xs font-bold transition whitespace-nowrap ${
                           missingPhotoOnly
-                            ? 'border-amber-500/60 bg-amber-500/15 text-amber-300'
+                            ? 'border-[#e2c278]/50 bg-[#e2c278]/14 text-[#f3dfb0]'
                             : 'border-slate-600 bg-slate-900 text-slate-300 hover:text-white'
                         }`}
                       >
@@ -1738,7 +1957,7 @@ export function SmhControlHub({
                           value={menuQuery}
                           onChange={(e) => setMenuQuery(e.target.value)}
                           placeholder="ابحث..."
-                          className="min-h-[40px] w-full rounded-xl border border-slate-600 bg-slate-900 pr-9 pl-3 text-xs text-white placeholder-slate-400 outline-none focus:border-amber-500"
+                          className="min-h-[40px] w-full rounded-xl border border-slate-600 bg-slate-900 pr-9 pl-3 text-xs text-white placeholder-slate-400 outline-none focus:border-[#e2c278]"
                         />
                       </div>
                     </div>
@@ -1790,7 +2009,7 @@ export function SmhControlHub({
                                   )
                                 }
                                 aria-label={`اسم ${item.name}`}
-                                className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm font-bold text-white outline-none focus:border-amber-500"
+                                className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm font-bold text-white outline-none focus:border-[#e2c278]"
                               />
                               <input
                                 type="text"
@@ -1802,7 +2021,7 @@ export function SmhControlHub({
                                 }
                                 placeholder="وصف قصير للصنف"
                                 aria-label={`وصف ${item.name}`}
-                                className="min-h-[36px] w-full rounded-lg border border-slate-800 bg-slate-950/70 px-3 text-xs text-slate-300 outline-none focus:border-amber-500"
+                                className="min-h-[36px] w-full rounded-lg border border-slate-800 bg-slate-950/70 px-3 text-xs text-slate-300 outline-none focus:border-[#e2c278]"
                               />
                             </div>
 
@@ -1822,7 +2041,7 @@ export function SmhControlHub({
                                       )
                                     }
                                     aria-label={`سعر ${item.name}`}
-                                    className="min-h-[40px] w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 text-center text-sm font-bold text-white tabular-nums outline-none focus:border-amber-500"
+                                    className="min-h-[40px] w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 text-center text-sm font-bold text-white tabular-nums outline-none focus:border-[#e2c278]"
                                   />
                                 </label>
                               )}
@@ -1852,7 +2071,7 @@ export function SmhControlHub({
                                   itemUploadRef.current?.click();
                                 }}
                                 aria-label={`رفع صورة لـ ${item.name}`}
-                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-amber-300 transition hover:border-amber-500/50"
+                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-[#e2c278] transition hover:border-[#e2c278]/50"
                               >
                                 <Upload className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -1873,7 +2092,7 @@ export function SmhControlHub({
                           {/* Multi-size prices */}
                           {hasSizes && (
                             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3">
-                              <span className="text-[11px] font-semibold text-amber-300">
+                              <span className="text-[11px] font-semibold text-[#e2c278]">
                                 أسعار المقاسات:
                               </span>
                               {item.sizes!.map((sz) => (
@@ -1897,7 +2116,7 @@ export function SmhControlHub({
                                       )
                                     }
                                     aria-label={`سعر ${item.name} - ${sz.label}`}
-                                    className="w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-center font-bold text-white tabular-nums outline-none focus:border-amber-500"
+                                    className="w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-center font-bold text-white tabular-nums outline-none focus:border-[#e2c278]"
                                   />
                                   <span className="text-[10px] text-slate-400">
                                     {draft.business.currencyLabel}
@@ -1920,111 +2139,10 @@ export function SmhControlHub({
               </div>
             )}
 
-            {/* ==================== QR & IMPORT/EXPORT TAB ==================== */}
+            {/* ==================== QR & ADVANCED BACKUP TAB ==================== */}
             {tab === 'qr' && (
               <div className="space-y-6">
-                {/* Clear, Friendly Import & Export Guide */}
-                <section className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/15 text-amber-300">
-                      <FileJson className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h2 className="text-base font-bold text-white">
-                        الاستيراد والنسخ الاحتياطي لملف نشاطك (config.json)
-                      </h2>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                        كل بيانات نشاطك (الاسم، الواتساب، {nicheVocab.menuShort}، الأسعار، والصور المرفوعة) بتتجمع في ملف واحد اسمه{' '}
-                        <span dir="ltr" className="font-mono text-amber-300">
-                          config-{activeSample}.json
-                        </span>
-                        . تقدر تحفظه عندك أو تبعته لفريق SMH أو ترجع تستورده في أي وقت بضغطة واحدة.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <button
-                      type="button"
-                      onClick={() => importInputRef.current?.click()}
-                      className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-4 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/25 sm:text-sm whitespace-nowrap"
-                    >
-                      <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>استيراد ملف (.json)</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDownloadConfig}
-                      className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 text-xs font-bold text-slate-950 transition hover:bg-amber-400 sm:text-sm whitespace-nowrap"
-                    >
-                      <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>تحميل نسخة احتياطية</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await onResetConfig();
-                        setDirty(false);
-                        notify('تمت استعادة البيانات الأصلية بنجاح', 'ok');
-                      }}
-                      className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 text-xs font-semibold text-slate-200 transition hover:border-red-500/50 hover:text-red-300 sm:text-sm whitespace-nowrap"
-                    >
-                      <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>استعادة النسخة الأصلية</span>
-                    </button>
-                  </div>
-
-                  {/* Validation Errors on Import */}
-                  {importErrors.length > 0 && (
-                    <div className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 p-4">
-                      <p className="text-xs font-bold text-red-200 sm:text-sm">
-                        الملف اللي اخترته فيه ملاحظات محتاجة تتصلح الأول:
-                      </p>
-                      <ul className="mt-2 list-disc space-y-1 pr-5 text-xs text-red-100/90">
-                        {importErrors.map((err, i) => (
-                          <li key={i}>{err}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* Safe Import Preview Before Overwriting */}
-                  {importPreview && (
-                    <div className="mt-4 rounded-xl border border-emerald-500/45 bg-emerald-500/10 p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                          <p className="text-sm font-bold text-emerald-200">
-                            الملف سليم وجاهز للاستيراد ✓ ({importPreview.fileName})
-                          </p>
-                          <p className="mt-1 text-xs text-emerald-100/90">
-                            النشاط: <strong>{importPreview.config.business.name}</strong> ·{' '}
-                            {importPreview.config.menu.categories.length} أقسام ·{' '}
-                            {importPreview.config.menu.items.length} صنف
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={handleConfirmImport}
-                            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-500 px-4 text-xs font-bold text-slate-950 hover:bg-emerald-400 whitespace-nowrap"
-                          >
-                            <Check className="h-4 w-4" aria-hidden="true" />
-                            <span>تأكيد وتطبيق الملف</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setImportPreview(null)}
-                            className="min-h-[40px] cursor-pointer rounded-xl border border-slate-600 px-3 text-xs font-semibold text-slate-200 hover:bg-slate-800"
-                          >
-                            إلغاء
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </section>
-
-                {/* QR Builder */}
+                {/* QR Builder FIRST (Primary owner task) */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   <div className="space-y-5 lg:col-span-6">
                     <div className="rounded-2xl border border-slate-700/80 bg-[#1e293b] p-5">
@@ -2045,7 +2163,7 @@ export function SmhControlHub({
                             onChange={(e) =>
                               setQrSource(e.target.value as 'qr_table' | 'qr_menu' | 'qr_flyer')
                             }
-                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-[#e2c278]"
                           >
                             <option value="qr_table">{nicheVocab.qrOptionPrimary}</option>
                             <option value="qr_menu">{nicheVocab.qrOptionSecondary}</option>
@@ -2064,7 +2182,7 @@ export function SmhControlHub({
                               setTableNumber(e.target.value);
                               onQrAction?.();
                             }}
-                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white disabled:opacity-50 outline-none focus:border-amber-500"
+                            className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white disabled:opacity-50 outline-none focus:border-[#e2c278]"
                           />
                         </label>
                       </div>
@@ -2077,7 +2195,7 @@ export function SmhControlHub({
                           type="text"
                           value={tableLabel}
                           onChange={(e) => setTableLabel(e.target.value)}
-                          className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-amber-500"
+                          className="min-h-[42px] w-full rounded-xl border border-slate-600 bg-slate-900 px-3 text-sm text-white outline-none focus:border-[#e2c278]"
                         />
                       </label>
 
@@ -2086,7 +2204,7 @@ export function SmhControlHub({
                           type="checkbox"
                           checked={useBrandColor}
                           onChange={(e) => setUseBrandColor(e.target.checked)}
-                          className="h-4 w-4 accent-amber-500"
+                          className="h-4 w-4 accent-[#e2c278]"
                         />
                         <span>تلوين الكود بلون البراند الحالي</span>
                       </label>
@@ -2095,7 +2213,7 @@ export function SmhControlHub({
                         <span className="block text-[11px] font-semibold text-slate-400">
                           الرابط داخل الكود:
                         </span>
-                        <p dir="ltr" className="mt-1 break-all font-mono text-xs text-amber-300">
+                        <p dir="ltr" className="mt-1 break-all font-mono text-xs text-[#f3dfb0]">
                           {targetQrUrl}
                         </p>
                       </div>
@@ -2106,7 +2224,7 @@ export function SmhControlHub({
                         type="button"
                         onClick={handleDownloadQrPng}
                         disabled={!qrDataUrl}
-                        className="col-span-2 inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 text-sm font-bold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50 whitespace-nowrap"
+                        className="col-span-2 inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#e2c278] px-4 text-sm font-bold text-[#111214] transition hover:bg-[#ecd08b] disabled:opacity-50 whitespace-nowrap"
                       >
                         <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>تحميل PNG عالي الجودة</span>
@@ -2180,6 +2298,126 @@ export function SmhControlHub({
                     </div>
                   </div>
                 </div>
+
+                {/* Collapsed Advanced Backup & JSON Import/Export Disclosure */}
+                <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
+                  <button
+                    type="button"
+                    aria-expanded={showAdvancedBackup || Boolean(importPreview) || importErrors.length > 0}
+                    onClick={() => setShowAdvancedBackup((v) => !v)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-right transition hover:bg-slate-800/50 sm:px-5"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <FileJson className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-200 sm:text-sm">
+                          نسخة احتياطية متقدمة (اختياري)
+                        </p>
+                        <p className="truncate text-[11px] text-slate-400">
+                          حفظ أو استرجاع ملف البيانات أو إعادة الضبط للأصل
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                        showAdvancedBackup || importPreview || importErrors.length > 0
+                          ? 'rotate-180'
+                          : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {(showAdvancedBackup || importPreview || importErrors.length > 0) && (
+                    <div className="border-t border-slate-800 p-4 sm:p-5">
+                      <p className="text-xs leading-relaxed text-slate-400">
+                        تقدر تحفظ نسخة من بياناتك (الاسم، الواتساب، {nicheVocab.menuShort}، الأسعار والصور) في ملف{' '}
+                        <span dir="ltr" className="font-mono text-slate-200">
+                          config-{activeSample}.json
+                        </span>{' '}
+                        أو تبعتها لفريق SMH في أي وقت.
+                      </p>
+
+                      <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                        <button
+                          type="button"
+                          onClick={handleDownloadConfig}
+                          className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 text-xs font-bold text-white transition hover:bg-slate-700 whitespace-nowrap"
+                        >
+                          <Download className="h-4 w-4 shrink-0 text-[#e2c278]" aria-hidden="true" />
+                          <span>تحميل نسخة احتياطية</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => importInputRef.current?.click()}
+                          className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 text-xs font-bold text-slate-200 transition hover:bg-slate-700 whitespace-nowrap"
+                        >
+                          <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>استيراد ملف (.json)</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await onResetConfig();
+                            setDirty(false);
+                            notify('تمت استعادة البيانات الأصلية بنجاح', 'ok');
+                          }}
+                          className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 text-xs font-semibold text-slate-300 transition hover:border-red-500/50 hover:text-red-300 whitespace-nowrap"
+                        >
+                          <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>استعادة النسخة الأصلية</span>
+                        </button>
+                      </div>
+
+                      {importErrors.length > 0 && (
+                        <div className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 p-4">
+                          <p className="text-xs font-bold text-red-200 sm:text-sm">
+                            الملف اللي اخترته فيه ملاحظات محتاجة تتصلح الأول:
+                          </p>
+                          <ul className="mt-2 list-disc space-y-1 pr-5 text-xs text-red-100/90">
+                            {importErrors.map((err, i) => (
+                              <li key={i}>{err}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {importPreview && (
+                        <div className="mt-4 rounded-xl border border-emerald-500/45 bg-emerald-500/10 p-4">
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                              <p className="text-sm font-bold text-emerald-200">
+                                الملف سليم وجاهز للاستيراد ✓ ({importPreview.fileName})
+                              </p>
+                              <p className="mt-1 text-xs text-emerald-100/90">
+                                النشاط: <strong>{importPreview.config.business.name}</strong> ·{' '}
+                                {importPreview.config.menu.categories.length} أقسام ·{' '}
+                                {importPreview.config.menu.items.length} صنف
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={handleConfirmImport}
+                                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-500 px-4 text-xs font-bold text-slate-950 hover:bg-emerald-400 whitespace-nowrap"
+                              >
+                                <Check className="h-4 w-4" aria-hidden="true" />
+                                <span>تأكيد وتطبيق الملف</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setImportPreview(null)}
+                                className="min-h-[40px] cursor-pointer rounded-xl border border-slate-600 px-3 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+                              >
+                                إلغاء
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
               </div>
             )}
           </div>

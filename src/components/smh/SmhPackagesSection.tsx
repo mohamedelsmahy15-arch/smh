@@ -9,7 +9,7 @@ import {
   Minus,
   Trophy,
 } from 'lucide-react';
-import { SMH_COPY, SMH_PACKAGES, type PackagePreviewModel } from '../../data/smhSiteData';
+import { SMH_COPY, SMH_PACKAGES } from '../../data/smhSiteData';
 import {
   buildPackageWhatsAppMessage,
   buildPreviewUrl,
@@ -23,6 +23,7 @@ interface SmhPackagesSectionProps {
   lang: SmhLang;
   onSelectPackageForInquiry: (packageId: SmhPackageId) => void;
   onNavigatePreview: (url: string) => void;
+  onOpenChallenge: () => void;
 }
 
 const PACKAGE_OUTCOMES: Record<
@@ -61,24 +62,48 @@ const PACKAGE_OUTCOMES: Record<
   },
 };
 
+const COMPARE_ROWS: Array<{
+  key: string;
+  label: Record<SmhLang, string>;
+  values: Record<SmhPackageId, boolean | Record<SmhLang, string>>;
+}> = [
+  {
+    key: 'menu',
+    label: { ar: 'صفحة ومنيو موبايل بهويتك', en: 'Branded mobile page & menu' },
+    values: { launch: true, smart: true, business: true },
+  },
+  {
+    key: 'cart',
+    label: { ar: 'سلة بالأحجام والإضافات والتوصيل', en: 'Cart, sizes, add-ons & delivery' },
+    values: { launch: false, smart: true, business: true },
+  },
+  {
+    key: 'wa',
+    label: { ar: 'رسالة واتساب جاهزة ومرتّبة', en: 'Ready structured WhatsApp order' },
+    values: { launch: false, smart: true, business: true },
+  },
+  {
+    key: 'qr',
+    label: { ar: 'تعديل الأسعار + كود QR للطاولات', en: 'Price editing + table QR code' },
+    values: { launch: false, smart: true, business: true },
+  },
+  {
+    key: 'custom',
+    label: { ar: 'نظام صلاحيات وتشغيل (كاشير/مطبخ)', en: 'Custom roles, POS & kitchen flow' },
+    values: { launch: false, smart: false, business: true },
+  },
+];
+
 export function SmhPackagesSection({
   lang,
   onSelectPackageForInquiry,
   onNavigatePreview,
+  onOpenChallenge,
 }: SmhPackagesSectionProps) {
   const [activeTier, setActiveTier] = useState<SmhPackageId>('smart');
   const [expandedCard, setExpandedCard] = useState<SmhPackageId | null>(null);
-  const [activeModelByTier, setActiveModelByTier] = useState<Record<SmhPackageId, string>>({
-    launch: SMH_PACKAGES[0].previewModels[0].id,
-    smart: SMH_PACKAGES[1].previewModels[0].id,
-    business: SMH_PACKAGES[2].previewModels[0].id,
-  });
 
   const t = SMH_COPY[lang].packagesSection;
-  const selectedPkg = SMH_PACKAGES.find((p) => p.id === activeTier) || SMH_PACKAGES[1];
-  const activeModelId = activeModelByTier[selectedPkg.id];
-  const activeModel: PackagePreviewModel =
-    selectedPkg.previewModels.find((m) => m.id === activeModelId) || selectedPkg.previewModels[0];
 
   const handleInspectTier = (tierId: SmhPackageId) => {
     setActiveTier(tierId);
@@ -91,7 +116,7 @@ export function SmhPackagesSection({
   return (
     <section
       id="packages"
-      className="smh-deep-band scroll-mt-16 border-t border-[#D3D3D3]/12 py-16 sm:py-24"
+      className="smh-deep-band scroll-mt-16 border-t border-[#D3D3D3]/12 py-14 sm:py-20"
       aria-labelledby="packages-heading"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -168,7 +193,7 @@ export function SmhPackagesSection({
         </div>
 
         {/* 3-Column Business-Outcome-First Package Cards */}
-        <div className="smh-rv mt-10 grid gap-5 lg:grid-cols-3">
+        <div className="smh-rv mt-9 grid gap-5 lg:grid-cols-3">
           {SMH_PACKAGES.map((pkg) => {
             const isSelected = activeTier === pkg.id;
             const isFeatured = Boolean(pkg.recommended);
@@ -253,22 +278,22 @@ export function SmhPackagesSection({
                   </div>
                 </div>
 
-                {/* Contextual Shortcuts (accessible on hover, focus, and mobile tap) */}
+                {/* Contextual Actions */}
                 <div className="mt-6 space-y-2.5 pt-2">
                   <button
                     type="button"
-                    onClick={() => handleInspectTier(pkg.id)}
-                    className={`smh-btn-glow smh-icon-trigger smh-ico-eye inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition-colors ${
+                    onClick={() => onSelectPackageForInquiry(pkg.id)}
+                    className={`smh-btn-glow inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition-colors ${
                       isFeatured
                         ? 'smh-btn-primary text-[#020D1E]'
                         : 'border border-[#D3D3D3]/22 bg-white/6 text-white hover:border-[#DBA434]/65 hover:bg-[#081C40]'
                     }`}
                   >
-                    <Eye className="smh-ico h-4 w-4" aria-hidden="true" />
-                    <span>{lang === 'ar' ? 'قارن المميزات والنموذج' : 'Compare & Preview'}</span>
+                    <span>{lang === 'ar' ? 'اطلب عرض سعر للباقة' : 'Request Package Quote'}</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </button>
 
-                  <div className="smh-shortcut-bar smh-reveal-on-hover flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <button
                       type="button"
                       onClick={() => setExpandedCard(isExpanded ? null : pkg.id)}
@@ -285,10 +310,11 @@ export function SmhPackagesSection({
 
                     <button
                       type="button"
-                      onClick={() => onSelectPackageForInquiry(pkg.id)}
-                      className="cursor-pointer rounded-md px-2 py-1 font-bold text-[#D3D3D3] hover:bg-white/6 hover:text-white"
+                      onClick={() => handleInspectTier(pkg.id)}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 font-bold text-[#D3D3D3] hover:bg-white/6 hover:text-white"
                     >
-                      {lang === 'ar' ? 'اطلب عرض سعر' : 'Request quote'}
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{lang === 'ar' ? 'مقارنة سريعة' : 'Quick compare'}</span>
                     </button>
                   </div>
                 </div>
@@ -297,224 +323,114 @@ export function SmhPackagesSection({
           })}
         </div>
 
-        {/* Interactive Tier Model Showcase */}
+        {/* Clean Compact Comparison Matrix (replaces bulky duplicate demo showcase) */}
         <SmhCard
           id="package-showcase"
-          className="smh-rv mt-12 scroll-mt-20 rounded-2xl border border-white/15 bg-[#041229] p-5 sm:p-8"
+          className="smh-rv mt-9 scroll-mt-20 overflow-hidden rounded-2xl border border-white/14 bg-[#041229]"
         >
-          <div className="flex flex-col gap-4 border-b border-white/10 pb-5 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-2 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-semibold text-[#DBA434]">
-                {t.showcaseTitle} · {selectedPkg.name}
+              <p className="text-xs font-bold text-[#FCD978]">
+                {lang === 'ar' ? 'مقارنة سريعة بدون تعقيد' : 'Quick Side-by-Side Comparison'}
               </p>
-              <h3 className="mt-1.5 text-xl font-bold text-white sm:text-2xl tabular-nums">
-                {selectedPkg.price[lang]}
-              </h3>
+              <p className="mt-0.5 text-xs text-[#D3D3D3]/80">
+                {lang === 'ar'
+                  ? 'شوف الفرق الجوهري بين الباقات الثلاث في نظرة واحدة.'
+                  : 'Spot the exact difference across all three tiers at a glance.'}
+              </p>
             </div>
-
-            <div
-              role="tablist"
-              aria-label={lang === 'ar' ? 'اختيار الباقة لمعاينة نموذجها' : 'Select package to inspect its demo'}
-              className="flex flex-wrap gap-1.5 rounded-lg bg-[#020D1E] p-1"
+            <a
+              href="#specialty-gallery"
+              className="inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-bold text-[#FCD978] hover:underline sm:self-auto"
             >
-              {SMH_PACKAGES.map((pkg) => {
-                const selected = pkg.id === activeTier;
-                return (
-                  <button
-                    key={pkg.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setActiveTier(pkg.id)}
-                    className={`min-h-[38px] shrink-0 cursor-pointer whitespace-nowrap rounded-md px-3.5 text-xs font-semibold transition-colors ${
-                      selected
-                        ? 'bg-[#DBA434] text-[#020D1E]'
-                        : 'text-[#D3D3D3] hover:text-white'
-                    }`}
-                  >
-                    {pkg.index}. {pkg.name.replace('SMH ', '')}
-                  </button>
-                );
-              })}
-            </div>
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{lang === 'ar' ? 'تصفح معرض التخصصات' : 'Browse specialty demos'}</span>
+            </a>
           </div>
 
-          <div className="mt-7 grid items-stretch gap-7 lg:grid-cols-12">
-            <div className="flex flex-col gap-4 lg:col-span-7">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/12 bg-[#020D1E] lg:min-h-[340px] lg:flex-1">
-                <img
-                  src={activeModel.image}
-                  alt={activeModel.title[lang]}
-                  className={`h-full w-full object-cover transition-opacity duration-200 ${
-                    activeModel.isRealWork ? 'object-top' : 'object-center'
-                  }`}
-                  referrerPolicy="no-referrer"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#020D1E]/95 via-[#020D1E]/55 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-4 sm:p-5">
-                  <p className="text-xs font-semibold text-[#FCD978]">{activeModel.badge[lang]}</p>
-                  <p className="text-base font-bold text-white sm:text-lg">
-                    {activeModel.title[lang]}
-                  </p>
-                  <p className="text-xs leading-relaxed text-[#D3D3D3]/90 sm:text-sm">
-                    {activeModel.subtitle[lang]}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <div
-                  className="flex flex-wrap gap-2"
-                  role="group"
-                  aria-label={lang === 'ar' ? 'اختر نموذجاً داخل الباقة' : 'Choose model inside tier'}
-                >
-                  {selectedPkg.previewModels.map((model) => {
-                    const isCurrent = model.id === activeModel.id;
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[540px] border-collapse text-start text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-white/10 bg-[#020D1E]/70 text-[#D3D3D3]">
+                  <th className="px-5 py-3 text-start font-bold">
+                    {lang === 'ar' ? 'الميزة الأساسية' : 'Core Capability'}
+                  </th>
+                  {SMH_PACKAGES.map((pkg) => {
+                    const highlighted = pkg.id === activeTier || pkg.recommended;
                     return (
-                      <button
-                        key={model.id}
-                        type="button"
-                        onClick={() =>
-                          setActiveModelByTier((prev) => ({
-                            ...prev,
-                            [selectedPkg.id]: model.id,
-                          }))
-                        }
-                        className={`min-h-[38px] cursor-pointer whitespace-nowrap rounded-md border px-3 text-xs font-semibold transition-colors ${
-                          isCurrent
-                            ? 'border-[#DBA434] bg-[#081C40] text-[#FCD978]'
-                            : 'border-white/15 bg-transparent text-[#D3D3D3] hover:border-white/30 hover:text-white'
+                      <th
+                        key={pkg.id}
+                        className={`px-4 py-3 text-center font-bold whitespace-nowrap ${
+                          highlighted ? 'text-[#FCD978]' : 'text-white'
                         }`}
                       >
-                        {model.title[lang].split('—')[0].trim()}
-                      </button>
+                        {pkg.name.replace('SMH ', '')}
+                      </th>
                     );
                   })}
-                </div>
-                <p className="text-[11px] text-[#D3D3D3]/65">
-                  {activeModel.isRealWork
-                    ? lang === 'ar'
-                      ? 'لقطة من مشروع عميل فعلي'
-                      : 'Screenshot from a live client project'
-                    : lang === 'ar'
-                    ? 'بيانات وأسعار تجريبية للعرض فقط'
-                    : 'Illustrative demo names & prices'}
-                </p>
-              </div>
-            </div>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARE_ROWS.map((row) => (
+                  <tr key={row.key} className="border-b border-white/8 last:border-b-0">
+                    <td className="px-5 py-3 font-medium text-[#E6EBF0]">{row.label[lang]}</td>
+                    {SMH_PACKAGES.map((pkg) => {
+                      const val = row.values[pkg.id];
+                      const activeCol = pkg.id === activeTier || pkg.recommended;
+                      return (
+                        <td
+                          key={pkg.id}
+                          className={`px-4 py-3 text-center ${activeCol ? 'bg-[#DBA434]/[0.05]' : ''}`}
+                        >
+                          {val === true ? (
+                            <Check
+                              className="mx-auto h-4 w-4 text-[#4ADE80]"
+                              aria-label={lang === 'ar' ? 'مشمولة' : 'Included'}
+                            />
+                          ) : val === false ? (
+                            <Minus
+                              className="mx-auto h-4 w-4 text-[#D3D3D3]/35"
+                              aria-label={lang === 'ar' ? 'غير مشمولة' : 'Not included'}
+                            />
+                          ) : (
+                            <span className="text-xs font-semibold text-[#D3D3D3]">{val[lang]}</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-            <div className="flex flex-col justify-between lg:col-span-5">
-              <div className="space-y-5">
-                <div>
-                  <p className="text-xs font-semibold text-[#D3D3D3]/70">
-                    {lang === 'ar' ? 'الأنسب لـ' : 'Best suited for'}
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-white">
-                    {selectedPkg.bestFor[lang]}
-                  </p>
-                </div>
+          <div className="flex flex-col gap-2.5 border-t border-white/10 bg-[#020D1E]/75 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              type="button"
+              onClick={onOpenChallenge}
+              className="smh-btn-glow smh-btn-primary inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 text-xs font-bold text-[#020D1E] sm:text-sm"
+            >
+              <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t.openChallengeBtn}</span>
+            </button>
 
-                <div className="border-t border-white/10 pt-4">
-                  <p className="text-xs font-semibold text-[#FCD978]">{t.includedTitle}</p>
-                  <ul className="mt-3 space-y-2 text-sm text-[#D3D3D3]/90">
-                    {selectedPkg.included[lang].map((item, i) => (
-                      <li key={i} className="flex items-start gap-2.5">
-                        <Check
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#DBA434]"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="border-t border-white/10 pt-4">
-                  <p className="text-xs font-semibold text-[#D3D3D3]/70">{t.boundaryTitle}</p>
-                  <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#D3D3D3]/75">
-                    {selectedPkg.upgradesNext[lang].map((item, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <Minus
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D3D3D3]/50"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-3 text-xs text-[#FCD978]/90">
-                    {selectedPkg.mediaShrinkPolicy[lang]}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-7 flex flex-col gap-2.5">
-                {!activeModel.isRealWork ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onNavigatePreview(
-                        buildPreviewUrl({
-                          sample: activeModel.sample,
-                          tier: selectedPkg.id,
-                          challenge: false,
-                        })
-                      )
-                    }
-                    className="smh-btn-glow smh-btn-primary inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 text-sm font-bold text-[#020D1E]"
-                  >
-                    <span>{t.openLiveBtn}</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                ) : (
-                  <a
-                    href="#work"
-                    className="smh-btn-glow smh-btn-primary inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 text-sm font-bold text-[#020D1E]"
-                  >
-                    <span>
-                      {lang === 'ar' ? 'شاهد تفاصيل العمل الحقيقي' : 'View Real Project Details'}
-                    </span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                )}
-
-                {selectedPkg.id === 'smart' && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onNavigatePreview(
-                        buildPreviewUrl({
-                          sample: activeModel.sample,
-                          tier: 'smart',
-                          challenge: true,
-                        })
-                      )
-                    }
-                    className="smh-btn-glow inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#DBA434]/50 bg-[#081C40] px-5 text-sm font-semibold text-[#FCD978] transition-colors hover:bg-[#0B2350]"
-                  >
-                    <Trophy className="h-4 w-4" aria-hidden="true" />
-                    <span>{t.openChallengeBtn}</span>
-                  </button>
-                )}
-
-                <a
-                  href={buildSmhWhatsAppUrl(buildPackageWhatsAppMessage(selectedPkg.id, lang))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="smh-icon-trigger smh-ico-wa inline-flex min-h-[42px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 px-4 text-xs font-semibold text-[#D3D3D3] transition-colors hover:border-[#074C40] hover:bg-[#074C40]/30 hover:text-white"
-                >
-                  <MessageCircle className="smh-ico h-3.5 w-3.5 text-[#4ADE80]" aria-hidden="true" />
-                  <span>{t.askWhatsAppBtn}</span>
-                </a>
-              </div>
-            </div>
+            <a
+              href={buildSmhWhatsAppUrl(buildPackageWhatsAppMessage(activeTier, lang))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="smh-icon-trigger smh-ico-wa inline-flex min-h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#074C40] bg-[#074C40]/25 px-4 text-xs font-bold text-white transition-colors hover:bg-[#074C40]"
+            >
+              <MessageCircle className="smh-ico h-4 w-4 text-[#4ADE80]" aria-hidden="true" />
+              <span>{t.askWhatsAppBtn}</span>
+            </a>
           </div>
         </SmhCard>
 
-        <p className="mt-6 border-t border-white/10 pt-5 text-xs leading-relaxed text-[#D3D3D3]/80 sm:text-sm">
+        <p className="mt-5 text-xs leading-relaxed text-[#D3D3D3]/75 sm:text-sm">
           <span className="font-bold text-[#FCD978]">{t.addonLabel}</span> {t.addonText}
         </p>
       </div>
     </section>
   );
 }
+

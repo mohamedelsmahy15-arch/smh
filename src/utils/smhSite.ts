@@ -1,4 +1,6 @@
 import { SMH_AGENCY_META, isValidSampleKey, type SampleKey } from '../config/smhCatalog';
+import type { HeroDemoCategoryKey, VenueMode } from '../data/smhDemoMenuData';
+import { parseSpecialtyList, parseVenueMode } from './smhComboBuilder';
 
 export type SmhLang = 'ar' | 'en';
 export type SmhPackageId = 'launch' | 'smart' | 'business';
@@ -6,6 +8,8 @@ export type SmhPackageId = 'launch' | 'smart' | 'business';
 export interface SmhRouteState {
   view: 'landing' | 'preview';
   sample: SampleKey;
+  specialties: HeroDemoCategoryKey[];
+  venue: VenueMode;
   theme: string | null;
   tier: SmhPackageId | null;
   startChallenge: boolean;
@@ -37,6 +41,8 @@ export function isValidPackageId(value: string | null | undefined): value is Smh
 export function parseRouteState(pathname: string, search: string, hash = ''): SmhRouteState {
   const params = new URLSearchParams(search || '');
   const demoParam = params.get('demo');
+  const specialties = parseSpecialtyList(params.get('specialties'));
+  const venue = parseVenueMode(params.get('venue'));
   const themeParam = params.get('theme');
   const tierParam = params.get('tier');
   const hubParam = params.get('hub');
@@ -50,6 +56,7 @@ export function parseRouteState(pathname: string, search: string, hash = ''): Sm
   const isPreview =
     normalizedPath === '/preview' ||
     Boolean(demoParam) ||
+    specialties.length > 0 ||
     Boolean(tierParam) ||
     startChallenge ||
     isMerchantHub ||
@@ -58,6 +65,8 @@ export function parseRouteState(pathname: string, search: string, hash = ''): Sm
   return {
     view: isPreview ? 'preview' : 'landing',
     sample: isValidSampleKey(demoParam) ? demoParam : 'waqid',
+    specialties,
+    venue,
     theme: themeParam && themeParam.trim() ? themeParam.trim() : null,
     tier: isValidPackageId(tierParam) ? tierParam : null,
     startChallenge,
@@ -70,6 +79,8 @@ export function parseRouteState(pathname: string, search: string, hash = ''): Sm
 
 export function buildPreviewUrl(options: {
   sample: SampleKey;
+  specialties?: HeroDemoCategoryKey[];
+  venue?: VenueMode;
   tier?: SmhPackageId;
   challenge?: boolean;
   brand?: string;
@@ -78,6 +89,10 @@ export function buildPreviewUrl(options: {
 }): string {
   const params = new URLSearchParams();
   params.set('demo', options.sample);
+  if (options.specialties && options.specialties.length > 0) {
+    params.set('specialties', options.specialties.join(','));
+  }
+  if (options.venue) params.set('venue', options.venue);
   if (options.tier) params.set('tier', options.tier);
   if (options.theme) params.set('theme', options.theme);
   if (options.challenge) params.set('challenge', '1');
