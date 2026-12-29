@@ -111,7 +111,7 @@ test('composeSpecialtyAppConfig merges multi-specialty combo plus automatic cafe
   });
 
   assert.equal(comboPage.business.name, 'كبابجي ميامي');
-  assert.equal(comboPage.business.latinName, 'ALEXANDRIA');
+  assert.equal(comboPage.business.latinName, '');
   assert.notEqual(comboPage.business.latinName, 'WAQID');
   assert.equal(comboPage.announcement.code, undefined);
   assert.equal(comboPage.offers.promoCodes.length, 0);
@@ -292,6 +292,66 @@ test('style mood filtering and smart next-style cycling cover all presets cleanl
   }
 });
 
+test('disjoint style tabs sum exactly to catalog size and Next visits every style once without repeating', async () => {
+  const {
+    getFirstStyleForFilter,
+    getNextUnseenStyleStep,
+    getStyleFilterCounts,
+  } = await import('../config/smhStyleMeta');
+
+  const entries = Object.entries(baseConfig.theme.presets);
+  const ordered = orderPresetEntries(entries, 'مطعم مشويات');
+  const counts = getStyleFilterCounts(ordered);
+
+  assert.equal(counts.recommended + counts['dark-extra'] + counts['light-extra'], counts.all);
+  assert.equal(counts.all, 12);
+  assert.equal(counts.recommended, 4);
+  assert.equal(counts['dark-extra'], 4);
+  assert.equal(counts['light-extra'], 4);
+
+  const visited: string[] = [ordered[0].key];
+  let currentKey = ordered[0].key;
+  let currentFilter: 'recommended' | 'dark-extra' | 'light-extra' | 'all' = 'recommended';
+
+  // Walk through all remaining 11 unseen presets — ZERO duplicates allowed!
+  for (let i = 1; i < ordered.length; i++) {
+    const step: ReturnType<typeof getNextUnseenStyleStep> = getNextUnseenStyleStep(
+      ordered,
+      currentFilter,
+      currentKey,
+      visited
+    );
+    assert.equal(step.completedAll, false, `step ${i} should find a fresh unseen preset`);
+    assert.ok(!visited.includes(step.key), `preset "${step.key}" must not repeat before all 12 are seen`);
+    visited.push(step.key);
+    currentKey = step.key;
+    currentFilter = step.suggestedFilter as typeof currentFilter;
+  }
+
+  assert.equal(visited.length, 12);
+  const done = getNextUnseenStyleStep(ordered, currentFilter, currentKey, visited);
+  assert.equal(done.completedAll, true);
+
+  // Switching to dark-extra picks an unseen dark style instead of restarting at dark-grill
+  const firstExtraDark = getFirstStyleForFilter(ordered, 'dark-extra', ['dark-grill']);
+  assert.ok(firstExtraDark && firstExtraDark !== 'dark-grill');
+
+  // Dynamic brand-auto mood respects light logos when provided
+  const samplePreset = entries[0][1];
+  const withLightBrand = orderPresetEntries(
+    [
+      ['brand-auto', { ...samplePreset, label: 'من لوجوك', mode: 'light' }],
+      ...entries,
+    ],
+    'مطعم مشويات',
+    'light'
+  );
+  assert.equal(withLightBrand[0].key, 'brand-auto');
+  assert.equal(withLightBrand[0].mood, 'light');
+  const brandCounts = getStyleFilterCounts(withLightBrand);
+  assert.equal(brandCounts.recommended + brandCounts['dark-extra'] + brandCounts['light-extra'], 13);
+});
+
 test('multi-specialty combos never pair savory food with coffee/gelato in the same bundle', () => {
   const mixedPage = composeSpecialtyAppConfig(baseConfig, {
     specialties: ['waqid', 'cafe'],
@@ -307,3 +367,45 @@ test('multi-specialty combos never pair savory food with coffee/gelato in the sa
   }
 });
 
+test('getFoodMoodFitHint warns gently on mismatched color–appetite pairings only', async () => {
+  const { getFoodMoodFitHint } = await import('../config/smhStyleMeta');
+
+  const grillOnSea = getFoodMoodFitHint('مطعم مشويات', 'midnight-sea');
+  assert.ok(grillOnSea && grillOnSea.includes('للأسماك'));
+
+  const butcherOnLightSea = getFoodMoodFitHint('جزارة ومشويات', 'alex-sea');
+  assert.ok(butcherOnLightSea && butcherOnLightSea.includes('الدرجات الدافئة'));
+
+  const seafoodOnGrill = getFoodMoodFitHint('مطعم أسماك', 'dark-grill');
+  assert.ok(seafoodOnGrill && seafoodOnGrill.includes('للمشويات'));
+
+  assert.equal(getFoodMoodFitHint('مطعم مشويات', 'dark-grill'), null);
+  assert.equal(getFoodMoodFitHint('مطعم أسماك', 'midnight-sea'), null);
+  assert.equal(getFoodMoodFitHint('كافيه ومخبوزات', 'midnight-sea'), null);
+});
+
+test('getLogoSurfaceFitHint returns calm guidance only on mismatched opaque logo surfaces', async () => {
+  const { getLogoSurfaceFitHint } = await import('../config/smhStyleMeta');
+
+  const darkOnLight = getLogoSurfaceFitHint('dark', 'light', true);
+  assert.ok(darkOnLight && darkOnLight.includes('خلفيته داكنة'));
+
+  const lightOnDark = getLogoSurfaceFitHint('light', 'dark', true);
+  assert.ok(lightOnDark && lightOnDark.includes('خلفيته فاتحة'));
+
+  assert.equal(getLogoSurfaceFitHint('dark', 'dark', true), null);
+  assert.equal(getLogoSurfaceFitHint('light', 'light', true), null);
+  assert.equal(getLogoSurfaceFitHint('transparent', 'light', true), null);
+  assert.equal(getLogoSurfaceFitHint('dark', 'light', false), null);
+});
+
+test('unnamed multi-specialty preview uses concise 1-line brand name, empty latinName, and appetizing headline', () => {
+  const multi = composeSpecialtyAppConfig(baseConfig, {
+    specialties: ['waqid', 'burger', 'pizza'],
+    venueMode: 'both',
+  });
+  assert.equal(multi.business.name, 'اسم مكانك');
+  assert.equal(multi.business.latinName, '');
+  assert.ok(multi.hero.headline.includes('سخنة') || multi.hero.headline.includes('طازة'));
+  assert.ok(!multi.business.name.includes('نموذج'));
+});

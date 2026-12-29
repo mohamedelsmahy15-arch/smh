@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import type { SmhLang } from '../../utils/smhSite';
 import { SmhCard } from './SmhCard';
-import customerConfusedImg from '../../assets/images/customer_hijab_menu_full_1798400893078.jpg';
+import customerConfusedImg from '../../assets/images/customer_view_fixed_1798550374097.jpg';
 import ownerBusyImg from '../../assets/images/owner_busy_restaurant_1798372326426.jpg';
 
 interface SmhStoryChaptersProps {
@@ -24,15 +24,15 @@ const STORY_COPY = {
     customer: {
       badge: 'من عين العميل',
       title: 'عايز يشوف السعر ويقرر بسرعة',
-      imageAlt: 'شاب وسيدة مصرية محجبة ينظران معاً بتركيز في الهاتف للبحث عن المنيو والأسعار',
-      summary: 'كل ما المنيو يكون بعيد أو مش واضح، قرار الطلب بيتأجّل.',
+      imageAlt: 'شاب وسيدة مصرية ينظران بحيرة إلى شاشة الهاتف بانتظار معرفة الأسعار وتفاصيل المنيو',
+      summary: 'كل ما المنيو يكون بعيد أو مش واضح، قرار الطلب بيتأجّل والعميل يروح لغيرك.',
       chips: ['«فين المنيو؟»', '«السعر كام؟»', '«فيه توصيل؟»'],
     },
     owner: {
       badge: 'من عين صاحب المكان',
       title: 'وقتك للمطبخ والجودة… مش لتكرار الردود',
       imageAlt: 'صاحب مطعم مصري يرد على المكالمات ويراجع طلبات ورقية وسط انشغال المطبخ',
-      summary: 'الأسئلة اليومية المتكررة بتستهلك تركيز فريقك في أكتر وقت محتاجين فيه هدوء.',
+      summary: 'منيوّك شغّال طول اليوم… وفريقك يرد بس على الطلب الجاهز بدل تكرار الأسئلة.',
       points: [
         { icon: Repeat, label: 'ردود متكررة يومياً' },
         { icon: Clock, label: 'تشتيت وسط الشغل' },
@@ -58,7 +58,7 @@ const STORY_COPY = {
       badge: 'Owner View',
       title: 'Your focus belongs in the kitchen',
       imageAlt: 'Egyptian restaurant owner balancing phone calls and paper slips during dinner rush',
-      summary: 'Repeated DMs pull your team away from food quality when calm matters most.',
+      summary: 'Your site answers menu and price questions 24/7 — freeing your team to confirm ready orders instead of repeating DMs.',
       points: [
         { icon: Repeat, label: 'Repeated daily replies' },
         { icon: Clock, label: 'Broken team focus' },

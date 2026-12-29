@@ -71,7 +71,7 @@ export function SmhHeader({ lang, onToggleLang, onOpenChallenge }: SmhHeaderProp
 
   return (
     <header className="smh-nav-glass sticky top-0 z-40">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:gap-8 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-5 lg:gap-8 lg:px-8">
         {/* Zone 1: Untouched official SMH logo mark on Midnight Navy with clear space */}
         <a
           href="#hero"
@@ -89,7 +89,7 @@ export function SmhHeader({ lang, onToggleLang, onOpenChallenge }: SmhHeaderProp
         {/* Zone 2: Clean single-line text navigation with active scroll-spy gold underline */}
         <nav
           aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation'}
-          className="hidden items-center gap-6 md:flex"
+          className="hidden items-center gap-3.5 md:flex lg:gap-6"
         >
           {navItems.map((item) => {
             const isActive = activeSection === item.id;
@@ -98,7 +98,7 @@ export function SmhHeader({ lang, onToggleLang, onOpenChallenge }: SmhHeaderProp
                 key={item.href}
                 href={item.href}
                 aria-current={isActive ? 'true' : undefined}
-                className="smh-nav-link shrink-0 whitespace-nowrap text-sm font-medium text-[#D3D3D3] transition-colors duration-150 hover:text-[#FCD978]"
+                className="smh-nav-link shrink-0 whitespace-nowrap text-[13px] font-medium text-[#D3D3D3] transition-colors duration-150 hover:text-[#FCD978] lg:text-sm"
               >
                 {item.label}
               </a>
@@ -107,12 +107,12 @@ export function SmhHeader({ lang, onToggleLang, onOpenChallenge }: SmhHeaderProp
         </nav>
 
         {/* Zone 3: Language toggle + 1 primary official gold gradient action */}
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2 lg:gap-2.5">
           <button
             type="button"
             onClick={onToggleLang}
             aria-label={t.langSwitchAria}
-            className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-[#D3D3D3]/25 bg-white/5 px-3 text-xs font-semibold text-[#D3D3D3] transition-colors duration-150 hover:border-[#FCD978]/70 hover:bg-white/10 hover:text-white"
+            className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-[#D3D3D3]/25 bg-white/5 px-2.5 text-xs font-semibold text-[#D3D3D3] transition-colors duration-150 hover:border-[#FCD978]/70 hover:bg-white/10 hover:text-white lg:px-3"
           >
             {t.langSwitchLabel}
           </button>
@@ -120,7 +120,7 @@ export function SmhHeader({ lang, onToggleLang, onOpenChallenge }: SmhHeaderProp
           <button
             type="button"
             onClick={onOpenChallenge}
-            className="smh-btn-glow smh-btn-primary hidden h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md px-4 text-xs font-bold text-[#020D1E] sm:inline-flex"
+            className="smh-btn-glow smh-btn-primary hidden h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md px-3 text-[11.5px] font-bold text-[#020D1E] sm:inline-flex lg:px-4 lg:text-xs"
           >
             <span>{t.headerCta}</span>
           </button>

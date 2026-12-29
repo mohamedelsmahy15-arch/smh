@@ -85,7 +85,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { OfflineIndicator } from './components/PwaHelpers';
 import { SmhControlHub, type SmhHubRole, type SmhHubTab } from './components/SmhControlHub';
-import { OwnerChallengeGuide } from './components/OwnerChallengeGuide';
+import { OwnerChallengeGuide, type ChallengeLogoPayload } from './components/OwnerChallengeGuide';
 import { PreviewTierBanner } from './components/smh/PreviewTierBanner';
 import type { SmhPackageId } from './utils/smhSite';
 import type { HeroDemoCategoryKey, VenueMode } from './data/smhDemoMenuData';
@@ -94,11 +94,16 @@ import {
   loadPreviewLogoData,
   parseSpecialtyList,
   parseVenueMode,
+  savePreviewLogoData,
 } from './utils/smhComboBuilder';
 import {
   BRAND_AUTO_PRESET_KEY,
+  buildLogoThemePreset,
   loadPreviewLogoPalette,
+  savePreviewLogoPalette,
+  type LogoPalette,
 } from './utils/smhLogoTheme';
+import { sanitizeConfigForCustomBrand } from './utils/smhBrandSanitizer';
 
 interface AppProps {
   tierContext?: SmhPackageId | null;
@@ -245,9 +250,14 @@ export default function App({
     () => (hasDynamicSpecialties ? loadPreviewLogoPalette(initialUrl.brand) : null),
     [hasDynamicSpecialties, initialUrl.brand]
   );
+  const hasInitialUserIdentity = Boolean(initialUrl.brand?.trim()) || Boolean(initialLogo);
 
   const initialComposedConfig = useMemo<AppConfig>(() => {
-    if (!hasDynamicSpecialties) return defaultConfig;
+    if (!hasDynamicSpecialties) {
+      return initialUrl.brand
+        ? sanitizeConfigForCustomBrand(defaultConfig, initialUrl.brand)
+        : defaultConfig;
+    }
     return composeSpecialtyAppConfig(defaultConfig, {
       specialties: initialUrl.specialties,
       venueMode: initialUrl.venue,
@@ -300,11 +310,14 @@ export default function App({
   const [hasLocalOverride, setHasLocalOverride] = useState<boolean>(() =>
     hasDynamicSpecialties ? false : Boolean(loadMerchantOverride(initialUrl.sample))
   );
+  const [activeLogoPalette, setActiveLogoPalette] = useState<LogoPalette | null>(initialLogoPalette);
+  const [lastEditedItemId, setLastEditedItemId] = useState<string | null>(null);
+  const [highlightedMenuItemId, setHighlightedMenuItemId] = useState<string | null>(null);
   const [challenge, setChallenge] = useState<ChallengeProgress>(() => {
     const base = createInitialChallengeState(
       initialUrl.theme || initialComposedConfig.theme.preset
     );
-    if (initialUrl.startChallenge && (initialUrl.brand || hasDynamicSpecialties)) {
+    if (initialUrl.startChallenge && hasInitialUserIdentity) {
       const acceptedBase: ChallengeProgress = { ...base, accepted: true, stage: 'hero' };
       return initialUrl.brand
         ? setChallengeBrandName(acceptedBase, initialUrl.brand)
@@ -313,10 +326,14 @@ export default function App({
     return base;
   });
   const [challengeWelcomeOpen, setChallengeWelcomeOpen] = useState<boolean>(
-    initialUrl.startChallenge && !initialUrl.brand && !hasDynamicSpecialties
+    initialUrl.startChallenge && !hasInitialUserIdentity
   );
   const [challengeMinimized, setChallengeMinimized] = useState<boolean>(false);
   const [challengeShowRequest, setChallengeShowRequest] = useState<boolean>(false);
+  const [seenPresetKeys, setSeenPresetKeys] = useState<string[]>(() => [
+    initialUrl.theme || initialComposedConfig.theme.preset,
+  ]);
+  const [favoritePresetKeys, setFavoritePresetKeys] = useState<string[]>([]);
   const [cartAddCount, setCartAddCount] = useState(0);
   const [toast, setToast] = useState<string>('');
   const [utm, setUtm] = useState<Record<string, string>>(() =>
@@ -373,7 +390,7 @@ export default function App({
     const saved = loadMerchantOverride(targetSample);
     if (saved) {
       const nextSaved = initialUrl.brand
-        ? applyMerchantBusinessPatch(saved, { name: initialUrl.brand })
+        ? sanitizeConfigForCustomBrand(saved, initialUrl.brand)
         : saved;
       setConfig(nextSaved);
       const nextTheme =
@@ -394,7 +411,7 @@ export default function App({
         if (data && data.business && data.menu) {
           const baseLoaded = data as AppConfig;
           const loaded = initialUrl.brand
-            ? applyMerchantBusinessPatch(baseLoaded, { name: initialUrl.brand })
+            ? sanitizeConfigForCustomBrand(baseLoaded, initialUrl.brand)
             : baseLoaded;
           setConfig(loaded);
           const nextTheme =
@@ -681,10 +698,51 @@ export default function App({
   const handleSwitchPreset = (preset: string) => {
     setActivePreset(preset);
     setPresetOverridden(true);
+    setSeenPresetKeys((prev) => (prev.includes(preset) ? prev : [...prev, preset]));
     syncBrowserUrl(activeSample, preset);
     setChallenge((prev) =>
       prev.accepted ? recordStyleSwitch(prev, preset) : { ...prev, currentPreset: preset }
     );
+  };
+
+  const handleResetSeenPresets = () => {
+    setSeenPresetKeys([activePreset]);
+  };
+
+  const handleToggleFavoritePreset = (presetKey: string) => {
+    setFavoritePresetKeys((prev) =>
+      prev.includes(presetKey)
+        ? prev.filter((k) => k !== presetKey)
+        : [...prev, presetKey]
+    );
+  };
+
+  const handleInspectMenuLiveFromAny = () => {
+    setSmhHub((prev) => ({ ...prev, open: false }));
+    setChallengeMinimized(true);
+    const targetId = lastEditedItemId;
+    if (targetId) {
+      setHighlightedMenuItemId(targetId);
+      window.setTimeout(() => {
+        setHighlightedMenuItemId((prev) => (prev === targetId ? null : prev));
+      }, 4500);
+    }
+    window.setTimeout(() => {
+      if (targetId) {
+        const el = document.querySelector(`[data-menu-item-id="${targetId}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
+      document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 90);
+  };
+
+  const handleOpenIdentityEditor = () => {
+    setSmhHub((prev) => ({ ...prev, open: false }));
+    setChallengeMinimized(false);
+    setChallengeWelcomeOpen(true);
   };
 
   const handleOpenChallenge = () => {
@@ -696,7 +754,7 @@ export default function App({
     const base = createInitialChallengeState(activePreset);
     const preservedName = (
       challenge.customBrandName ||
-      (hasDynamicSpecialties && activeSample === initialUrl.sample
+      (hasInitialUserIdentity && activeSample === initialUrl.sample
         ? initialUrl.brand || config.business.name
         : '')
     ).trim();
@@ -705,24 +763,94 @@ export default function App({
     setChallengeWelcomeOpen(true);
   };
 
-  const handleAcceptChallenge = (customBrandName?: string) => {
+  const handleAcceptChallenge = (
+    customBrandName?: string,
+    logoPayload?: ChallengeLogoPayload
+  ) => {
     const cleanName = (customBrandName || '').trim();
+    const wasAlreadyAccepted = challenge.accepted;
     setChallengeWelcomeOpen(false);
     setChallengeMinimized(false);
     setChallengeShowRequest(false);
     setSmhHub((prev) => ({ ...prev, open: false }));
-    if (cleanName) {
-      setConfig((prev) => applyMerchantBusinessPatch(prev, { name: cleanName }));
+
+    if (cleanName || logoPayload) {
+      setConfig((prev) => {
+        let next = prev;
+        if (cleanName) {
+          next = applyMerchantBusinessPatch(next, { name: cleanName });
+        }
+        if (logoPayload) {
+          if (logoPayload.dataUrl) {
+            next = {
+              ...next,
+              business: {
+                ...next.business,
+                logo: logoPayload.dataUrl,
+                logoSurface: logoPayload.palette?.logoSurface || 'transparent',
+              },
+            };
+            if (logoPayload.palette) {
+              const autoPreset = buildLogoThemePreset(logoPayload.palette);
+              next = {
+                ...next,
+                theme: {
+                  ...next.theme,
+                  presets: {
+                    ...next.theme.presets,
+                    [BRAND_AUTO_PRESET_KEY]: autoPreset,
+                  },
+                },
+              };
+            }
+          } else {
+            next = {
+              ...next,
+              business: {
+                ...next.business,
+                logo: undefined,
+                logoSurface: undefined,
+              },
+            };
+          }
+        }
+        return next;
+      });
     }
-    const baseState: ChallengeProgress = {
-      ...createInitialChallengeState(activePreset),
-      accepted: true,
-      stage: 'hero',
-    };
-    setChallenge(cleanName ? setChallengeBrandName(baseState, cleanName) : baseState);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (cleanName) {
+
+    if (logoPayload) {
+      if (logoPayload.dataUrl) {
+        savePreviewLogoData(logoPayload.dataUrl, cleanName || null);
+        savePreviewLogoPalette(logoPayload.palette, cleanName || null);
+        setActiveLogoPalette(logoPayload.palette);
+        if (logoPayload.palette) {
+          setActivePreset(BRAND_AUTO_PRESET_KEY);
+        }
+      } else {
+        savePreviewLogoData(null, cleanName || null);
+        savePreviewLogoPalette(null, cleanName || null);
+        setActiveLogoPalette(null);
+      }
+    }
+
+    if (wasAlreadyAccepted) {
+      setChallenge((prev) => (cleanName ? setChallengeBrandName(prev, cleanName) : prev));
+    } else {
+      const baseState: ChallengeProgress = {
+        ...createInitialChallengeState(activePreset),
+        accepted: true,
+        stage: 'hero',
+      };
+      setChallenge(cleanName ? setChallengeBrandName(baseState, cleanName) : baseState);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    if (cleanName && logoPayload?.dataUrl) {
+      showToast(`تم تطبيق اسم «${cleanName}» واللوجو حي على المعاينة ✓`);
+    } else if (cleanName) {
       showToast(`تم تطبيق اسم «${cleanName}» حي على المعاينة ✓`);
+    } else if (logoPayload?.dataUrl) {
+      showToast('تم تطبيق اللوجو على المعاينة حي ✓');
     }
   };
 
@@ -799,7 +927,7 @@ export default function App({
     a.download = `config-${activeSample}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`تم تحميل ملف config-${activeSample}.json`);
+    showToast(`تم حفظ نسخة من تعديلات «${config.business.name}» على جهازك ✓`);
   };
 
   const handleQuickChallengeEditPrice = () => {
@@ -817,6 +945,7 @@ export default function App({
     };
     const currencyLabel = config.business.currencyLabel || 'ج';
     handleApplyMerchantConfig(nextConfig, true);
+    setLastEditedItemId(targetItem.id);
     setChallenge((prev) =>
       recordMenuSaved(
         prev,
@@ -825,13 +954,14 @@ export default function App({
       )
     );
     showToast(
-      `✓ اتعدّل «${targetItem.name}» من ${oldPrice} إلى ${nextPrice} ${currencyLabel} — اتطبّق فوراً في المنيو!`
+      `✓ اتعدّل «${targetItem.name}» من ${oldPrice} إلى ${nextPrice} ${currencyLabel} — اضغط «شوف السعر» لرؤيته في المنيو!`
     );
   };
 
   const handleChallengeSwitchSample = async (sample: SampleKey) => {
     await handleSwitchSample(sample, undefined, true);
     setChallenge(createInitialChallengeState(getSmhProduct(sample).defaultPreset));
+    setSeenPresetKeys([getSmhProduct(sample).defaultPreset]);
     setChallengeMinimized(false);
     setChallengeWelcomeOpen(true);
   };
@@ -1042,6 +1172,7 @@ export default function App({
             onToggleFavorite={handleToggleFavorite}
             onSelectItem={handleSelectItem}
             onInspectItem={handleInspectItem}
+            highlightedItemId={highlightedMenuItemId}
           />
         );
       case 'offers':
@@ -1269,11 +1400,17 @@ export default function App({
         onPreviewSample={handleSwitchSample}
         onOpenSampleInMerchant={handleOpenSampleInMerchant}
         onSwitchPreset={handleSwitchPreset}
+        seenPresetKeys={seenPresetKeys}
+        favoritePresetKeys={favoritePresetKeys}
+        onToggleFavoritePreset={handleToggleFavoritePreset}
+        onResetSeenPresets={handleResetSeenPresets}
+        onInspectMenuLive={handleInspectMenuLiveFromAny}
         onApplyConfig={handleApplyMerchantConfig}
         onResetConfig={handleResetMerchantConfig}
-        onMenuSaved={(itemName, detail) =>
-          setChallenge((prev) => (prev.accepted ? recordMenuSaved(prev, itemName, detail) : prev))
-        }
+        onMenuSaved={(itemName, detail, itemId) => {
+          if (itemId) setLastEditedItemId(itemId);
+          setChallenge((prev) => (prev.accepted ? recordMenuSaved(prev, itemName, detail) : prev));
+        }}
         onQrAction={() =>
           setChallenge((prev) => (prev.accepted ? recordQrAction(prev) : prev))
         }
@@ -1295,27 +1432,36 @@ export default function App({
         hubOpen={smhHub.open}
         firstEditableItemName={config.menu.items[0]?.name}
         initialShowRequest={challengeShowRequest}
-        isCustomizedPreview={hasDynamicSpecialties && activeSample === initialUrl.sample}
+        isCustomizedPreview={
+          hasInitialUserIdentity ||
+          Boolean(challenge.customBrandName) ||
+          Boolean(config.business.logo)
+        }
+        hasUserIdentity={
+          hasInitialUserIdentity ||
+          Boolean(challenge.customBrandName) ||
+          Boolean(config.business.logo)
+        }
+        logoPalette={activeLogoPalette}
         presetBrandName={
-          hasDynamicSpecialties && activeSample === initialUrl.sample
+          hasInitialUserIdentity && activeSample === initialUrl.sample
             ? (initialUrl.brand || config.business.name)
             : undefined
         }
         onAcceptChallenge={handleAcceptChallenge}
+        onOpenIdentityEditor={handleOpenIdentityEditor}
         onDismissWelcome={() => setChallengeWelcomeOpen(false)}
         onCloseChallenge={handleCloseChallenge}
         onToggleMinimize={() => setChallengeMinimized((m) => !m)}
         onGoToStage={handleGoToChallengeStage}
         onSwitchPreset={handleSwitchPreset}
+        seenPresetKeys={seenPresetKeys}
+        favoritePresetKeys={favoritePresetKeys}
+        onToggleFavoritePreset={handleToggleFavoritePreset}
+        onResetSeenPresets={handleResetSeenPresets}
         onQuickEditPrice={handleQuickChallengeEditPrice}
         onTestCustomerOrder={handleTestCustomerOrderFromChallenge}
-        onInspectMenuLive={() => {
-          setSmhHub((prev) => ({ ...prev, open: false }));
-          setChallengeMinimized(true);
-          window.setTimeout(() => {
-            document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 80);
-        }}
+        onInspectMenuLive={handleInspectMenuLiveFromAny}
         onScrollToMenu={() => {
           document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }}

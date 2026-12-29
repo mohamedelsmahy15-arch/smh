@@ -187,15 +187,20 @@ function getSpecialtyHeroCopy(
   const includesAutoCafe = venueMode === 'both' && !specialties.includes('cafe');
   const fullLabels = includesAutoCafe ? [...labelList, 'ركن الكافيه'] : labelList;
   const joined = fullLabels.join(' · ');
+  const sensoryList =
+    fullLabels.length === 2
+      ? `${fullLabels[0]} و${fullLabels[1]}`
+      : `${fullLabels.slice(0, -1).join('، ')} و${fullLabels[fullLabels.length - 1]}`;
+  const hasCafeOrGelato = fullLabels.some((l) => /كافيه|جيلاتي|حلويات/.test(l));
 
   return {
-    eyebrow: `الإسكندرية · ${getVenueModeLabel(venueMode, 'ar')} · ${joined}`,
-    headline: `كل أقسامك في مكان واحد: ${fullLabels.slice(0, 2).join(' و')}${
-      fullLabels.length > 2 ? ' وأكتر' : ''
-    }`,
-    subheadline: `اجمع طلبك من (${joined}) في سلة واحدة وابعته جاهز على واتساب.`,
-    storyTitle: `منيو واحد يجمع ${fullLabels.length} أقسام بوضوح`,
-    storyParagraph: `العميل يشوف كل أقسام (${joined}) في رابط واحد سريع بدل البحث بين صور متفرقة.`,
+    eyebrow: `الإسكندرية · ${joined}`,
+    headline: hasCafeOrGelato
+      ? `${sensoryList}… كلها طازة وجاهزة لطلبك`
+      : `${sensoryList}… سخنة وطازة لحد باب بيتك`,
+    subheadline: `اختار اللي نفسك فيه من (${joined}) في سلة واحدة وابعت طلبك في ثواني على واتساب.`,
+    storyTitle: `كل اللي بتحبه… في مكان واحد`,
+    storyParagraph: `تصفح سريع لكل أقسام (${joined}) واطلب مباشرة على واتساب بدون انتظار أو رسائل متكررة.`,
   };
 }
 
@@ -630,8 +635,8 @@ export function composeSpecialtyAppConfig(
   const isMulti = safeKeys.length > 1 || (options.venueMode === 'both' && !safeKeys.includes('cafe'));
   const defaultBrand = isMulti
     ? options.venueMode === 'both'
-      ? 'مطعم وكافيه الإسكندرية (نموذج)'
-      : 'مطعمك في الإسكندرية (نموذج)'
+      ? 'اسم مكانك'
+      : 'اسم مطعمك'
     : primaryMeta.defaultBrand.ar;
 
   const finalBrand = (options.brandName || '').trim() || defaultBrand;
@@ -751,9 +756,9 @@ export function composeSpecialtyAppConfig(
     cafe: 'CAFE',
     gelato: 'GELATO',
   };
-  const cleanLatinName = isMulti
-    ? 'ALEXANDRIA'
-    : options.brandName?.trim()
+  const cleanLatinName = options.brandName?.trim()
+    ? ''
+    : isMulti
     ? ''
     : latinByKey[primaryMeta.key];
 

@@ -14,6 +14,7 @@ interface MenuSectionProps {
   onToggleFavorite: (itemId: string) => void;
   onSelectItem: (item: MenuItem) => void;
   onInspectItem: (item: MenuItem) => void;
+  highlightedItemId?: string | null;
 }
 
 function MenuCardStreet({
@@ -22,6 +23,7 @@ function MenuCardStreet({
   qty,
   isBooking,
   isFav,
+  isHighlighted = false,
   ui,
   onToggleFavorite,
   onSelect,
@@ -32,6 +34,7 @@ function MenuCardStreet({
   qty: number;
   isBooking: boolean;
   isFav: boolean;
+  isHighlighted?: boolean;
   ui: Record<string, string>;
   onToggleFavorite: (itemId: string) => void;
   onSelect: (item: MenuItem) => void;
@@ -43,9 +46,22 @@ function MenuCardStreet({
 
   return (
     <li
-      className="layout-street-card tactile flex flex-col justify-between p-4 sm:p-5"
+      data-menu-item-id={item.id}
+      className={`layout-street-card tactile relative flex flex-col justify-between p-4 transition-all duration-300 sm:p-5 ${
+        isHighlighted
+          ? 'ring-2 ring-emerald-400 ring-offset-2 ring-offset-[var(--t-bg)] shadow-[0_0_28px_rgba(16,185,129,0.28)]'
+          : ''
+      }`}
       style={{ backgroundColor: 'var(--t-surface)' }}
     >
+      {isHighlighted && (
+        <span
+          data-testid="menu-item-updated-badge"
+          className="mb-2 inline-flex self-start items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 ring-1 ring-emerald-400/40"
+        >
+          ✓ السعر اتحدّث فوراً
+        </span>
+      )}
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -207,6 +223,7 @@ function MenuDishRow({
   isMinimal,
   isBooking,
   isFav,
+  isHighlighted = false,
   ui,
   onToggleFavorite,
   onSelect,
@@ -218,6 +235,7 @@ function MenuDishRow({
   isMinimal: boolean;
   isBooking: boolean;
   isFav: boolean;
+  isHighlighted?: boolean;
   ui: Record<string, string>;
   onToggleFavorite: (itemId: string) => void;
   onSelect: (item: MenuItem) => void;
@@ -237,14 +255,28 @@ function MenuDishRow({
 
   return (
     <li
-      className={`group grid items-start gap-4 border-b transition-colors hover:bg-[color-mix(in_srgb,var(--t-surface)_55%,transparent)] sm:px-2 ${
+      data-menu-item-id={item.id}
+      className={`group grid items-start gap-4 border-b transition-all duration-300 hover:bg-[color-mix(in_srgb,var(--t-surface)_55%,transparent)] sm:px-2 ${
         isMinimal ? 'py-7' : 'py-5'
+      } ${
+        isHighlighted
+          ? 'rounded-2xl bg-emerald-500/[0.08] px-3 ring-2 ring-emerald-400/75 shadow-[0_0_26px_rgba(16,185,129,0.22)]'
+          : ''
       }`}
       style={{
-        borderColor: 'var(--t-line)',
+        borderColor: isHighlighted ? 'rgba(52,211,153,0.45)' : 'var(--t-line)',
         gridTemplateColumns: showPhoto ? '88px minmax(0, 1fr) auto' : 'minmax(0, 1fr) auto',
       }}
     >
+      {isHighlighted && (
+        <div
+          data-testid="menu-item-updated-badge"
+          className="col-span-full -mb-2 flex items-center gap-1.5 text-[11px] font-bold text-emerald-300"
+        >
+          <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-emerald-400" aria-hidden="true" />
+          <span>✓ السعر اتحدّث فوراً قدامك</span>
+        </div>
+      )}
       {showPhoto && (
         <button
           type="button"
@@ -437,6 +469,7 @@ export function MenuSection({
   onToggleFavorite,
   onSelectItem,
   onInspectItem,
+  highlightedItemId = null,
 }: MenuSectionProps) {
   const { menu, business, ui } = config;
   const [query, setQuery] = useState('');
@@ -724,6 +757,7 @@ export function MenuSection({
                         qty={itemQtyById[item.id] || 0}
                         isBooking={isBooking}
                         isFav={favorites.includes(item.id)}
+                        isHighlighted={highlightedItemId === item.id}
                         ui={ui}
                         onToggleFavorite={onToggleFavorite}
                         onSelect={onSelectItem}
@@ -742,6 +776,7 @@ export function MenuSection({
                         isMinimal={isMinimal}
                         isBooking={isBooking}
                         isFav={favorites.includes(item.id)}
+                        isHighlighted={highlightedItemId === item.id}
                         ui={ui}
                         onToggleFavorite={onToggleFavorite}
                         onSelect={onSelectItem}

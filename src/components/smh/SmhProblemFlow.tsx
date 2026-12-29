@@ -36,7 +36,8 @@ import {
 import { getDemoFreeDeliveryProgress } from '../../utils/smhDemoCart';
 import { getLogoContainerStyle, type LogoPalette } from '../../utils/smhLogoTheme';
 import type { SmhLang } from '../../utils/smhSite';
-import customerConfusedImg from '../../assets/images/customer_hijab_menu_full_1798400893078.jpg';
+import beforeRealisticImg from '../../assets/images/smh_before_realistic_1798548454486.jpg';
+import afterRealisticImg from '../../assets/images/smh_after_realistic_1798548468413.jpg';
 import { SmhCard } from './SmhCard';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 
@@ -78,6 +79,7 @@ interface JourneyStepMeta {
   shortLabel: string;
   headline: string;
   body: string;
+  ownerBenefit: string;
   icon: typeof Megaphone;
 }
 
@@ -88,6 +90,7 @@ const STEPS_META: Record<SmhLang, JourneyStepMeta[]> = {
       shortLabel: 'إعلان فيسبوك',
       headline: 'بوست فيسبوك يودّي للمنيو فوراً',
       body: 'العميل يشوف الأكل في الفيد، يضغط «اطلب الآن» جوه البوست — يلاقي المنيو والأسعار قدامه على طول.',
+      ownerBenefit: 'بدل ما زبون إعلانك يدخل الخاص ويمشي… يطلب قدامك فوراً.',
       icon: Megaphone,
     },
     {
@@ -95,6 +98,7 @@ const STEPS_META: Record<SmhLang, JourneyStepMeta[]> = {
       shortLabel: 'المنيو',
       headline: 'جرّب تضيف صنف بنفسك',
       body: 'اضغط «أضف» على أي صنف وشوف إزاي السلة والعدد بيتحدّثوا فوراً قدامك.',
+      ownerBenefit: 'صفر أسئلة مكررة عن «بكام؟» — العميل يقرّر بنفسه من غير ما يستنى رد.',
       icon: Smartphone,
     },
     {
@@ -102,6 +106,7 @@ const STEPS_META: Record<SmhLang, JourneyStepMeta[]> = {
       shortLabel: 'السلة',
       headline: 'عدّل الكمية… الإجمالي جاهز',
       body: 'العميل يراجع طلبه بوضوح قبل الإرسال من غير ما يسأل «كده الحساب كام؟».',
+      ownerBenefit: 'الإضافات والتوصيل المجاني يرفعوا قيمة الطلب بدل ما يتنسوا.',
       icon: ShoppingBag,
     },
     {
@@ -109,6 +114,7 @@ const STEPS_META: Record<SmhLang, JourneyStepMeta[]> = {
       shortLabel: 'واتساب',
       headline: 'رسالة مرتّبة جاهزة للإرسال',
       body: 'دي بالضبط الرسالة اللي اتكوّنت من اختيارك فوق — تقدر تنسخها أو تجرّبها باسم مكانك.',
+      ownerBenefit: 'رسالة جاهزة ومكتوبة — توفّر وقت الكاشير وتقلل غلطات التجهيز.',
       icon: MessageSquareText,
     },
   ],
@@ -118,6 +124,7 @@ const STEPS_META: Record<SmhLang, JourneyStepMeta[]> = {
       shortLabel: 'Facebook Ad',
       headline: 'Facebook post straight to menu',
       body: 'Guests spot the food in their feed, tap “Order Now”, and land straight on your menu and prices.',
+      ownerBenefit: 'Every ad click gets a direct ordering path instead of leaking into DMs.',
       icon: Megaphone,
     },
     {
@@ -125,6 +132,7 @@ const STEPS_META: Record<SmhLang, JourneyStepMeta[]> = {
       shortLabel: 'Menu',
       headline: 'Try adding an item live',
       body: 'Tap “Add” on any dish and watch the live cart counter update immediately.',
+      ownerBenefit: 'Your digital storefront shows menus & prices 24/7 — zero repeat “how much?” DMs.',
       icon: Smartphone,
     },
     {
@@ -132,6 +140,7 @@ const STEPS_META: Record<SmhLang, JourneyStepMeta[]> = {
       shortLabel: 'Cart',
       headline: 'Adjust quantities with live total',
       body: 'Customers double-check every item and total before messaging you.',
+      ownerBenefit: 'Smart add-ons and free-delivery goals lift order value and reduce mistakes.',
       icon: ShoppingBag,
     },
     {
@@ -139,6 +148,7 @@ const STEPS_META: Record<SmhLang, JourneyStepMeta[]> = {
       shortLabel: 'WhatsApp',
       headline: 'Clean order summary ready to send',
       body: 'Generated live from the items you just picked above — zero manual typing.',
+      ownerBenefit: 'Frees your team to confirm ready orders fast instead of typing everything manually.',
       icon: MessageSquareText,
     },
   ],
@@ -146,15 +156,75 @@ const STEPS_META: Record<SmhLang, JourneyStepMeta[]> = {
 
 const COMPARE_PAIRS: Record<SmhLang, Array<{ before: string; after: string }>> = {
   ar: [
-    { before: 'صور منيو قديمة', after: 'منيو واضح على الموبايل' },
-    { before: '«بكام؟» كل يوم', after: 'السعر واضح فوراً' },
-    { before: 'كتابة يدوية للطلب', after: 'رسالة واتساب جاهزة' },
+    {
+      before: 'تدفع إعلان… والعميل يهرب بسبب منيو مش واضح',
+      after: 'من الإعلان للطلب في ثواني — فلوس إعلانك تجيب أوردر فعلي',
+    },
+    {
+      before: 'ساعات ضايعة يومياً في «بكام؟ والتوصيل كام؟»',
+      after: 'السعر والتوصيل واضحين فوراً… صفر انتظار وصفر تكرار',
+    },
+    {
+      before: 'أخطاء كتابة وإضافات منسية تعطّل مطبخك',
+      after: 'رسالة واتساب جاهزة ومرتّبة + إضافات تزوّد قيمة الطلب',
+    },
   ],
   en: [
-    { before: 'Blurry menu photos', after: 'Clean mobile menu' },
-    { before: 'Daily “how much?” DMs', after: 'Clear upfront prices' },
-    { before: 'Manual order typing', after: 'Ready WhatsApp message' },
+    {
+      before: 'Paying for ads while guests drop off at blurry menus',
+      after: 'Ad click straight to ready menu — stop leaking ad spend',
+    },
+    {
+      before: 'Hours lost answering “how much?” and delivery fees',
+      after: 'Prices & delivery shown upfront — zero waiting or repeat DMs',
+    },
+    {
+      before: 'Manual typing mistakes and missed add-ons slow you down',
+      after: 'Clean WhatsApp order summary + add-ons that lift order value',
+    },
   ],
+};
+
+const VALUE_BRIDGE: Record<
+  SmhLang,
+  {
+    bridgeHeadline: string;
+    ownerTitle: string;
+    ownerPoints: string[];
+    customerTitle: string;
+    customerPoints: string[];
+  }
+> = {
+  ar: {
+    bridgeHeadline: 'منيوّك شغّال طول اليوم… وفريقك يرد بس على الطلب الجاهز.',
+    ownerTitle: 'العائد عليك كصاحب مطعم',
+    ownerPoints: [
+      'يحمي ميزانية إعلاناتك بتحويل النقرة لطلب واضح بدل الضياع في الخاص.',
+      'يوفّر وقت فريقك على فيسبوك لتأكيد الطلبات الجاهزة في ساعات عملك.',
+      'يرفع قيمة الطلب تلقائياً باقتراح الإضافات وشرط التوصيل المجاني.',
+    ],
+    customerTitle: 'العائد على عميلك',
+    customerPoints: [
+      'يشوف الأكل والأسعار بوضوح من أول لحظة بدون زووم أو إحباط.',
+      'يراجع طلبه والإجمالي ورسوم التوصيل قبل ما يبعت أي رسالة.',
+      'يبعت طلبه مرتّب وجاهز بضغطة واحدة من غير انتظار رد.',
+    ],
+  },
+  en: {
+    bridgeHeadline: 'Your digital storefront showcases your menu & prices 24/7 — freeing your team to confirm ready orders.',
+    ownerTitle: 'Value for the restaurant owner',
+    ownerPoints: [
+      'Protects ad spend by giving every click a direct ordering path.',
+      'Frees your social team to confirm ready orders during business hours.',
+      'Lifts average order value with smart add-ons and free-delivery nudges.',
+    ],
+    customerTitle: 'Value for the customer',
+    customerPoints: [
+      'Clear dishes and upfront prices with zero squinting or zooming.',
+      'Full visibility of items, total, and delivery before messaging.',
+      'Sends a structured order in one tap without waiting for replies.',
+    ],
+  },
 };
 
 export function SmhProblemFlow({
@@ -332,7 +402,7 @@ export function SmhProblemFlow({
           : 'Try Cart with Sample';
     }
     if (activeStepIndex === 2) return isAr ? 'جهّز رسالة واتساب' : 'Build WhatsApp Order';
-    return isAr ? 'ابدأ تجربتك باسم مطعمك' : 'Try with Your Brand';
+    return isAr ? 'شوف فرعك باسم مطعمك دلوقتي' : 'See Your Storefront Live';
   })();
 
   return (
@@ -1023,10 +1093,20 @@ export function SmhProblemFlow({
                     <p className="mt-2.5 text-sm font-medium leading-[1.75] text-[#D3D3D3] sm:text-[15px]">
                       {activeStep.body}
                     </p>
+                    <div
+                      data-testid={`flow-owner-benefit-${activeStep.num}`}
+                      className="mt-3.5 flex items-start gap-2 rounded-xl border border-[#DBA434]/30 bg-[#020D1E]/85 px-3 py-2.5 text-[12px] font-semibold leading-relaxed text-[#FCD978]"
+                    >
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+                      <span>
+                        <span className="text-white/90">{isAr ? 'الفايدة لمحلك: ' : 'Why it helps: '}</span>
+                        {activeStep.ownerBenefit}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Single Primary Progression Button (Step 01 uses the single CTA inside the ad card) */}
-                  <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[#D3D3D3]/14 pt-4">
+                  <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-[#D3D3D3]/14 pt-4">
                     {activeStepIndex === 0 ? (
                       <p className="inline-flex items-center gap-2 text-xs font-semibold text-[#FCD978]">
                         <NextIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1037,30 +1117,39 @@ export function SmhProblemFlow({
                         </span>
                       </p>
                     ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={handlePrimaryNext}
-                          className="smh-btn-glow smh-btn-primary inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-xs font-bold text-[#020D1E] sm:flex-none sm:text-sm"
-                        >
-                          {activeStepIndex === 3 && (
-                            <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          )}
-                          <span>{primaryCtaLabel}</span>
-                          {activeStepIndex < 3 && (
-                            <NextIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          )}
-                        </button>
+                      <div className="flex w-full flex-col gap-2">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={handlePrimaryNext}
+                            className="smh-btn-glow smh-btn-primary inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-xs font-bold text-[#020D1E] sm:flex-none sm:text-sm"
+                          >
+                            {activeStepIndex === 3 && (
+                              <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            )}
+                            <span>{primaryCtaLabel}</span>
+                            {activeStepIndex < 3 && (
+                              <NextIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            )}
+                          </button>
 
-                        <button
-                          type="button"
-                          onClick={() => setActiveStepIndex((i) => Math.max(0, i - 1))}
-                          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#D3D3D3]/20 px-4 text-xs font-semibold text-white transition-colors hover:border-[#DBA434]"
-                        >
-                          <PrevIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{isAr ? 'السابق' : 'Back'}</span>
-                        </button>
-                      </>
+                          <button
+                            type="button"
+                            onClick={() => setActiveStepIndex((i) => Math.max(0, i - 1))}
+                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#D3D3D3]/20 px-4 text-xs font-semibold text-white transition-colors hover:border-[#DBA434]"
+                          >
+                            <PrevIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{isAr ? 'السابق' : 'Back'}</span>
+                          </button>
+                        </div>
+                        {activeStepIndex === 3 && (
+                          <p className="text-[11px] font-medium text-[#D3D3D3]/80">
+                            {isAr
+                              ? 'معاينة مجانية باسم مطعمك ولوجوك — بدون أي التزام.'
+                              : 'Free preview with your brand & logo — zero commitment.'}
+                          </p>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1068,19 +1157,19 @@ export function SmhProblemFlow({
             </SmhCard>
           </div>
         ) : (
-          /* Compact Before / After Comparison — Zero Wall of Text */
-          <div className="mt-6 space-y-3.5">
+          /* Persuasive Before / After Comparison with Matched-Pair Photography & Value Bridge */
+          <div className="mt-6 space-y-4">
             <div className="grid gap-2.5 sm:grid-cols-3">
               {comparePairs.map((pair, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-col gap-1.5 rounded-xl border border-[#D3D3D3]/14 bg-[#020D1E] px-3.5 py-3"
+                  className="flex flex-col justify-between gap-2 rounded-xl border border-[#DBA434]/22 bg-[#020D1E] px-4 py-3.5"
                 >
-                  <span className="text-[11px] font-medium text-rose-300/90 line-through decoration-rose-400/50">
+                  <span className="text-[11.5px] font-medium leading-relaxed text-rose-300/90 line-through decoration-rose-400/60">
                     {pair.before}
                   </span>
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-[#FCD978] sm:text-[13px]">
-                    <Check className="h-3.5 w-3.5 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+                  <span className="flex items-start gap-2 text-[12.5px] font-bold leading-snug text-[#FCD978] sm:text-[13px]">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4ADE80]" aria-hidden="true" />
                     <span>{pair.after}</span>
                   </span>
                 </div>
@@ -1088,25 +1177,37 @@ export function SmhProblemFlow({
             </div>
 
             <div className="rounded-2xl border border-[#DBA434]/38 bg-[#020D1E] p-3 text-white sm:p-4">
-              <div className="mx-auto max-w-2xl">
+              <div className="mx-auto max-w-3xl">
                 <BeforeAfterSlider
                   lang={lang}
                   compact
-                  beforeImage={customerConfusedImg}
+                  beforeImage={beforeRealisticImg}
+                  afterImage={afterRealisticImg}
+                  afterPreview={
+                    dynamicDishes[0]
+                      ? {
+                          brandName: displayBrand,
+                          dishName: dynamicDishes[0].name[lang],
+                          dishPrice: dynamicDishes[0].price,
+                          dishImage: dynamicDishes[0].image,
+                          logoUrl,
+                        }
+                      : undefined
+                  }
                   beforeLabel={
                     isAr
-                      ? 'قبل: صور منيو غير واضحة وأسئلة متكررة'
-                      : 'Before: Blurry menu photos and repetitive questions'
+                      ? 'قبل: زبون متحيّر بيعمل زووم في منيو قديم ومستني رد'
+                      : 'Before: Frustrated guest squinting at a menu waiting for replies'
                   }
                   afterLabel={
                     isAr
-                      ? 'بعد: تجربة SMH منظّمة وطلب جاهز لواتساب'
-                      : 'After: Clean SMH mobile ordering prepared for WhatsApp'
+                      ? 'بعد: نفس العميل بيطلب براحة وسرعة بضغطة واحدة عبر SMH'
+                      : 'After: Same guest ordering effortlessly in one tap with SMH'
                   }
                   hint={
                     isAr
-                      ? 'اسحب الشريط يمين وشمال للمقارنة السريعة'
-                      : 'Drag left or right for a quick visual comparison'
+                      ? 'اسحب الشريط يمين وشمال وشوف الفرق على نفس العميل'
+                      : 'Drag left or right to compare the exact same moment'
                   }
                   ariaLabel={
                     isAr
@@ -1114,6 +1215,45 @@ export function SmhProblemFlow({
                       : 'Compare customer ordering experience before and after SMH'
                   }
                 />
+              </div>
+            </div>
+
+            {/* Owner ↔ Customer Linked Value Bridge */}
+            <div
+              data-testid="compare-value-bridge"
+              className="rounded-2xl border border-[#DBA434]/28 bg-[#041229] p-4 sm:p-5"
+            >
+              <p className="text-center text-xs font-extrabold leading-relaxed text-[#FCD978] sm:text-sm">
+                {VALUE_BRIDGE[lang].bridgeHeadline}
+              </p>
+              <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-[#DBA434]/25 bg-[#020D1E]/90 p-3.5">
+                  <p className="text-xs font-extrabold text-[#FCD978] sm:text-[13px]">
+                    {VALUE_BRIDGE[lang].ownerTitle}
+                  </p>
+                  <ul className="mt-2 space-y-1.5 text-[12px] leading-relaxed text-[#E6EBF0]">
+                    {VALUE_BRIDGE[lang].ownerPoints.map((pt, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#DBA434]" aria-hidden="true" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl border border-[#4ADE80]/22 bg-[#020D1E]/90 p-3.5">
+                  <p className="text-xs font-extrabold text-[#4ADE80] sm:text-[13px]">
+                    {VALUE_BRIDGE[lang].customerTitle}
+                  </p>
+                  <ul className="mt-2 space-y-1.5 text-[12px] leading-relaxed text-[#E6EBF0]">
+                    {VALUE_BRIDGE[lang].customerPoints.map((pt, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
           </div>

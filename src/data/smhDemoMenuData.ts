@@ -952,19 +952,19 @@ export function toggleSpecialtySelection(
   current: HeroDemoCategoryKey[],
   key: HeroDemoCategoryKey,
   max: number = MAX_MULTI_SPECIALTIES
-): { next: HeroDemoCategoryKey[]; hitLimit: boolean } {
+): { next: HeroDemoCategoryKey[]; hitLimit: boolean; hitMin: boolean } {
   const exists = current.includes(key);
   if (exists) {
     // Keep at least one specialty selected so the live preview is never empty.
     if (current.length <= 1) {
-      return { next: current, hitLimit: false };
+      return { next: current, hitLimit: false, hitMin: true };
     }
-    return { next: current.filter((k) => k !== key), hitLimit: false };
+    return { next: current.filter((k) => k !== key), hitLimit: false, hitMin: false };
   }
   if (current.length >= max) {
-    return { next: current, hitLimit: true };
+    return { next: current, hitLimit: true, hitMin: false };
   }
-  return { next: [...current, key], hitLimit: false };
+  return { next: [...current, key], hitLimit: false, hitMin: false };
 }
 
 export function getSearchableItemsForSelection(

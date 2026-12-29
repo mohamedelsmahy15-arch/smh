@@ -471,7 +471,7 @@ export function SmhLivePhonePreview({
 
   return (
     <div
-      className="relative mx-auto w-full max-w-[366px] select-none"
+      className="relative mx-auto w-full max-w-[336px] select-none sm:max-w-[350px] md:max-w-[336px] lg:max-w-[338px] xl:max-w-[366px]"
       data-testid="live-phone-preview"
       data-phone-theme={phoneTheme}
     >
@@ -497,7 +497,7 @@ export function SmhLivePhonePreview({
       <div className="rounded-[3.1rem] border-[2px] border-[#8A94A6]/55 bg-gradient-to-b from-[#2B3240] via-[#121722] to-[#1E2430] p-[9px] shadow-[0_38px_90px_-18px_rgba(2,13,30,0.9),0_0_0_1px_rgba(255,255,255,0.12)_inset]">
         <div className="overflow-hidden rounded-[2.55rem] bg-black p-[4px]">
           <div
-            className={`relative flex h-[628px] flex-col overflow-hidden rounded-[2.3rem] transition-colors duration-300 ${shellBg}`}
+            className={`relative flex h-[564px] flex-col overflow-hidden rounded-[2.3rem] transition-colors duration-300 sm:h-[590px] lg:h-[584px] xl:h-[628px] ${shellBg}`}
           >
             {/* Authentic iOS Status Bar with LIVE device clock + Dynamic Island */}
             <div
@@ -770,41 +770,62 @@ export function SmhLivePhonePreview({
                         : `Search results: ${visibleItems.length} items`}
                     </p>
                   ) : (
-                    <div
-                      className="smh-no-scrollbar mt-1.5 flex items-center gap-1.5 overflow-x-auto pb-0.5"
-                      data-testid="phone-menu-subtabs"
-                    >
-                      {menuTabs.map((tab) => {
-                        const selected = activeMenuTab.id === tab.id;
-                        return (
-                          <button
-                            key={tab.id}
-                            type="button"
-                            onClick={() => setActiveMenuTabId(tab.id)}
-                            aria-pressed={selected}
-                            className={`min-h-[25px] shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2.5 text-[10px] font-bold transition-colors ${
-                              selected
-                                ? isLight
-                                  ? 'border-[#020D1E] bg-[#020D1E] text-[#FCD978]'
-                                  : ''
-                                : isLight
-                                ? 'border-[#D7CCB8] bg-white text-[#5A6573]'
-                                : 'border-white/15 bg-transparent text-[#D3D3D3]'
-                            }`}
-                            style={
-                              selected && !isLight
-                                ? {
-                                    borderColor: accentColor,
-                                    backgroundColor: `${accentColor}26`,
-                                    color: logoPalette?.accent ? '#ffffff' : '#FCD978',
-                                  }
-                                : undefined
-                            }
-                          >
-                            {tab.label}
-                          </button>
-                        );
-                      })}
+                    <div className="mt-1.5">
+                      {(isMulti || venueMode === 'both') && (
+                        <p
+                          className={`mb-1 flex items-center gap-1 text-[9.5px] font-bold ${mutedText}`}
+                          data-testid="phone-subtabs-label"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="inline-block h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: accentColor }}
+                          />
+                          <span>
+                            {lang === 'ar'
+                              ? 'أقسامك المختارة — اضغط للتبديل:'
+                              : 'Your sections — tap to switch:'}
+                          </span>
+                        </p>
+                      )}
+                      <div
+                        className="smh-no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
+                        data-testid="phone-menu-subtabs"
+                      >
+                        {menuTabs.map((tab) => {
+                          const selected = activeMenuTab.id === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              onClick={() => setActiveMenuTabId(tab.id)}
+                              aria-pressed={selected}
+                              className={`min-h-[26px] shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2.5 text-[10px] font-extrabold transition-all ${
+                                selected
+                                  ? isLight
+                                    ? 'border-[#020D1E] bg-[#020D1E] text-[#FCD978] shadow-sm'
+                                    : logoPalette?.accent
+                                    ? 'text-white shadow-sm'
+                                    : 'border-[#DBA434] bg-[#DBA434] text-[#020D1E] shadow-sm'
+                                  : isLight
+                                  ? 'border-[#D7CCB8] bg-white text-[#4A5563]'
+                                  : 'border-white/20 bg-white/[0.04] text-[#E2E6EC]'
+                              }`}
+                              style={
+                                selected && !isLight && logoPalette?.accent
+                                  ? {
+                                      borderColor: accentColor,
+                                      backgroundColor: `${accentColor}44`,
+                                      color: '#ffffff',
+                                    }
+                                  : undefined
+                              }
+                            >
+                              {tab.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                 </div>

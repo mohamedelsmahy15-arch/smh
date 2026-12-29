@@ -39,7 +39,7 @@ export function Hero({
   const renderHeroLogoLockup = (variant: 'default' | 'street' = 'default', heroBackdrop: 'dark' | 'light' = backdropMode) => {
     if (!business.logo) return null;
     return (
-      <div className="anim-hero-rise mt-3.5 flex flex-wrap items-center gap-3 sm:mt-4" style={{ animationDelay: '70ms' }}>
+      <div className="anim-hero-rise mt-3 flex flex-wrap items-center gap-3.5 sm:mt-4" style={{ animationDelay: '40ms' }}>
         <BrandLogoMark
           src={business.logo}
           alt={business.name}
@@ -49,22 +49,51 @@ export function Hero({
           variant={variant}
           dataTestId="preview-hero-logo"
         />
-        <div className="flex flex-col justify-center">
+        {business.establishedYear && (
           <span
-            className="font-display text-lg font-bold leading-tight sm:text-xl"
-            style={{ color: heroBackdrop === 'dark' && showImage ? '#f6f1ea' : 'var(--t-ink)' }}
+            className="rounded-full border px-3 py-1 text-[11px] font-bold tracking-[0.12em] tabular-nums"
+            style={{
+              borderColor: heroBackdrop === 'dark' && showImage ? 'rgba(214,182,124,0.45)' : 'var(--t-line)',
+              color: heroBackdrop === 'dark' && showImage ? '#e2c99d' : 'var(--t-secondary)',
+              backgroundColor: heroBackdrop === 'dark' && showImage ? 'rgba(10,12,17,0.45)' : 'transparent',
+            }}
           >
-            {business.name}
+            منذ {business.establishedYear}
           </span>
-          {(business.latinName || business.establishedYear) && (
-            <span
-              className="mt-0.5 text-[11px] font-semibold tracking-[0.14em] uppercase"
-              style={{ color: heroBackdrop === 'dark' && showImage ? '#d6b67c' : 'var(--t-secondary)' }}
-            >
-              {business.establishedYear ? `منذ ${business.establishedYear}` : business.latinName}
-            </span>
-          )}
-        </div>
+        )}
+      </div>
+    );
+  };
+  const renderHeroWordmark = (heroBackdrop: 'dark' | 'light' = backdropMode, showFlame = false) => {
+    const isPlaceholderBrand = business.name === 'اسم مطعمك' || business.name === 'اسم مكانك';
+    return (
+      <div className="anim-hero-rise mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:mt-3.5" style={{ animationDelay: '40ms' }}>
+        {showFlame && !isBooking && <BrandEmblemFlame immediate className="h-7 w-7 sm:h-9 sm:w-9" />}
+        <span
+          className={`font-display font-bold leading-tight ${
+            isPlaceholderBrand
+              ? 'text-xl sm:text-2xl opacity-90'
+              : 'text-2xl sm:text-4xl'
+          }`}
+          style={{
+            color:
+              heroBackdrop === 'dark' && showImage
+                ? isPlaceholderBrand
+                  ? '#f0d8a8'
+                  : '#f6f1ea'
+                : 'var(--t-accent)',
+          }}
+        >
+          {business.name}
+        </span>
+        {business.establishedYear && (
+          <span
+            className="text-[11px] font-semibold tracking-wider tabular-nums"
+            style={{ color: heroBackdrop === 'dark' && showImage ? '#d6b67c' : 'var(--t-secondary)' }}
+          >
+            منذ {business.establishedYear}
+          </span>
+        )}
       </div>
     );
   };
@@ -148,36 +177,23 @@ export function Hero({
               </span>
             </div>
 
-            {business.logo ? (
-              renderHeroLogoLockup('default')
-            ) : (
-              <div className="anim-hero-rise mt-4 flex flex-wrap items-center gap-3">
-                <span className="font-display text-4xl font-bold sm:text-6xl" style={{ color: 'var(--t-ink)' }}>
-                  {business.name}
-                </span>
-                {business.establishedYear && (
-                  <span className="text-xs font-semibold tracking-wider" style={{ color: 'var(--t-secondary)' }}>
-                    منذ {business.establishedYear}
-                  </span>
-                )}
-              </div>
-            )}
+            {business.logo ? renderHeroLogoLockup('default') : renderHeroWordmark(backdropMode)}
 
             <h1
-              className="anim-hero-rise font-display mt-3 text-2xl font-bold leading-[1.3] sm:text-4xl lg:text-[2.65rem]"
-              style={{ color: 'var(--t-ink)', textWrap: 'balance', animationDelay: '100ms' }}
+              className="anim-hero-rise font-display mt-2.5 text-2xl font-bold leading-[1.28] sm:text-4xl lg:text-[2.55rem]"
+              style={{ color: 'var(--t-ink)', textWrap: 'balance', animationDelay: '60ms' }}
             >
               {hero.headline}
             </h1>
 
             <p
-              className="anim-hero-rise mt-3 max-w-xl text-sm leading-relaxed sm:text-base"
-              style={{ color: 'var(--t-ink-muted)', animationDelay: '180ms' }}
+              className="anim-hero-rise mt-2.5 max-w-xl text-sm leading-relaxed sm:text-base"
+              style={{ color: 'var(--t-ink-muted)', animationDelay: '100ms' }}
             >
               {hero.subheadline}
             </p>
 
-            <div className="anim-hero-rise mt-6 flex flex-wrap items-center gap-3" style={{ animationDelay: '260ms' }}>
+            <div className="anim-hero-rise mt-5 flex flex-wrap items-center gap-3" style={{ animationDelay: '130ms' }}>
               <button
                 type="button"
                 onClick={onStartOrder}
@@ -295,24 +311,22 @@ export function Hero({
                 </span>
               </div>
 
-              {business.logo && renderHeroLogoLockup('default')}
+              {business.logo ? renderHeroLogoLockup('default') : renderHeroWordmark(backdropMode)}
               <h1
-                className={`anim-hero-rise font-display text-3xl font-bold leading-[1.25] sm:text-4xl lg:text-5xl ${
-                  business.logo ? 'mt-3' : 'mt-3'
-                }`}
-                style={{ color: 'var(--t-ink)', textWrap: 'balance' }}
+                className="anim-hero-rise font-display mt-2.5 text-2xl font-bold leading-[1.26] sm:text-4xl lg:text-[2.6rem]"
+                style={{ color: 'var(--t-ink)', textWrap: 'balance', animationDelay: '60ms' }}
               >
                 {hero.headline}
               </h1>
 
               <p
-                className="anim-hero-rise mt-3 text-sm leading-relaxed sm:text-base"
+                className="anim-hero-rise mt-2.5 text-sm leading-relaxed sm:text-base"
                 style={{ color: 'var(--t-ink-muted)', animationDelay: '100ms' }}
               >
                 {hero.subheadline}
               </p>
 
-              <div className="anim-hero-rise mt-6 flex flex-wrap items-center gap-3" style={{ animationDelay: '180ms' }}>
+              <div className="anim-hero-rise mt-5 flex flex-wrap items-center gap-3" style={{ animationDelay: '130ms' }}>
                 <button
                   type="button"
                   onClick={onStartOrder}
@@ -401,42 +415,23 @@ export function Hero({
               </span>
             </div>
 
-            {business.logo ? (
-              renderHeroLogoLockup('street')
-            ) : (
-              <div className="anim-hero-rise mt-4 flex flex-wrap items-center gap-3" style={{ animationDelay: '70ms' }}>
-                <span
-                  className="font-display text-4xl font-black leading-none sm:text-7xl"
-                  style={{ color: 'var(--t-accent)' }}
-                >
-                  {business.name}
-                </span>
-                {business.latinName && (
-                  <span
-                    className="text-xs font-black tracking-[0.2em] uppercase"
-                    style={{ color: 'var(--t-ink)' }}
-                  >
-                    {business.latinName}
-                  </span>
-                )}
-              </div>
-            )}
+            {business.logo ? renderHeroLogoLockup('street') : renderHeroWordmark(backdropMode)}
 
             <h1
-              className="anim-hero-rise font-display mt-3 text-2xl font-black leading-[1.15] sm:text-5xl"
-              style={{ color: 'var(--t-ink)', textWrap: 'balance', animationDelay: '140ms' }}
+              className="anim-hero-rise font-display mt-2.5 text-2xl font-black leading-[1.2] sm:text-4xl lg:text-[2.65rem]"
+              style={{ color: 'var(--t-ink)', textWrap: 'balance', animationDelay: '60ms' }}
             >
               {hero.headline}
             </h1>
 
             <p
-              className="anim-hero-rise mt-3 max-w-xl text-sm font-medium leading-relaxed sm:text-lg"
-              style={{ color: 'var(--t-ink-muted)', animationDelay: '220ms' }}
+              className="anim-hero-rise mt-2.5 max-w-xl text-sm font-medium leading-relaxed sm:text-base"
+              style={{ color: 'var(--t-ink-muted)', animationDelay: '100ms' }}
             >
               {hero.subheadline}
             </p>
 
-            <div className="anim-hero-rise mt-6 flex flex-wrap items-center gap-3" style={{ animationDelay: '300ms' }}>
+            <div className="anim-hero-rise mt-5 flex flex-wrap items-center gap-3" style={{ animationDelay: '130ms' }}>
               <button
                 type="button"
                 onClick={onStartOrder}
@@ -521,22 +516,22 @@ export function Hero({
               </span>
             </div>
 
-            {business.logo && renderHeroLogoLockup('default')}
+            {business.logo ? renderHeroLogoLockup('default') : renderHeroWordmark(backdropMode)}
             <h1
-              className="anim-hero-rise font-display mt-3 text-3xl font-medium leading-[1.28] sm:text-5xl"
-              style={{ color: 'var(--t-ink)', textWrap: 'balance', animationDelay: '100ms' }}
+              className="anim-hero-rise font-display mt-2.5 text-2xl font-semibold leading-[1.28] sm:text-4xl lg:text-[2.55rem]"
+              style={{ color: 'var(--t-ink)', textWrap: 'balance', animationDelay: '60ms' }}
             >
               {hero.headline}
             </h1>
 
             <p
-              className="anim-hero-rise mt-3 max-w-xl text-sm leading-relaxed sm:text-lg"
-              style={{ color: 'var(--t-ink-muted)', animationDelay: '180ms' }}
+              className="anim-hero-rise mt-2.5 max-w-xl text-sm leading-relaxed sm:text-base"
+              style={{ color: 'var(--t-ink-muted)', animationDelay: '100ms' }}
             >
               {hero.subheadline}
             </p>
 
-            <div className="anim-hero-rise mt-6 flex flex-wrap items-center gap-3" style={{ animationDelay: '260ms' }}>
+            <div className="anim-hero-rise mt-5 flex flex-wrap items-center gap-3" style={{ animationDelay: '130ms' }}>
               <button
                 type="button"
                 onClick={onStartOrder}
@@ -622,7 +617,7 @@ export function Hero({
         />
       )}
 
-      <div className="relative z-10 mx-auto flex min-h-[410px] max-w-6xl flex-col justify-end px-4 py-8 sm:min-h-[470px] sm:px-6 lg:min-h-[490px] lg:py-11">
+      <div className="relative z-10 mx-auto flex min-h-[380px] max-w-6xl flex-col justify-center px-4 py-8 sm:min-h-[430px] sm:px-6 lg:min-h-[460px] lg:py-10 lg:pb-16">
         <div
           className="max-w-2xl"
           style={{ color: showImage ? '#f5efe6' : 'var(--t-ink)' }}
@@ -654,45 +649,27 @@ export function Hero({
             </span>
           </div>
 
-          {business.logo ? (
-            renderHeroLogoLockup('default', showImage ? 'dark' : backdropMode)
-          ) : (
-            <div
-              className="anim-hero-rise mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-2 sm:mt-4"
-              style={{ animationDelay: '90ms' }}
-            >
-              {showGrillAtmosphere && !isBooking && <BrandEmblemFlame immediate className="h-8 w-8 sm:h-11 sm:w-11" />}
-              <span className="font-display text-4xl font-bold leading-none [text-shadow:0_2px_16px_rgba(0,0,0,0.85)] sm:text-6xl">
-                {business.name}
-              </span>
-              {business.latinName && (
-                <span
-                  className="text-xs font-semibold tracking-[0.22em] uppercase"
-                  style={{ color: showImage ? '#d6b67c' : 'var(--t-secondary)' }}
-                >
-                  {business.latinName}
-                </span>
-              )}
-            </div>
-          )}
+          {business.logo
+            ? renderHeroLogoLockup('default', showImage ? 'dark' : backdropMode)
+            : renderHeroWordmark(showImage ? 'dark' : backdropMode, showGrillAtmosphere)}
 
           <h1
-            className="anim-hero-rise font-display mt-3.5 text-2xl font-bold leading-[1.24] [text-shadow:0_2px_18px_rgba(0,0,0,0.9)] sm:mt-5 sm:text-4xl lg:text-5xl"
-            style={{ textWrap: 'balance', animationDelay: '160ms' }}
+            className="anim-hero-rise font-display mt-2.5 text-2xl font-bold leading-[1.24] [text-shadow:0_2px_18px_rgba(0,0,0,0.9)] sm:mt-3.5 sm:text-4xl lg:text-[2.75rem]"
+            style={{ textWrap: 'balance', animationDelay: '60ms' }}
           >
             {hero.headline}
           </h1>
 
           <p
-            className="anim-hero-rise mt-3 max-w-xl text-sm leading-relaxed [text-shadow:0_1px_12px_rgba(0,0,0,0.9)] sm:mt-4 sm:text-lg"
-            style={{ color: showImage ? '#f0e8dd' : 'var(--t-ink-muted)', animationDelay: '240ms' }}
+            className="anim-hero-rise mt-2.5 max-w-xl text-sm leading-relaxed [text-shadow:0_1px_12px_rgba(0,0,0,0.9)] sm:mt-3 sm:text-base"
+            style={{ color: showImage ? '#f0e8dd' : 'var(--t-ink-muted)', animationDelay: '100ms' }}
           >
             {hero.subheadline}
           </p>
 
           <div
-            className="anim-hero-rise mt-6 flex flex-wrap items-center gap-3 sm:mt-8"
-            style={{ animationDelay: '320ms' }}
+            className="anim-hero-rise mt-5 flex flex-wrap items-center gap-3 sm:mt-6"
+            style={{ animationDelay: '130ms' }}
           >
             <button
               type="button"

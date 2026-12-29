@@ -84,8 +84,10 @@ const HERO_COPY = {
       'شغلك يستاهل يتشاف صح — منيو باسم مطعمك وصور تفتح النفس، يوصلّك العميل ويطلب في ثواني.',
     venueLabel: '١ · نوع مكانك',
     specialtyLabel: '٢ · الأقسام والتخصصات',
-    specialtyHint: `اختار لحد ${MAX_MULTI_SPECIALTIES} أقسام`,
+    specialtyHint: `اختار لحد ${MAX_MULTI_SPECIALTIES} — أو بدّل بضغطة`,
     limitWarning: `اخترت الحد الأقصى (${MAX_MULTI_SPECIALTIES} أقسام) — اضغط على أي قسم مختار لإزالته أو استبداله.`,
+    minWarning: (label: string) =>
+      `«${label}» هو القسم المعروض حالياً — اضغط على أي تخصص تاني عشان تبدّله أو تضيفه معاه (حتى ${MAX_MULTI_SPECIALTIES} أقسام).`,
     swipeHint: 'اسحب للباقي',
     inputLabel: 'اكتب اسم مطعمك',
     inputPlaceholder: 'اكتب اسم مطعمك أو كافيهك…',
@@ -102,7 +104,7 @@ const HERO_COPY = {
     submitSubHint: 'يفتح موقع كامل باسمك ولوجوك وكل الأقسام المختارة',
     journeyLink: 'شوف رحلة الطلب',
     trustLine: 'معاينة مجانية بدون التزام · مراجعة يدوية للوجو وصفحتك · التنفيذ حسب احتياج مكانك',
-    phoneStageBadge: 'معاينة حية · جرّب التصفح والطلب',
+    phoneStageBadge: 'نبذة سريعة تفاعلية — افتح المعاينة للموقع الكامل',
     quickReviewLabel: 'عايز رأي سريع قبل ما تقرر؟ ابعت اللوجو ولينك صفحتك',
     quickReviewAction: 'واتساب 01024235205',
     otherBizLink: 'نشاطك مش مطعم؟ (عيادة، متجر، خدمات)',
@@ -121,8 +123,10 @@ const HERO_COPY = {
       'Your work deserves to be seen properly — a vivid menu with your brand name so customers reach you and order in seconds.',
     venueLabel: '1 · Venue type',
     specialtyLabel: '2 · Sections & specialties',
-    specialtyHint: `Pick up to ${MAX_MULTI_SPECIALTIES}`,
+    specialtyHint: `Pick up to ${MAX_MULTI_SPECIALTIES} · tap another to swap`,
     limitWarning: `Maximum reached (${MAX_MULTI_SPECIALTIES} sections) — tap any active chip to remove or swap.`,
+    minWarning: (label: string) =>
+      `"${label}" is currently previewed — tap any other section to switch or add alongside it (up to ${MAX_MULTI_SPECIALTIES}).`,
     swipeHint: 'Swipe for more',
     inputLabel: 'Type your restaurant name',
     inputPlaceholder: 'Type your venue name…',
@@ -139,7 +143,7 @@ const HERO_COPY = {
     submitSubHint: 'Opens a full website with your name, logo & selected sections',
     journeyLink: 'See the order journey',
     trustLine: 'Free preview with zero commitment · Manual logo & page review · Scoped to your venue',
-    phoneStageBadge: 'Live Preview · Tap & test ordering',
+    phoneStageBadge: 'Quick live summary — open preview for full site',
     quickReviewLabel: 'Want honest feedback first? Send your logo & Facebook link',
     quickReviewAction: 'WhatsApp 01024235205',
     otherBizLink: 'Not a restaurant? (clinic, retail, services)',
@@ -168,6 +172,7 @@ export function SmhHeroSection({
   onNavigatePreview,
 }: SmhHeroSectionProps) {
   const [limitNotice, setLimitNotice] = useState(false);
+  const [minNoticeLabel, setMinNoticeLabel] = useState<string | null>(null);
   const [logoError, setLogoError] = useState<string | null>(null);
   const [hasInteracted, setHasInteracted] = useState(false);
   const [isPhoneVisible, setIsPhoneVisible] = useState(false);
@@ -204,6 +209,7 @@ export function SmhHeroSection({
     onVenueModeChange(nextMode);
     setHasInteracted(true);
     setLimitNotice(false);
+    setMinNoticeLabel(null);
     const allowedKeys = new Set(getSpecialtiesForVenueMode(nextMode).map((s) => s.key));
     const filtered = selectedCategories.filter((key) => allowedKeys.has(key));
     if (filtered.length > 0) {
@@ -216,13 +222,19 @@ export function SmhHeroSection({
 
   const handleSpecialtyToggle = (key: HeroDemoCategoryKey) => {
     setHasInteracted(true);
-    const { next, hitLimit } = toggleSpecialtySelection(
+    const { next, hitLimit, hitMin } = toggleSpecialtySelection(
       selectedCategories,
       key,
       MAX_MULTI_SPECIALTIES
     );
     onSelectedCategoriesChange(next);
     setLimitNotice(hitLimit);
+    if (hitMin) {
+      const meta = getDemoCategoryMeta(key);
+      setMinNoticeLabel(meta.label[lang]);
+    } else {
+      setMinNoticeLabel(null);
+    }
   };
 
   const handleBrandChange = (value: string) => {
@@ -294,57 +306,59 @@ export function SmhHeroSection({
     );
   };
 
-  // Localized Spotlight Scrim: razor-sharp headline legibility behind "خلّيه يطلب."
-  // while keeping Stanley Bridge and Alexandria's turquoise sea vibrant & open.
+  // Controlled Coastal Scrim: keeps headline & form razor-sharp while softening
+  // Stanley Bridge behind the iPhone so the device & gold summary badge take focus.
   const scrimGradient =
     lang === 'ar'
-      ? 'linear-gradient(270deg, rgba(2, 13, 30, 0.93) 0%, rgba(2, 13, 30, 0.84) 47%, rgba(8, 28, 64, 0.34) 70%, rgba(2, 13, 30, 0.14) 100%)'
-      : 'linear-gradient(90deg, rgba(2, 13, 30, 0.93) 0%, rgba(2, 13, 30, 0.84) 47%, rgba(8, 28, 64, 0.34) 70%, rgba(2, 13, 30, 0.14) 100%)';
+      ? 'linear-gradient(270deg, rgba(2, 13, 30, 0.94) 0%, rgba(2, 13, 30, 0.87) 44%, rgba(6, 22, 52, 0.48) 68%, rgba(2, 13, 30, 0.56) 100%)'
+      : 'linear-gradient(90deg, rgba(2, 13, 30, 0.94) 0%, rgba(2, 13, 30, 0.87) 44%, rgba(6, 22, 52, 0.48) 68%, rgba(2, 13, 30, 0.56) 100%)';
 
   const jumpLabelBrand = brandName.trim() || t.jumpDefault;
 
   return (
     <section
       id="hero"
-      className="relative scroll-mt-16 overflow-hidden bg-[#020D1E] pb-9 pt-3.5 sm:pb-20 sm:pt-11"
+      className="relative scroll-mt-16 overflow-x-clip bg-[#020D1E] pb-10 pt-4 sm:pb-14 sm:pt-8 md:pb-16 md:pt-10 lg:pb-14 lg:pt-9 xl:pb-16 xl:pt-11"
     >
-      {/* Signature Stanley Bridge aerial backdrop */}
+      {/* Signature Stanley Bridge aerial backdrop (controlled contrast & calm luminance) */}
       <img
         src="/assets/smh/stanley-aerial.jpg"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.88] brightness-[1.06] contrast-[1.04] saturate-[1.08]"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.76] brightness-[0.95] contrast-[1.03] saturate-[0.94]"
       />
       <div
         className="pointer-events-none absolute inset-0"
         style={{ background: scrimGradient }}
       />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#020D1E] via-[#020D1E]/60 to-transparent" />
+      {/* Extra top/bottom calm fade for mobile readability */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#020D1E]/65 via-transparent to-[#020D1E]/75 lg:hidden" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#020D1E] via-[#020D1E]/65 to-transparent" />
       <div className="smh-gold-gradient pointer-events-none absolute inset-x-0 bottom-0 h-[3px]" />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 sm:px-6 lg:grid-cols-12 lg:gap-9 lg:px-8">
+      <div className="relative mx-auto grid max-w-6xl items-start gap-6 px-4 sm:gap-7 sm:px-6 md:gap-8 lg:grid-cols-12 lg:items-center lg:gap-7 lg:px-8 xl:gap-10">
         {/* Primary Column: Headline + Compact Multi-Select Control Panel */}
-        <div className="flex min-w-0 flex-col justify-center lg:col-span-7">
-          <p className="inline-flex self-start rounded-full bg-[#020D1E]/60 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#FCD978] backdrop-blur-sm sm:px-3 sm:py-1 sm:text-xs">
+        <div className="flex min-w-0 flex-col justify-center md:mx-auto md:w-full md:max-w-2xl lg:col-span-7 lg:mx-0 lg:max-w-none">
+          <p className="inline-flex self-start rounded-full border border-[#DBA434]/20 bg-[#020D1E]/72 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#FCD978] backdrop-blur-sm sm:px-3 sm:py-1 sm:text-xs">
             {t.kicker}
           </p>
 
           <h1
-            className={`mt-1.5 text-balance text-[1.58rem] font-extrabold leading-[1.22] text-white [text-shadow:0_2px_20px_rgba(2,13,30,0.85)] sm:mt-3 sm:text-[2.65rem] sm:leading-[1.2] ${
+            className={`mt-2 text-balance text-[1.6rem] font-extrabold leading-[1.22] text-white [text-shadow:0_2px_20px_rgba(2,13,30,0.9)] sm:mt-3 sm:text-[2.4rem] sm:leading-[1.18] lg:text-[2.45rem] xl:text-[2.65rem] ${
               lang === 'en' ? 'smh-font-en-display tracking-tight' : ''
             }`}
           >
             {t.title}
           </h1>
 
-          <p className="mt-1.5 max-w-xl text-[12.5px] leading-relaxed text-[#F2F5F8] [text-shadow:0_1px_14px_rgba(2,13,30,0.88)] sm:mt-3 sm:text-[1rem]">
+          <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-[#F2F5F8] [text-shadow:0_1px_14px_rgba(2,13,30,0.92)] sm:mt-3 sm:text-[0.98rem] xl:text-[1rem]">
             {t.subtitle}
           </p>
 
           {/* Compact Deep Midnight Navy Glass Control Panel */}
           <form
             onSubmit={handleSubmit}
-            className="mt-3 min-w-0 rounded-2xl border border-[#DBA434]/45 bg-[#041229]/86 p-3 text-white shadow-[0_26px_64px_-16px_rgba(2,13,30,0.82)] backdrop-blur-xl sm:mt-5 sm:p-5"
+            className="mt-3.5 min-w-0 rounded-2xl border border-[#DBA434]/45 bg-[#041229]/90 p-3.5 text-white shadow-[0_26px_64px_-16px_rgba(2,13,30,0.85)] backdrop-blur-xl sm:mt-5 sm:p-5 lg:p-4 xl:p-5"
           >
             {/* Level 1: Primary Venue Type */}
             <div className="flex items-center justify-between gap-2">
@@ -464,6 +478,14 @@ export function SmhHeroSection({
                   {t.limitWarning}
                 </p>
               )}
+              {minNoticeLabel && !limitNotice && (
+                <p
+                  className="mt-1.5 rounded-lg border border-[#DBA434]/30 bg-[#DBA434]/10 px-2.5 py-1.5 text-[10.5px] font-semibold leading-relaxed text-[#FCD978]"
+                  data-testid="specialty-min-notice"
+                >
+                  {t.minWarning(minNoticeLabel)}
+                </p>
+              )}
             </div>
 
             {/* Identity Row: Brand Name + Always-Visible Logo Upload Button */}
@@ -472,7 +494,7 @@ export function SmhHeroSection({
                 <label htmlFor="smh-hero-brand" className="sr-only">
                   {t.inputLabel}
                 </label>
-                <div className="relative flex-1">
+                <div className="relative min-w-0 flex-1">
                   <Store
                     className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#FCD978]/80 start-3.5"
                     aria-hidden="true"
@@ -484,7 +506,7 @@ export function SmhHeroSection({
                     value={brandName}
                     onChange={(e) => handleBrandChange(e.target.value)}
                     placeholder={t.inputPlaceholder}
-                    className="h-11 w-full rounded-xl border border-[#D3D3D3]/22 bg-[#020D1E]/90 ps-10 pe-3.5 text-sm font-semibold text-white placeholder-[#D3D3D3]/50 transition-colors focus:border-[#DBA434] focus:outline-none focus:ring-2 focus:ring-[#DBA434]/25 sm:h-12"
+                    className="h-11.5 w-full min-w-0 rounded-xl border border-[#D3D3D3]/22 bg-[#020D1E]/92 ps-10 pe-3.5 text-sm font-semibold text-white placeholder-[#D3D3D3]/50 transition-colors focus:border-[#DBA434] focus:outline-none focus:ring-2 focus:ring-[#DBA434]/25 sm:h-12"
                   />
                 </div>
 
@@ -537,7 +559,7 @@ export function SmhHeroSection({
                     onClick={() => fileInputRef.current?.click()}
                     data-testid="hero-logo-btn"
                     title={t.logoPrivacyHint}
-                    className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#DBA434]/65 bg-[#020D1E]/75 px-3.5 text-xs font-bold text-[#FCD978] transition-colors hover:border-[#FCD978] hover:bg-[#081C40] sm:h-12"
+                    className="inline-flex h-11.5 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#DBA434]/65 bg-[#020D1E]/80 px-3.5 text-xs font-bold text-[#FCD978] transition-colors hover:border-[#FCD978] hover:bg-[#081C40] sm:h-12 sm:w-auto"
                   >
                     <ImagePlus className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="whitespace-nowrap">{t.uploadLogoBtn}</span>
@@ -591,7 +613,7 @@ export function SmhHeroSection({
                     }`}
                   />
                   <span className="hidden truncate sm:inline">{t.liveSyncHintDesktop}</span>
-                  <span className="truncate lg:hidden sm:hidden">{t.liveSyncHintMobile}</span>
+                  <span className="truncate sm:hidden">{t.liveSyncHintMobile}</span>
                 </span>
 
                 <button
@@ -631,19 +653,19 @@ export function SmhHeroSection({
           </div>
         </div>
 
-        {/* Secondary Column: Realistic Interactive iPhone Preview (directly after form on mobile!) */}
+        {/* Secondary Column: Realistic Interactive iPhone Preview (balanced across tablet & desktop) */}
         <div
           ref={phoneContainerRef}
           id="smh-live-phone"
-          className="min-w-0 scroll-mt-20 lg:col-span-5"
+          className="min-w-0 scroll-mt-20 md:mx-auto md:w-full md:max-w-[348px] lg:col-span-5 lg:max-w-none"
         >
-          <div className="mb-2 flex justify-center lg:hidden">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DBA434]/45 bg-[#020D1E]/80 px-3 py-1 text-[11px] font-bold text-[#FCD978] backdrop-blur-sm">
+          <div className="mb-2.5 flex justify-center" data-testid="phone-stage-badge">
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#DBA434]/45 bg-[#020D1E]/85 px-3 py-1 text-[11px] font-bold text-[#FCD978] backdrop-blur-sm">
               <span
                 aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]"
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#4ADE80]"
               />
-              <span>{t.phoneStageBadge}</span>
+              <span className="truncate">{t.phoneStageBadge}</span>
             </span>
           </div>
 
@@ -661,12 +683,12 @@ export function SmhHeroSection({
 
       {/* Secondary Safety-Net Support Dock (placed BELOW the iPhone so it never interrupts the live demo!) */}
       <div
-        className="relative mx-auto mt-7 max-w-6xl px-4 sm:mt-8 sm:px-6 lg:px-8"
+        className="relative mx-auto mt-7 max-w-6xl px-4 sm:mt-8 sm:px-6 md:max-w-2xl lg:mt-9 lg:max-w-6xl lg:px-8"
         data-testid="hero-support-dock"
       >
-        <div className="grid gap-3 md:grid-cols-12">
+        <div className="grid gap-3 lg:grid-cols-12">
           {/* Quick review + non-restaurant safety net */}
-          <div className="flex flex-col justify-center gap-2 rounded-2xl border border-white/12 bg-[#020D1E]/78 px-4 py-3 text-[12px] text-[#E6EBF0] backdrop-blur-md md:col-span-6">
+          <div className="flex flex-col justify-center gap-2 rounded-2xl border border-white/12 bg-[#020D1E]/86 px-4 py-3 text-[12px] text-[#E6EBF0] backdrop-blur-md lg:col-span-6">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-medium">{t.quickReviewLabel}:</span>
               <a
@@ -693,7 +715,7 @@ export function SmhHeroSection({
           <a
             href="#operations"
             data-testid="hero-operations-link"
-            className="group flex flex-col justify-between gap-2 rounded-2xl border border-[#DBA434]/35 bg-[#04142E]/84 px-4 py-3 text-[#E6EBF0] backdrop-blur-md transition-colors hover:border-[#DBA434] hover:bg-[#081C40]/92 sm:flex-row sm:items-center md:col-span-6"
+            className="group flex flex-col justify-between gap-2 rounded-2xl border border-[#DBA434]/35 bg-[#04142E]/88 px-4 py-3 text-[#E6EBF0] backdrop-blur-md transition-colors hover:border-[#DBA434] hover:bg-[#081C40]/94 sm:flex-row sm:items-center lg:col-span-6"
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-[12.5px] font-extrabold text-[#FCD978]">

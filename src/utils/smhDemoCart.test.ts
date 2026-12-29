@@ -153,6 +153,7 @@ test('multi-select specialty toggle enforces max 3, keeps at least 1, and merges
   const single = toggleSpecialtySelection(['waqid'], 'waqid');
   assert.deepEqual(single.next, ['waqid']);
   assert.equal(single.hitLimit, false);
+  assert.equal(single.hitMin, true);
 
   // Add second and third
   const two = toggleSpecialtySelection(['waqid'], 'pizza');

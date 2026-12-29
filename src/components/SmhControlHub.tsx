@@ -23,6 +23,7 @@ import {
   Settings2,
   Shuffle,
   Sparkles,
+  Star,
   Store,
   Trash2,
   Upload,
@@ -39,10 +40,15 @@ import {
 import {
   SMH_STYLE_FILTER_TABS,
   filterOrderedPresetsByMood,
-  getNextSmartPresetKey,
+  getFirstStyleForFilter,
+  getFoodMoodFitHint,
+  getLogoSurfaceFitHint,
+  getNextUnseenStyleStep,
+  getStyleFilterCounts,
   orderPresetEntries,
   type SmhStyleFilter,
 } from '../config/smhStyleMeta';
+import { computeDraftMenuDiff } from '../utils/smhMenuDiff';
 import {
   addMerchantItem,
   applyMerchantBusinessPatch,
@@ -76,11 +82,16 @@ interface SmhControlHubProps {
   onPreviewSample: (sample: SampleKey, themeKey?: string) => Promise<void> | void;
   onOpenSampleInMerchant?: (sample: SampleKey) => Promise<void> | void;
   onSwitchPreset: (preset: string) => void;
+  seenPresetKeys?: string[];
+  favoritePresetKeys?: string[];
+  onToggleFavoritePreset?: (preset: string) => void;
+  onResetSeenPresets?: () => void;
+  onInspectMenuLive?: () => void;
   onApplyConfig: (next: AppConfig, persistLocally?: boolean) => boolean;
   onResetConfig: () => Promise<void> | void;
   challengeActive?: boolean;
   allowAgencySwitch?: boolean;
-  onMenuSaved?: (itemName?: string, detail?: string) => void;
+  onMenuSaved?: (itemName?: string, detail?: string, itemId?: string) => void;
   onQrAction?: () => void;
   onStartChallenge?: () => void;
   onRequestProject?: () => void;
@@ -108,6 +119,11 @@ export function SmhControlHub({
   onPreviewSample,
   onOpenSampleInMerchant,
   onSwitchPreset,
+  seenPresetKeys = [],
+  favoritePresetKeys = [],
+  onToggleFavoritePreset,
+  onResetSeenPresets,
+  onInspectMenuLive,
   onApplyConfig,
   onResetConfig,
   challengeActive = false,
@@ -139,6 +155,8 @@ export function SmhControlHub({
     null
   );
   const [styleFilter, setStyleFilter] = useState<SmhStyleFilter>('recommended');
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+  const [lastAppliedMenuSummary, setLastAppliedMenuSummary] = useState<string>('');
 
   // Menu editor filters + collapsible add item form
   const [menuQuery, setMenuQuery] = useState('');
@@ -194,6 +212,10 @@ export function SmhControlHub({
   }, [isOpen, config]);
 
   useEffect(() => {
+    if (!isOpen) setLastAppliedMenuSummary('');
+  }, [isOpen, activeSample]);
+
+  useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -212,7 +234,7 @@ export function SmhControlHub({
       ? window.location.origin + window.location.pathname
       : 'https://smh-digital.example.com/';
 
-  const draftThemeKey = draft.theme?.preset || activePreset;
+  const draftThemeKey = activePreset || draft.theme?.preset;
   const draftPresetObj = draft.theme?.presets?.[draftThemeKey];
   const draftBackdropMode: 'dark' | 'light' =
     draftPresetObj?.mode === 'light' ? 'light' : 'dark';
@@ -225,13 +247,40 @@ export function SmhControlHub({
       ),
     [draft.theme?.presets, draft.business.businessType]
   );
-  const filteredPresets = useMemo(
-    () => filterOrderedPresetsByMood(orderedPresets, styleFilter),
-    [orderedPresets, styleFilter]
+  const styleFilterCounts = useMemo(
+    () => getStyleFilterCounts(orderedPresets),
+    [orderedPresets]
   );
-  const nextSmartPresetKey = getNextSmartPresetKey(
-    draftThemeKey,
-    filteredPresets.length > 1 ? filteredPresets : orderedPresets
+  const filteredPresets = useMemo(
+    () =>
+      showFavoritesOnly && favoritePresetKeys.length > 0
+        ? orderedPresets.filter((p) => favoritePresetKeys.includes(p.key))
+        : filterOrderedPresetsByMood(orderedPresets, styleFilter),
+    [orderedPresets, styleFilter, showFavoritesOnly, favoritePresetKeys]
+  );
+  const seenPresetSet = useMemo(() => {
+    const set = new Set(seenPresetKeys);
+    if (draftThemeKey) set.add(draftThemeKey);
+    return set;
+  }, [seenPresetKeys, draftThemeKey]);
+  const seenPresetCount = useMemo(
+    () => orderedPresets.filter((p) => seenPresetSet.has(p.key)).length,
+    [orderedPresets, seenPresetSet]
+  );
+  const nextStyleStep = useMemo(
+    () => getNextUnseenStyleStep(orderedPresets, styleFilter, draftThemeKey, seenPresetSet),
+    [orderedPresets, styleFilter, draftThemeKey, seenPresetSet]
+  );
+  const allStylesSeen = orderedPresets.length > 0 && seenPresetCount >= orderedPresets.length;
+  const hubFoodMoodHint = getFoodMoodFitHint(draft.business.businessType, draftThemeKey);
+  const hubLogoSurfaceHint = getLogoSurfaceFitHint(
+    draft.business.logoSurface,
+    draftBackdropMode,
+    Boolean(draft.business.logo)
+  );
+  const draftMenuDiff = useMemo(
+    () => computeDraftMenuDiff(config, draft),
+    [config, draft]
   );
   const isBooking = draft.business.mode === 'booking';
   const nicheVocab = useMemo(
@@ -390,15 +439,19 @@ export function SmhControlHub({
     } else if (modifiedItem && !prevItem) {
       modifiedDetail = 'صنف جديد اتضاف للمنيو';
     }
+    const savedSummary = draftMenuDiff.primaryHeadline;
     const savedOk = onApplyConfig(draft, true);
-    onMenuSaved?.(modifiedItem?.name, modifiedDetail);
+    onMenuSaved?.(modifiedItem?.name, modifiedDetail, modifiedItem?.id);
+    if (savedSummary) {
+      setLastAppliedMenuSummary(savedSummary);
+    }
     if (savedOk) {
       setDirty(false);
       notify('تم حفظ التعديلات وتطبيقها على محلك فوراً ✓', 'ok');
     } else {
       setDirty(false);
       notify(
-        'اتطبّقت التعديلات مؤقتاً لكن مساحة المتصفح امتلأت بسبب حجم الصور — حمّل config.json للاحتفاظ بيها.',
+        'اتطبّقت التعديلات مؤقتاً لكن مساحة المتصفح امتلأت بسبب حجم الصور — احفظ نسخة من تعديلاتك عشان ما تضيعش.',
         'warn'
       );
     }
@@ -414,7 +467,7 @@ export function SmhControlHub({
     a.download = `config-${activeSample}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    notify(`تم تحميل ملف النسخة الاحتياطية config-${activeSample}.json`, 'ok');
+    notify(`تم حفظ نسخة من تعديلات «${draft.business.name}» على جهازك ✓`, 'ok');
   };
 
   const handleImportFile = (file: File | undefined) => {
@@ -532,6 +585,28 @@ export function SmhControlHub({
     onSwitchPreset(presetKey);
   };
 
+  const handleStyleTabClick = (nextFilter: SmhStyleFilter) => {
+    setStyleFilter(nextFilter);
+    const targetKey = getFirstStyleForFilter(orderedPresets, nextFilter, seenPresetSet);
+    if (targetKey && targetKey !== draftThemeKey) {
+      handleSelectTheme(targetKey);
+    }
+  };
+
+  const handleNextUnseenStyle = () => {
+    if (nextStyleStep.completedAll) {
+      onResetSeenPresets?.();
+      setStyleFilter('recommended');
+      const firstRec = orderedPresets.find((p) => p.key !== draftThemeKey)?.key;
+      if (firstRec) handleSelectTheme(firstRec);
+      return;
+    }
+    if (nextStyleStep.suggestedFilter !== styleFilter) {
+      setStyleFilter(nextStyleStep.suggestedFilter);
+    }
+    handleSelectTheme(nextStyleStep.key);
+  };
+
   const handleDownloadQrPng = () => {
     if (!qrDataUrl) return;
     const a = document.createElement('a');
@@ -638,14 +713,12 @@ export function SmhControlHub({
         }}
       />
 
-      {/* Executive Top Bar */}
-      <header className="flex min-h-[64px] shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-[#0b1220] px-4 py-2 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#e2c278]/35 bg-[#e2c278]/12 font-black tracking-tight text-[#e2c278]"
-          >
+      {/* Executive Single-Row Top Bar (clean on 390px mobile without wrapping or mid-word clipping) */}
+      <header className="flex h-[56px] shrink-0 items-center justify-between gap-2.5 border-b border-slate-800 bg-[#0b1220] px-3 sm:h-[64px] sm:gap-3 sm:px-6">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#e2c278]/35 bg-[#e2c278]/12 font-black tracking-tight text-[#e2c278] sm:h-10 sm:w-10">
             {role === 'merchant' ? (
-              <Store className="h-5 w-5" aria-hidden="true" />
+              <Store className="h-4.5 w-4.5 sm:h-5 sm:w-5" aria-hidden="true" />
             ) : (
               'SMH'
             )}
@@ -663,7 +736,7 @@ export function SmhControlHub({
                 </span>
               )}
             </div>
-            <p className="truncate text-xs text-slate-400">
+            <p className="hidden truncate text-xs text-slate-400 sm:block">
               {role === 'merchant'
                 ? `${draft.business.businessType} · عدّل بياناتك و${nicheVocab.menuShort} وصورك بسهولة`
                 : `SMH Digital Solutions · النموذج النشط: ${draft.business.name}`}
@@ -671,7 +744,7 @@ export function SmhControlHub({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {/* Role Switcher: SMH Team only (hidden in pure merchant view) */}
           {allowAgencySwitch && (
             <div
@@ -707,11 +780,12 @@ export function SmhControlHub({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 text-xs font-bold text-white transition hover:border-[#e2c278]/50 hover:bg-slate-800 sm:text-sm whitespace-nowrap"
+            className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-2.5 text-xs font-bold text-white transition hover:border-[#e2c278]/50 hover:bg-slate-800 sm:min-h-[40px] sm:px-3.5 sm:text-sm whitespace-nowrap"
           >
-            <Eye className="h-4 w-4 text-[#e2c278]" aria-hidden="true" />
-            <span>{role === 'merchant' ? 'شوف محلك الآن' : 'عرض الموقع'}</span>
-            <X className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <Eye className="h-3.5 w-3.5 text-[#e2c278] sm:h-4 sm:w-4" aria-hidden="true" />
+            <span className="sm:hidden">موقعك</span>
+            <span className="hidden sm:inline">{role === 'merchant' ? 'شوف محلك الآن' : 'عرض الموقع'}</span>
+            <X className="h-3.5 w-3.5 text-slate-400 sm:h-4 sm:w-4" aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -853,15 +927,15 @@ export function SmhControlHub({
         {/* Scrollable Content */}
         <div
           className={`min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 ${
-            challengeActive ? 'pb-24 sm:pb-24' : ''
+            challengeActive ? 'pb-32 sm:pb-28' : ''
           }`}
         >
           <div className="mx-auto max-w-6xl space-y-6">
-            {/* Global Feedback Toast inside Hub */}
-            {feedback && (
+            {/* Global Feedback Toast (suppressed on Menu tab when its inline applied banner already shows) */}
+            {feedback && !(tab === 'menu' && feedback.tone === 'ok' && Boolean(lastAppliedMenuSummary)) && (
               <div
                 role="status"
-                className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-bold sm:text-sm ${
+                className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-bold sm:px-4 sm:py-3 sm:text-sm ${
                   feedback.tone === 'err'
                     ? 'border-red-500/40 bg-red-500/15 text-red-200'
                     : feedback.tone === 'warn'
@@ -878,8 +952,8 @@ export function SmhControlHub({
               </div>
             )}
 
-            {/* Persistent Unsaved Changes Bar */}
-            {dirty && (tab === 'brand' || tab === 'menu' || tab === 'overview') && (
+            {/* Persistent Unsaved Changes Bar (ONLY on Overview — Brand & Menu already own a single Save bar!) */}
+            {dirty && tab === 'overview' && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e2c278]/40 bg-[#e2c278]/10 px-4 py-3">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#f3dfb0] sm:text-sm">
                   <Sparkles className="h-4 w-4 shrink-0 text-[#e2c278]" aria-hidden="true" />
@@ -1372,19 +1446,40 @@ export function SmhControlHub({
                             استوديو الستايل والألوان الذكي
                           </h3>
                           <p className="mt-0.5 text-xs text-slate-400">
-                            مرتّبة تلقائياً حسب نشاط «{draft.business.businessType}» — أي ضغطة بتغيّر شكل موقعك فوراً.
+                            مرتّبة بدون تكرار حسب نشاط «{draft.business.businessType}» ·{' '}
+                            <span
+                              data-testid="hub-style-progress"
+                              className={allStylesSeen ? 'font-bold text-emerald-300 tabular-nums' : 'font-semibold text-slate-200 tabular-nums'}
+                            >
+                              {allStylesSeen
+                                ? `شوفت كل الستايلات (${orderedPresets.length})`
+                                : `شوفت ${seenPresetCount} من ${orderedPresets.length}`}
+                            </span>
                           </p>
                         </div>
                       </div>
 
                       <button
                         type="button"
-                        onClick={() => handleSelectTheme(nextSmartPresetKey)}
+                        onClick={handleNextUnseenStyle}
                         data-testid="hub-next-style-btn"
-                        className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#e2c278]/40 bg-[#e2c278]/12 px-3.5 text-xs font-bold text-[#f3dfb0] transition hover:bg-[#e2c278]/20 whitespace-nowrap"
+                        className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition whitespace-nowrap ${
+                          allStylesSeen
+                            ? 'border-emerald-500/40 bg-emerald-500/14 text-emerald-300 hover:bg-emerald-500/22'
+                            : 'border-[#e2c278]/40 bg-[#e2c278]/12 text-[#f3dfb0] hover:bg-[#e2c278]/20'
+                        }`}
                       >
-                        <Shuffle className="h-3.5 w-3.5 text-[#e2c278]" aria-hidden="true" />
-                        <span>جرّب الستايل الذكي التالي</span>
+                        {allStylesSeen ? (
+                          <>
+                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>إعادة الجولة من الأول</span>
+                          </>
+                        ) : (
+                          <>
+                            <Shuffle className="h-3.5 w-3.5 text-[#e2c278]" aria-hidden="true" />
+                            <span>التالي (ستايل جديد)</span>
+                          </>
+                        )}
                       </button>
                     </div>
 
@@ -1438,21 +1533,20 @@ export function SmhControlHub({
                       </div>
                     )}
 
-                    {/* Smart Mood Filter Tabs */}
+                    {/* Smart Disjoint Style Tabs + Favorites Shortlist */}
                     <div className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto pb-1">
                       {SMH_STYLE_FILTER_TABS.map((f) => {
-                        const active = styleFilter === f.key;
-                        const count =
-                          f.key === 'all'
-                            ? orderedPresets.length
-                            : f.key === 'recommended'
-                              ? orderedPresets.filter((p) => p.recommended).length
-                              : orderedPresets.filter((p) => p.mood === f.key).length;
+                        const active = !showFavoritesOnly && styleFilter === f.key;
+                        const count = styleFilterCounts[f.key];
+                        if (f.key !== 'all' && f.key !== 'recommended' && count === 0) return null;
                         return (
                           <button
                             key={f.key}
                             type="button"
-                            onClick={() => setStyleFilter(f.key)}
+                            onClick={() => {
+                              setShowFavoritesOnly(false);
+                              handleStyleTabClick(f.key);
+                            }}
                             className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition whitespace-nowrap ${
                               active
                                 ? 'border-[#e2c278]/55 bg-[#e2c278]/16 text-[#f3dfb0]'
@@ -1466,78 +1560,150 @@ export function SmhControlHub({
                           </button>
                         );
                       })}
+                      {favoritePresetKeys.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowFavoritesOnly((v) => !v)}
+                          data-testid="hub-style-favorites-tab"
+                          className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition whitespace-nowrap ${
+                            showFavoritesOnly
+                              ? 'border-[#e2c278] bg-[#e2c278]/22 text-[#f3dfb0]'
+                              : 'border-[#e2c278]/35 bg-[#e2c278]/10 text-[#e2c278] hover:bg-[#e2c278]/16'
+                          }`}
+                        >
+                          <Star className="h-3.5 w-3.5 fill-[#e2c278] text-[#e2c278]" aria-hidden="true" />
+                          <span>المفضلة</span>
+                          <span className="rounded-md bg-[#e2c278]/20 px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
+                            {favoritePresetKeys.length}
+                          </span>
+                        </button>
+                      )}
                     </div>
 
-                    {/* Visual Swatch Mockup Cards Grid */}
+                    {hubFoodMoodHint && (
+                      <p
+                        data-testid="hub-food-mood-hint"
+                        className="mt-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] font-semibold text-amber-200"
+                      >
+                        {hubFoodMoodHint}
+                      </p>
+                    )}
+                    {hubLogoSurfaceHint && (
+                      <p
+                        data-testid="hub-logo-fit-hint"
+                        className="mt-2 rounded-xl border border-[#e2c278]/30 bg-[#e2c278]/10 px-3 py-2 text-[11px] font-semibold text-[#f3dfb0]"
+                      >
+                        {hubLogoSurfaceHint}
+                      </p>
+                    )}
+
+                    {/* Visual Swatch Mockup Cards Grid with Crisp Contrast + 1-Tap Shortlist Star */}
                     <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
                       {filteredPresets.map(({ key, value: preset, recommended, shortTitle, shortUse, mood }) => {
                         const active = draftThemeKey === key;
+                        const isSeen = seenPresetSet.has(key);
+                        const isFav = favoritePresetKeys.includes(key);
                         const c = preset?.colors;
                         return (
-                          <button
+                          <div
                             key={key}
-                            type="button"
-                            onClick={() => handleSelectTheme(key)}
-                            data-testid={`hub-style-card-${key}`}
-                            className={`group flex cursor-pointer flex-col overflow-hidden rounded-xl border text-right transition ${
+                            className={`group relative flex flex-col overflow-hidden rounded-xl border transition ${
                               active
-                                ? 'border-[#e2c278] bg-slate-900/90 ring-1 ring-[#e2c278]/45'
-                                : 'border-slate-700/80 bg-slate-900/55 hover:border-slate-500 hover:bg-slate-900/85'
+                                ? 'border-[#e2c278] bg-[#0b1220] ring-1 ring-[#e2c278]/50'
+                                : isFav
+                                  ? 'border-[#e2c278]/45 bg-[#0e1726]'
+                                  : isSeen
+                                    ? 'border-emerald-500/30 bg-[#0e1726] hover:border-slate-400'
+                                    : 'border-slate-600/80 bg-[#0e1726] hover:border-[#e2c278]/55'
                             }`}
                           >
-                            {/* Live Mini Site Swatch */}
-                            <div
-                              className="relative flex h-14 w-full flex-col justify-between p-2.5"
-                              style={{ backgroundColor: c?.bg || '#0d1016' }}
-                              aria-hidden="true"
+                            <button
+                              type="button"
+                              onClick={() => handleSelectTheme(key)}
+                              data-testid={`hub-style-card-${key}`}
+                              className="flex flex-1 cursor-pointer flex-col text-right"
                             >
-                              <div className="flex items-center justify-between gap-1">
-                                <span
-                                  className="h-1.5 w-10 rounded-full"
-                                  style={{ backgroundColor: c?.ink || '#fff', opacity: 0.85 }}
-                                />
-                                <span
-                                  className="h-3 w-3 rounded-full border border-white/25"
-                                  style={{ backgroundColor: c?.accent || '#e2c278' }}
-                                />
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <span
-                                  className="h-4 flex-1 rounded-md border border-white/10"
-                                  style={{ backgroundColor: c?.surface || '#191d24' }}
-                                />
-                                <span
-                                  className="h-4 w-10 rounded-md"
-                                  style={{ backgroundColor: c?.accent || '#e2c278' }}
-                                />
-                              </div>
-                              {active && (
-                                <span className="absolute top-1.5 left-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#e2c278] text-[#111214]">
-                                  <Check className="h-2.5 w-2.5 stroke-[3]" />
-                                </span>
-                              )}
-                            </div>
-
-                            <div className="flex flex-1 flex-col gap-1 p-2.5">
-                              <div className="flex items-center justify-between gap-1">
-                                <span className="truncate text-xs font-bold text-white">
-                                  {shortTitle}
-                                </span>
-                                {recommended ? (
-                                  <span className="shrink-0 rounded bg-[#e2c278]/18 px-1.5 py-0.5 text-[9.5px] font-bold text-[#f3dfb0]">
-                                    {key === 'brand-auto' ? 'لوجوك' : 'مقترح'}
-                                  </span>
-                                ) : (
-                                  <span className="shrink-0 text-[9.5px] font-medium text-slate-500">
-                                    {mood === 'light' ? 'فاتح' : 'داكن'}
+                              {/* Live Mini Site Swatch with clear outer boundary */}
+                              <div
+                                className="relative flex h-14 w-full flex-col justify-between border-b border-white/15 p-2.5"
+                                style={{ backgroundColor: c?.bg || '#0d1016' }}
+                                aria-hidden="true"
+                              >
+                                <div className="flex items-center justify-between gap-1">
+                                  <span
+                                    className="h-1.5 w-10 rounded-full"
+                                    style={{ backgroundColor: c?.ink || '#fff', opacity: 0.9 }}
+                                  />
+                                  <span
+                                    className="h-3 w-3 rounded-full border border-white/30"
+                                    style={{ backgroundColor: c?.accent || '#e2c278' }}
+                                  />
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                  <span
+                                    className="h-4 flex-1 rounded-md border border-white/18"
+                                    style={{ backgroundColor: c?.surface || '#191d24' }}
+                                  />
+                                  <span
+                                    className="h-4 w-10 rounded-md"
+                                    style={{ backgroundColor: c?.accent || '#e2c278' }}
+                                  />
+                                </div>
+                                {active && (
+                                  <span className="absolute top-1.5 left-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#e2c278] text-[#111214]">
+                                    <Check className="h-2.5 w-2.5 stroke-[3]" />
                                   </span>
                                 )}
                               </div>
-                              <p className="truncate text-[10.5px] text-slate-400">
-                                {shortUse || preset?.label || key}
-                              </p>
-                            </div>
-                          </button>
+
+                              <div className="flex flex-1 flex-col gap-1 p-2.5 pl-8">
+                                <div className="flex items-center justify-between gap-1">
+                                  <span className="truncate text-xs font-bold text-white">
+                                    {shortTitle}
+                                  </span>
+                                  {active ? (
+                                    <span className="shrink-0 text-[9.5px] font-bold text-[#f3dfb0]">
+                                      مختار
+                                    </span>
+                                  ) : isSeen ? (
+                                    <span className="shrink-0 text-[9.5px] font-semibold text-emerald-400">
+                                      شوفته ✓
+                                    </span>
+                                  ) : recommended ? (
+                                    <span className="shrink-0 text-[9.5px] font-bold text-[#e2c278]">
+                                      {key === 'brand-auto' ? 'لوجوك' : 'مقترح'}
+                                    </span>
+                                  ) : (
+                                    <span className="shrink-0 text-[9.5px] font-medium text-slate-400">
+                                      {mood === 'light' ? 'فاتح' : 'داكن'}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="truncate text-[10.5px] text-slate-300">
+                                  {shortUse || preset?.label || key}
+                                </p>
+                              </div>
+                            </button>
+
+                            {onToggleFavoritePreset && (
+                              <button
+                                type="button"
+                                onClick={() => onToggleFavoritePreset(key)}
+                                aria-pressed={isFav}
+                                aria-label={isFav ? `إزالة ${shortTitle} من المفضلة` : `إضافة ${shortTitle} للمفضلة`}
+                                className={`absolute bottom-2 left-2 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg transition ${
+                                  isFav
+                                    ? 'bg-[#e2c278]/20 text-[#e2c278]'
+                                    : 'text-slate-400 hover:bg-white/10 hover:text-[#e2c278]'
+                                }`}
+                              >
+                                <Star
+                                  className={`h-3.5 w-3.5 ${isFav ? 'fill-[#e2c278] text-[#e2c278]' : ''}`}
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            )}
+                          </div>
                         );
                       })}
                     </div>
@@ -1789,35 +1955,140 @@ export function SmhControlHub({
             {/* ==================== MENU & PHOTOS TAB ==================== */}
             {tab === 'menu' && (
               <div className="space-y-4 sm:space-y-5">
-                {/* Calm Single-Focus Toolbar */}
-                <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-700/80 bg-[#1e293b] p-3.5 sm:p-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleSaveDraft}
-                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-[#e2c278] px-4 text-xs font-bold text-[#111214] transition hover:bg-[#ecd08b] sm:text-sm whitespace-nowrap"
-                    >
-                      <Save className="h-4 w-4" aria-hidden="true" />
-                      <span>حفظ وتطبيق المعاينة</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-expanded={showAddItemForm || draft.menu.items.length === 0}
-                      onClick={() => setShowAddItemForm((v) => !v)}
-                      className={`inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition sm:text-sm whitespace-nowrap ${
-                        showAddItemForm
-                          ? 'border-[#e2c278]/45 bg-[#e2c278]/12 text-[#f3dfb0]'
-                          : 'border-slate-600 bg-slate-800/90 text-slate-100 hover:border-slate-500 hover:bg-slate-800'
-                      }`}
-                    >
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                      <span>{isBooking ? 'إضافة خدمة جديدة' : 'إضافة صنف جديد'}</span>
-                    </button>
+                {/* Compact Personalized Ownership Welcome Hero (keeps first dish & price visible on mobile!) */}
+                <section
+                  data-testid="hub-menu-welcome-hero"
+                  className="rounded-2xl border border-slate-700/80 bg-[#152036] px-3.5 py-2.5 sm:px-5 sm:py-3.5"
+                >
+                  <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-extrabold leading-snug text-white sm:text-lg">
+                        {isBooking
+                          ? `خدمات وأسعار «${draft.business.name}»`
+                          : `منيو وأسعار «${draft.business.name}»`}
+                      </h2>
+                      <p className="mt-0.5 text-[11px] leading-snug text-slate-300 sm:text-xs">
+                        {isBooking
+                          ? 'عدّل أي سعر أو صورة — ويظهر لعملائك مباشرة بعد الحفظ.'
+                          : 'منيوك الخاص — غيّر أي سعر أو صورة ويظهر لزبائنك فور الحفظ.'}
+                      </p>
+                      <p className="mt-1 text-[10.5px] font-medium text-slate-400 tabular-nums sm:text-[11px]">
+                        <span>{stats.availableItems} متاح</span>
+                        <span className="mx-1.5" aria-hidden="true">·</span>
+                        <span>{stats.totalCategories} أقسام</span>
+                        {stats.soldOutItems > 0 && (
+                          <>
+                            <span className="mx-1.5" aria-hidden="true">·</span>
+                            <span className="text-amber-300">{stats.soldOutItems} نفد</span>
+                          </>
+                        )}
+                        <span className="mx-1.5" aria-hidden="true">·</span>
+                        <span
+                          className={
+                            draftMenuDiff.count > 0
+                              ? 'font-bold text-[#f3dfb0]'
+                              : lastAppliedMenuSummary
+                                ? 'font-bold text-emerald-300'
+                                : 'text-slate-400'
+                          }
+                        >
+                          {draftMenuDiff.count > 0
+                            ? `${draftMenuDiff.count} تعديل جاهز`
+                            : lastAppliedMenuSummary
+                              ? 'مطبّق ✓'
+                              : 'جاهز للتعديل'}
+                        </span>
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                      <button
+                        type="button"
+                        onClick={handleSaveDraft}
+                        data-testid="hub-menu-save-btn"
+                        className="inline-flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#e2c278] px-3 text-xs font-bold text-[#111214] transition hover:bg-[#ecd08b] sm:min-h-[40px] sm:flex-none sm:px-4 sm:text-sm whitespace-nowrap"
+                      >
+                        <Save className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+                        <span>
+                          {draftMenuDiff.count > 0
+                            ? `حفظ (${draftMenuDiff.count})`
+                            : 'حفظ وتطبيق'}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-expanded={showAddItemForm || draft.menu.items.length === 0}
+                        onClick={() => setShowAddItemForm((v) => !v)}
+                        className={`inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1 rounded-xl border px-3 text-xs font-semibold transition sm:min-h-[40px] sm:px-3.5 sm:text-sm whitespace-nowrap ${
+                          showAddItemForm
+                            ? 'border-[#e2c278]/45 bg-[#e2c278]/12 text-[#f3dfb0]'
+                            : 'border-slate-600 bg-slate-800/90 text-slate-100 hover:border-slate-500 hover:bg-slate-800'
+                        }`}
+                      >
+                        <Plus className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+                        <span className="sm:hidden">صنف جديد</span>
+                        <span className="hidden sm:inline">{isBooking ? 'إضافة خدمة' : 'إضافة صنف'}</span>
+                      </button>
+
+                      {onInspectMenuLive && (
+                        <button
+                          type="button"
+                          onClick={onInspectMenuLive}
+                          data-testid="hub-menu-view-live-btn"
+                          className="hidden min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/70 px-3 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:text-emerald-200 sm:inline-flex whitespace-nowrap"
+                        >
+                          <Eye className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+                          <span>شوفها في موقعك</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <p className="text-[11px] text-slate-400 sm:text-xs">
-                    اضغط على أي سعر أو صورة لتعديله فوراً
-                  </p>
-                </div>
+
+                  {/* Single Inline Pending Diff Banner */}
+                  {draftMenuDiff.count > 0 && (
+                    <div
+                      data-testid="hub-menu-pending-diff"
+                      className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2c278]/35 bg-[#e2c278]/10 px-3 py-1.5 text-[11px] sm:text-xs"
+                    >
+                      <span className="font-bold text-[#f3dfb0] tabular-nums">
+                        {draftMenuDiff.primaryHeadline}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraft(config);
+                          setDirty(false);
+                        }}
+                        className="cursor-pointer text-[11px] font-semibold text-slate-300 underline decoration-slate-500 underline-offset-4 hover:text-white"
+                      >
+                        تراجع
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Single Applied Confirmation Line with Direct Jump to Live Menu */}
+                  {draftMenuDiff.count === 0 && lastAppliedMenuSummary && (
+                    <div
+                      data-testid="hub-menu-applied-banner"
+                      className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-3 py-1.5 text-[11px] sm:text-xs"
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-1.5 font-bold text-emerald-200 tabular-nums">
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+                        <span className="truncate">اتطبّق: {lastAppliedMenuSummary}</span>
+                      </span>
+                      {onInspectMenuLive && (
+                        <button
+                          type="button"
+                          onClick={onInspectMenuLive}
+                          className="shrink-0 cursor-pointer font-bold text-emerald-300 underline decoration-emerald-400/60 underline-offset-4 hover:text-emerald-100 whitespace-nowrap"
+                        >
+                          شوفها الآن
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </section>
 
                 {/* Collapsible Add Item Card (Hidden by default so existing dishes sit above the fold) */}
                 {(showAddItemForm || draft.menu.items.length === 0) && (
@@ -1968,67 +2239,75 @@ export function SmhControlHub({
                       const hasSizes = Array.isArray(item.sizes) && item.sizes.length > 0;
                       const thumb = resolveImageSrc(item.image);
                       const isUploading = uploadingTarget === item.id;
+                      const itemDiffs = draftMenuDiff.byItemId[item.id] || [];
 
                       return (
                         <div
                           key={item.id}
-                          className="rounded-xl border border-slate-700/80 bg-slate-900/60 p-3.5"
+                          className={`rounded-xl border p-3.5 transition ${
+                            itemDiffs.length > 0
+                              ? 'border-[#e2c278]/50 bg-[#e2c278]/[0.06]'
+                              : 'border-slate-700/80 bg-slate-900/60'
+                          }`}
                         >
-                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
                             {/* Uploadable Thumbnail */}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                pendingUploadItemIdRef.current = item.id;
-                                itemUploadRef.current?.click();
-                              }}
-                              title="اضغط لرفع أو تغيير صورة الصنف"
-                              className="group relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-slate-600 bg-slate-950"
-                            >
-                              {thumb ? (
-                                <img
-                                  src={thumb}
-                                  alt={item.name}
-                                  className="h-full w-full object-cover"
-                                />
-                              ) : (
-                                <ImagePlus className="h-5 w-5 text-slate-500" aria-hidden="true" />
-                              )}
-                              <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-[10px] font-bold text-white opacity-0 transition group-hover:opacity-100">
-                                {isUploading ? '...' : 'تغيير'}
-                              </span>
-                            </button>
+                            <div className="flex items-start gap-2.5 sm:flex-1 sm:min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  pendingUploadItemIdRef.current = item.id;
+                                  itemUploadRef.current?.click();
+                                }}
+                                title="اضغط لرفع أو تغيير صورة الصنف"
+                                className="group relative flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-slate-600 bg-slate-950 sm:h-16 sm:w-16"
+                              >
+                                {thumb ? (
+                                  <img
+                                    src={thumb}
+                                    alt={item.name}
+                                    className="h-full w-full object-cover"
+                                  />
+                                ) : (
+                                  <ImagePlus className="h-5 w-5 text-slate-500" aria-hidden="true" />
+                                )}
+                                <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-[10px] font-bold text-white opacity-0 transition group-hover:opacity-100">
+                                  {isUploading ? '...' : 'تغيير'}
+                                </span>
+                              </button>
 
-                            <div className="min-w-0 flex-1 space-y-2">
-                              <input
-                                type="text"
-                                value={item.name}
-                                onChange={(e) =>
-                                  updateDraft((prev) =>
-                                    applyMerchantItemPatch(prev, item.id, { name: e.target.value })
-                                  )
-                                }
-                                aria-label={`اسم ${item.name}`}
-                                className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm font-bold text-white outline-none focus:border-[#e2c278]"
-                              />
-                              <input
-                                type="text"
-                                value={item.desc}
-                                onChange={(e) =>
-                                  updateDraft((prev) =>
-                                    applyMerchantItemPatch(prev, item.id, { desc: e.target.value })
-                                  )
-                                }
-                                placeholder="وصف قصير للصنف"
-                                aria-label={`وصف ${item.name}`}
-                                className="min-h-[36px] w-full rounded-lg border border-slate-800 bg-slate-950/70 px-3 text-xs text-slate-300 outline-none focus:border-[#e2c278]"
-                              />
+                              <div className="min-w-0 flex-1 space-y-1.5 sm:max-w-sm">
+                                <input
+                                  type="text"
+                                  value={item.name}
+                                  onChange={(e) =>
+                                    updateDraft((prev) =>
+                                      applyMerchantItemPatch(prev, item.id, { name: e.target.value })
+                                    )
+                                  }
+                                  aria-label={`اسم ${item.name}`}
+                                  className="min-h-[38px] w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 text-sm font-bold text-white outline-none focus:border-[#e2c278]"
+                                />
+                                <input
+                                  type="text"
+                                  value={item.desc}
+                                  onChange={(e) =>
+                                    updateDraft((prev) =>
+                                      applyMerchantItemPatch(prev, item.id, { desc: e.target.value })
+                                    )
+                                  }
+                                  placeholder="وصف قصير للصنف"
+                                  aria-label={`وصف ${item.name}`}
+                                  className="min-h-[32px] w-full rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 text-[11.5px] text-slate-300 outline-none focus:border-[#e2c278]"
+                                />
+                              </div>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-2">
+                            {/* Prominent Price-First Controls */}
+                            <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
                               {!hasSizes && (
-                                <label className="flex items-center gap-1.5 text-xs text-slate-400">
-                                  <span>السعر</span>
+                                <label className="inline-flex items-center gap-1.5 rounded-xl border border-[#e2c278]/40 bg-[#e2c278]/10 px-2.5 py-1 text-xs font-bold text-[#f3dfb0]">
+                                  <span className="text-[11px] font-semibold">السعر</span>
                                   <input
                                     type="number"
                                     min={0}
@@ -2041,89 +2320,114 @@ export function SmhControlHub({
                                       )
                                     }
                                     aria-label={`سعر ${item.name}`}
-                                    className="min-h-[40px] w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 text-center text-sm font-bold text-white tabular-nums outline-none focus:border-[#e2c278]"
+                                    className="min-h-[34px] w-20 rounded-lg border border-[#e2c278]/45 bg-slate-950 px-2 text-center text-sm font-black text-white tabular-nums outline-none focus:border-[#e2c278] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                                   />
-                                </label>
-                              )}
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateDraft((prev) =>
-                                    applyMerchantItemPatch(prev, item.id, {
-                                      soldOut: !item.soldOut,
-                                    })
-                                  )
-                                }
-                                className={`min-h-[40px] cursor-pointer rounded-lg border px-3 text-xs font-bold transition whitespace-nowrap ${
-                                  item.soldOut
-                                    ? 'border-red-500/40 bg-red-500/15 text-red-300'
-                                    : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                                }`}
-                              >
-                                {item.soldOut ? 'نفد' : 'متاح'}
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  pendingUploadItemIdRef.current = item.id;
-                                  itemUploadRef.current?.click();
-                                }}
-                                aria-label={`رفع صورة لـ ${item.name}`}
-                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-[#e2c278] transition hover:border-[#e2c278]/50"
-                              >
-                                <Upload className="h-4 w-4" aria-hidden="true" />
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateDraft((prev) => removeMerchantItem(prev, item.id))
-                                }
-                                aria-label={`حذف ${item.name}`}
-                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-400 transition hover:border-red-500/50 hover:text-red-400"
-                              >
-                                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* Multi-size prices */}
-                          {hasSizes && (
-                            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3">
-                              <span className="text-[11px] font-semibold text-[#e2c278]">
-                                أسعار المقاسات:
-                              </span>
-                              {item.sizes!.map((sz) => (
-                                <label
-                                  key={sz.id}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs"
-                                >
-                                  <span className="text-slate-300">{sz.label}</span>
-                                  <input
-                                    type="number"
-                                    min={0}
-                                    value={sz.price}
-                                    onChange={(e) =>
-                                      updateDraft((prev) =>
-                                        applyMerchantSizePricePatch(
-                                          prev,
-                                          item.id,
-                                          sz.id,
-                                          Number(e.target.value)
-                                        )
-                                      )
-                                    }
-                                    aria-label={`سعر ${item.name} - ${sz.label}`}
-                                    className="w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-center font-bold text-white tabular-nums outline-none focus:border-[#e2c278]"
-                                  />
-                                  <span className="text-[10px] text-slate-400">
+                                  <span className="text-[10.5px] text-[#e2c278]">
                                     {draft.business.currencyLabel}
                                   </span>
                                 </label>
-                              ))}
+                              )}
+
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateDraft((prev) =>
+                                      applyMerchantItemPatch(prev, item.id, {
+                                        soldOut: !item.soldOut,
+                                      })
+                                    )
+                                  }
+                                  className={`min-h-[36px] cursor-pointer rounded-lg border px-2.5 text-xs font-bold transition whitespace-nowrap ${
+                                    item.soldOut
+                                      ? 'border-red-500/40 bg-red-500/15 text-red-300'
+                                      : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                                  }`}
+                                >
+                                  {item.soldOut ? 'نفد' : 'متاح'}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    pendingUploadItemIdRef.current = item.id;
+                                    itemUploadRef.current?.click();
+                                  }}
+                                  aria-label={`رفع صورة لـ ${item.name}`}
+                                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-[#e2c278] transition hover:border-[#e2c278]/50"
+                                >
+                                  <Upload className="h-4 w-4" aria-hidden="true" />
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateDraft((prev) => removeMerchantItem(prev, item.id))
+                                  }
+                                  aria-label={`حذف ${item.name}`}
+                                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-400 transition hover:border-red-500/50 hover:text-red-400"
+                                >
+                                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                </button>
+                              </div>
                             </div>
+                          </div>
+
+                          {/* Multi-size prices (visually prominent gold-accented price inputs) */}
+                          {hasSizes && (
+                            <div className="mt-2.5 flex flex-col gap-2 border-t border-slate-800/80 pt-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+                              <span className="text-[11px] font-bold text-[#e2c278]">
+                                الأسعار:
+                              </span>
+                              <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+                                {item.sizes!.map((sz, idx) => (
+                                  <label
+                                    key={sz.id}
+                                    className={`flex items-center justify-between gap-1.5 rounded-xl border border-[#e2c278]/35 bg-[#e2c278]/[0.08] px-2.5 py-1 text-xs sm:inline-flex sm:px-2.5 ${
+                                      item.sizes!.length % 2 === 1 && idx === item.sizes!.length - 1
+                                        ? 'col-span-2 sm:col-span-1'
+                                        : ''
+                                    }`}
+                                  >
+                                    <span className="whitespace-nowrap font-semibold text-slate-200">{sz.label}</span>
+                                    <span className="flex shrink-0 items-center gap-1">
+                                      <input
+                                        type="number"
+                                        min={0}
+                                        value={sz.price}
+                                        onChange={(e) =>
+                                          updateDraft((prev) =>
+                                            applyMerchantSizePricePatch(
+                                              prev,
+                                              item.id,
+                                              sz.id,
+                                              Number(e.target.value)
+                                            )
+                                          )
+                                        }
+                                        aria-label={`سعر ${item.name} - ${sz.label}`}
+                                        className="min-h-[32px] w-14 rounded-lg border border-[#e2c278]/45 bg-slate-950 px-1 py-0.5 text-center text-sm font-black text-white tabular-nums outline-none focus:border-[#e2c278] sm:min-h-[34px] sm:w-16 sm:px-1.5 sm:py-1 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                      />
+                                      <span className="text-[10.5px] font-bold text-[#e2c278]">
+                                        {draft.business.currencyLabel}
+                                      </span>
+                                    </span>
+                                  </label>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {itemDiffs.length > 0 && (
+                            <p
+                              data-testid={`hub-item-diff-${item.id}`}
+                              className="mt-2.5 border-t border-[#e2c278]/20 pt-2 text-[11px] font-bold text-[#f3dfb0] tabular-nums"
+                            >
+                              {itemDiffs.map((d) => d.summary).join(' · ')}
+                              <span className="mr-1.5 font-normal text-slate-400">
+                                — اضغط «حفظ وتطبيق» لنشر التعديل
+                              </span>
+                            </p>
                           )}
                         </div>
                       );
@@ -2227,7 +2531,7 @@ export function SmhControlHub({
                         className="col-span-2 inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#e2c278] px-4 text-sm font-bold text-[#111214] transition hover:bg-[#ecd08b] disabled:opacity-50 whitespace-nowrap"
                       >
                         <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>تحميل PNG عالي الجودة</span>
+                        <span>احفظ كود QR جاهز للطباعة</span>
                       </button>
                       <button
                         type="button"
@@ -2238,7 +2542,7 @@ export function SmhControlHub({
                         className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 text-xs font-bold text-white hover:bg-slate-700 sm:text-sm whitespace-nowrap"
                       >
                         <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>طباعة الكارت</span>
+                        <span>اطبع الكارت</span>
                       </button>
                       <button
                         type="button"
@@ -2311,10 +2615,10 @@ export function SmhControlHub({
                       <FileJson className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-slate-200 sm:text-sm">
-                          نسخة احتياطية متقدمة (اختياري)
+                          حفظ بياناتك وتعديلاتك (اختياري)
                         </p>
                         <p className="truncate text-[11px] text-slate-400">
-                          حفظ أو استرجاع ملف البيانات أو إعادة الضبط للأصل
+                          احفظ كل اللي ظبّطته أو استرجعه أو ارجع للأصل
                         </p>
                       </div>
                     </div>
@@ -2331,11 +2635,7 @@ export function SmhControlHub({
                   {(showAdvancedBackup || importPreview || importErrors.length > 0) && (
                     <div className="border-t border-slate-800 p-4 sm:p-5">
                       <p className="text-xs leading-relaxed text-slate-400">
-                        تقدر تحفظ نسخة من بياناتك (الاسم، الواتساب، {nicheVocab.menuShort}، الأسعار والصور) في ملف{' '}
-                        <span dir="ltr" className="font-mono text-slate-200">
-                          config-{activeSample}.json
-                        </span>{' '}
-                        أو تبعتها لفريق SMH في أي وقت.
+                        احفظ نسخة من كل اللي ظبّطته (الاسم، الواتساب، {nicheVocab.menuShort}، الأسعار والصور) عشان تبعتها لفريق SMH أو ترجع لها في أي وقت.
                       </p>
 
                       <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -2345,7 +2645,7 @@ export function SmhControlHub({
                           className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 text-xs font-bold text-white transition hover:bg-slate-700 whitespace-nowrap"
                         >
                           <Download className="h-4 w-4 shrink-0 text-[#e2c278]" aria-hidden="true" />
-                          <span>تحميل نسخة احتياطية</span>
+                          <span>احفظ نسخة من تعديلاتك</span>
                         </button>
                         <button
                           type="button"
@@ -2353,7 +2653,7 @@ export function SmhControlHub({
                           className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 text-xs font-bold text-slate-200 transition hover:bg-slate-700 whitespace-nowrap"
                         >
                           <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          <span>استيراد ملف (.json)</span>
+                          <span>استرجاع ملف تعديلات</span>
                         </button>
                         <button
                           type="button"
