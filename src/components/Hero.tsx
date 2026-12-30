@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, Calendar, ShoppingBag, Sparkles } from 'lucide-react';
+import { ArrowDown, Calendar, Check, Pencil, ShoppingBag, Sparkles, X } from 'lucide-react';
 import type { AppConfig, TemplateLayout } from '../types';
 import { BrandEmblemFlame, EmberAtmosphere, LiveBeacon } from './LuxuryMotion';
 import { isSectionAvailable, scrollToTarget } from '../utils/navigation';
@@ -13,6 +13,7 @@ interface HeroProps {
   showGrillAtmosphere?: boolean;
   availableSections: Set<string>;
   onStartOrder: () => void;
+  onEditBrandName?: (nextName: string) => void;
 }
 
 export function Hero({
@@ -23,13 +24,126 @@ export function Hero({
   showGrillAtmosphere = false,
   availableSections,
   onStartOrder,
+  onEditBrandName,
 }: HeroProps) {
   const { business, hero, ui, seo } = config;
   const [imgFailed, setImgFailed] = useState(false);
+  const [editingBrand, setEditingBrand] = useState(false);
+  const [brandDraft, setBrandDraft] = useState(business.name);
 
   useEffect(() => {
     setImgFailed(false);
   }, [hero.image]);
+
+  useEffect(() => {
+    setBrandDraft(business.name);
+  }, [business.name]);
+
+  const commitBrandEdit = () => {
+    const clean = brandDraft.trim().slice(0, 48);
+    setEditingBrand(false);
+    if (!clean) {
+      setBrandDraft(business.name);
+      return;
+    }
+    if (clean !== business.name) {
+      onEditBrandName?.(clean);
+    }
+  };
+
+  const renderEditableBrandLabel = (
+    textClass: string,
+    textColor: string,
+    useLightSurfaceControls: boolean
+  ) => {
+    if (editingBrand && onEditBrandName) {
+      return (
+        <span className="inline-flex max-w-full items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+          <input
+            type="text"
+            autoFocus
+            maxLength={48}
+            value={brandDraft}
+            onChange={(e) => setBrandDraft(e.target.value)}
+            onBlur={commitBrandEdit}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                commitBrandEdit();
+              } else if (e.key === 'Escape') {
+                setBrandDraft(business.name);
+                setEditingBrand(false);
+              }
+            }}
+            data-testid="hero-inline-brand-input"
+            aria-label="تعديل اسم مطعمك"
+            className={`min-w-[160px] max-w-[280px] rounded-xl border px-3 py-1 font-display text-lg font-bold outline-none sm:text-2xl ${
+              useLightSurfaceControls
+                ? 'border-black/25 bg-white text-slate-900 focus:border-amber-600'
+                : 'border-[#DBA434]/70 bg-black/75 text-white focus:border-[#FCD978]'
+            }`}
+          />
+          <button
+            type="button"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              commitBrandEdit();
+            }}
+            aria-label="حفظ الاسم"
+            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-emerald-600 text-white hover:bg-emerald-500"
+          >
+            <Check className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              setBrandDraft(business.name);
+              setEditingBrand(false);
+            }}
+            aria-label="إلغاء"
+            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-black/50 text-white/80 hover:bg-black/70"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </span>
+      );
+    }
+
+    if (onEditBrandName) {
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            setBrandDraft(business.name);
+            setEditingBrand(true);
+          }}
+          data-testid="hero-inline-brand-btn"
+          title="اضغط لتعديل اسم مطعمك فوراً"
+          className="group inline-flex max-w-full cursor-pointer items-center gap-2 rounded-lg text-right transition-opacity hover:opacity-90"
+        >
+          <span className={textClass} style={{ color: textColor }}>
+            {business.name}
+          </span>
+          <span
+            className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border opacity-75 transition-all group-hover:opacity-100 ${
+              useLightSurfaceControls
+                ? 'border-black/15 bg-black/5 text-slate-700'
+                : 'border-white/25 bg-black/40 text-[#FCD978]'
+            }`}
+          >
+            <Pencil className="h-3 w-3" aria-hidden="true" />
+          </span>
+        </button>
+      );
+    }
+
+    return (
+      <span className={textClass} style={{ color: textColor }}>
+        {business.name}
+      </span>
+    );
+  };
 
   const showImage = Boolean(hero.image) && !imgFailed;
   const isBooking = business.mode === 'booking';
@@ -38,6 +152,9 @@ export function Hero({
     config.theme?.presets?.[activePreset]?.mode === 'light' ? 'light' : 'dark';
   const renderHeroLogoLockup = (variant: 'default' | 'street' = 'default', heroBackdrop: 'dark' | 'light' = backdropMode) => {
     if (!business.logo) return null;
+    const isLightSurface = heroBackdrop === 'light' && !showImage;
+    const brandColor =
+      heroBackdrop === 'dark' && showImage ? '#f6f1ea' : 'var(--t-ink)';
     return (
       <div className="anim-hero-rise mt-3 flex flex-wrap items-center gap-3.5 sm:mt-4" style={{ animationDelay: '40ms' }}>
         <BrandLogoMark
@@ -49,43 +166,49 @@ export function Hero({
           variant={variant}
           dataTestId="preview-hero-logo"
         />
-        {business.establishedYear && (
-          <span
-            className="rounded-full border px-3 py-1 text-[11px] font-bold tracking-[0.12em] tabular-nums"
-            style={{
-              borderColor: heroBackdrop === 'dark' && showImage ? 'rgba(214,182,124,0.45)' : 'var(--t-line)',
-              color: heroBackdrop === 'dark' && showImage ? '#e2c99d' : 'var(--t-secondary)',
-              backgroundColor: heroBackdrop === 'dark' && showImage ? 'rgba(10,12,17,0.45)' : 'transparent',
-            }}
-          >
-            منذ {business.establishedYear}
-          </span>
-        )}
+        <div className="flex min-w-0 flex-col items-start gap-1">
+          {renderEditableBrandLabel(
+            'font-display text-xl font-bold leading-tight sm:text-3xl',
+            brandColor,
+            isLightSurface
+          )}
+          {business.establishedYear && (
+            <span
+              className="rounded-full border px-2.5 py-0.5 text-[11px] font-bold tracking-[0.12em] tabular-nums"
+              style={{
+                borderColor: heroBackdrop === 'dark' && showImage ? 'rgba(214,182,124,0.45)' : 'var(--t-line)',
+                color: heroBackdrop === 'dark' && showImage ? '#e2c99d' : 'var(--t-secondary)',
+                backgroundColor: heroBackdrop === 'dark' && showImage ? 'rgba(10,12,17,0.45)' : 'transparent',
+              }}
+            >
+              منذ {business.establishedYear}
+            </span>
+          )}
+        </div>
       </div>
     );
   };
   const renderHeroWordmark = (heroBackdrop: 'dark' | 'light' = backdropMode, showFlame = false) => {
     const isPlaceholderBrand = business.name === 'اسم مطعمك' || business.name === 'اسم مكانك';
+    const isLightSurface = heroBackdrop === 'light' && !showImage;
+    const brandColor =
+      heroBackdrop === 'dark' && showImage
+        ? isPlaceholderBrand
+          ? '#f0d8a8'
+          : '#f6f1ea'
+        : 'var(--t-accent)';
     return (
       <div className="anim-hero-rise mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:mt-3.5" style={{ animationDelay: '40ms' }}>
         {showFlame && !isBooking && <BrandEmblemFlame immediate className="h-7 w-7 sm:h-9 sm:w-9" />}
-        <span
-          className={`font-display font-bold leading-tight ${
+        {renderEditableBrandLabel(
+          `font-display font-bold leading-tight ${
             isPlaceholderBrand
               ? 'text-xl sm:text-2xl opacity-90'
               : 'text-2xl sm:text-4xl'
-          }`}
-          style={{
-            color:
-              heroBackdrop === 'dark' && showImage
-                ? isPlaceholderBrand
-                  ? '#f0d8a8'
-                  : '#f6f1ea'
-                : 'var(--t-accent)',
-          }}
-        >
-          {business.name}
-        </span>
+          }`,
+          brandColor,
+          isLightSurface
+        )}
         {business.establishedYear && (
           <span
             className="text-[11px] font-semibold tracking-wider tabular-nums"

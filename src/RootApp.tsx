@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import App from './App.tsx';
+import { SmhCampaignLandingPage } from './components/smh/SmhCampaignLandingPage.tsx';
 import { SmhLandingPage } from './components/smh/SmhLandingPage.tsx';
-import { parseRouteState, type SmhRouteState } from './utils/smhSite';
+import { buildPreviewUrl, parseRouteState, type SmhRouteState } from './utils/smhSite';
 
 function readCurrentRoute(): SmhRouteState {
   if (typeof window === 'undefined') {
@@ -33,6 +34,35 @@ export default function RootApp() {
     navigateTo('/');
   }, [navigateTo]);
 
+  const handleSwitchMode = useCallback(
+    (mode: 'full' | 'campaign', hash = '', appTab?: 'menu' | 'offers') => {
+      const liveRoute = readCurrentRoute();
+      const nextUrl = buildPreviewUrl({
+        sample: liveRoute.sample,
+        specialties: liveRoute.specialties.length > 0 ? liveRoute.specialties : undefined,
+        venue: liveRoute.venue,
+        tier: liveRoute.tier || undefined,
+        theme: liveRoute.theme || undefined,
+        brand: liveRoute.brand || undefined,
+        mode,
+        appTab: mode === 'campaign' ? appTab : undefined,
+      });
+      navigateTo(`${nextUrl}${hash}`);
+    },
+    [navigateTo]
+  );
+
+  if (route.view === 'preview' && route.pageMode === 'campaign') {
+    return (
+      <SmhCampaignLandingPage
+        route={route}
+        onBackToSite={handleBackToSite}
+        onSwitchToFull={() => handleSwitchMode('full')}
+        onSwitchToFullMenu={() => handleSwitchMode('full', '#menu')}
+      />
+    );
+  }
+
   if (route.view === 'preview') {
     const previewKey = `${route.sample}-${route.tier || 'default'}-${route.startChallenge ? 'c' : 'n'}-${route.brand || 'nobrand'}-${route.openHub ? route.hubRole : 'nohub'}`;
     return (
@@ -41,6 +71,7 @@ export default function RootApp() {
         tierContext={route.tier}
         showSmhReturnBanner
         onBackToSite={handleBackToSite}
+        onSwitchToCampaign={() => handleSwitchMode('campaign')}
       />
     );
   }

@@ -88,7 +88,7 @@ import { SmhControlHub, type SmhHubRole, type SmhHubTab } from './components/Smh
 import { OwnerChallengeGuide, type ChallengeLogoPayload } from './components/OwnerChallengeGuide';
 import { PreviewTierBanner } from './components/smh/PreviewTierBanner';
 import type { SmhPackageId } from './utils/smhSite';
-import type { HeroDemoCategoryKey, VenueMode } from './data/smhDemoMenuData';
+import { DEMO_CATEGORIES, type HeroDemoCategoryKey, type VenueMode } from './data/smhDemoMenuData';
 import {
   composeSpecialtyAppConfig,
   loadPreviewLogoData,
@@ -109,6 +109,7 @@ interface AppProps {
   tierContext?: SmhPackageId | null;
   showSmhReturnBanner?: boolean;
   onBackToSite?: () => void;
+  onSwitchToCampaign?: () => void;
 }
 
 const defaultConfig = defaultConfigData as AppConfig;
@@ -238,6 +239,7 @@ export default function App({
   tierContext = null,
   showSmhReturnBanner = false,
   onBackToSite,
+  onSwitchToCampaign,
 }: AppProps = {}) {
   const initialUrl = useMemo(() => getInitialUrlState(), []);
 
@@ -276,6 +278,18 @@ export default function App({
 
   const [config, setConfig] = useState<AppConfig>(initialComposedConfig);
   const [activeSample, setActiveSample] = useState<SampleKey>(initialUrl.sample);
+  const [activeSpecialtyKey, setActiveSpecialtyKey] = useState<HeroDemoCategoryKey | null>(() => {
+    if (initialUrl.specialties.length > 0) return initialUrl.specialties[0];
+    if (
+      initialUrl.sample === 'waqid' ||
+      initialUrl.sample === 'seafood' ||
+      initialUrl.sample === 'cafe' ||
+      initialUrl.sample === 'gelato'
+    ) {
+      return initialUrl.sample;
+    }
+    return null;
+  });
   const [activePreset, setActivePreset] = useState<string>(
     initialUrl.theme || initialComposedConfig.theme.preset
   );
@@ -831,6 +845,16 @@ export default function App({
         savePreviewLogoPalette(null, cleanName || null);
         setActiveLogoPalette(null);
       }
+    } else if (cleanName && config.business.logo) {
+      // Keep uploaded logo & palette bound to the newly updated brand name across mode switches
+      savePreviewLogoData(config.business.logo, cleanName);
+      savePreviewLogoPalette(activeLogoPalette, cleanName);
+    }
+
+    if (cleanName && typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      params.set('brand', cleanName);
+      window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}${window.location.hash}`);
     }
 
     if (wasAlreadyAccepted) {
@@ -853,6 +877,33 @@ export default function App({
       showToast('تم تطبيق اللوجو على المعاينة حي ✓');
     }
   };
+
+  const handleInlineEditBrandName = (nextName: string) => {
+    const clean = nextName.trim().slice(0, 48);
+    if (!clean) return;
+    setConfig((prev) => applyMerchantBusinessPatch(prev, { name: clean }));
+    setChallenge((prev) => setChallengeBrandName(prev, clean));
+    if (config.business.logo) {
+      savePreviewLogoData(config.business.logo, clean);
+      savePreviewLogoPalette(activeLogoPalette, clean);
+    }
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      params.set('brand', clean);
+      window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}${window.location.hash}`);
+    }
+    showToast(`تم تحديث الاسم إلى «${clean}» ✓`);
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.location.hash === '#menu') {
+      const timer = window.setTimeout(() => {
+        document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
 
   const handleTestCustomerOrderFromChallenge = () => {
     setChallenge((prev) => recordOrderTest(prev));
@@ -958,8 +1009,41 @@ export default function App({
     );
   };
 
+  const handleChallengeSelectSpecialty = (specKey: HeroDemoCategoryKey) => {
+    const meta = DEMO_CATEGORIES.find((c) => c.key === specKey);
+    const preservedName = (challenge.customBrandName || '').trim();
+    const preservedLogo = config.business.logo || null;
+    const composed = composeSpecialtyAppConfig(defaultConfig, {
+      specialties: [specKey],
+      venueMode: specKey === 'cafe' || specKey === 'gelato' ? 'cafe' : 'restaurant',
+      brandName: preservedName || undefined,
+      logoUrl: preservedLogo,
+      logoPalette: activeLogoPalette,
+    });
+    const nextPreset = composed.theme.preset;
+    const nextSample: SampleKey = meta?.previewSample || 'waqid';
+    setConfig(composed);
+    setHasLocalOverride(false);
+    setActiveSample(nextSample);
+    setActiveSpecialtyKey(specKey);
+    setActivePreset(nextPreset);
+    setPresetOverridden(false);
+    setCartLines([]);
+    setShowFavoritesOnly(false);
+    setAppliedPromo('');
+    setSelectedItem(null);
+    setBookingService(null);
+    setIsCartOpen(false);
+    const base = createInitialChallengeState(nextPreset);
+    setChallenge(preservedName ? setChallengeBrandName(base, preservedName) : base);
+    setSeenPresetKeys([nextPreset]);
+    setChallengeMinimized(false);
+    setChallengeWelcomeOpen(true);
+  };
+
   const handleChallengeSwitchSample = async (sample: SampleKey) => {
     await handleSwitchSample(sample, undefined, true);
+    setActiveSpecialtyKey(null);
     setChallenge(createInitialChallengeState(getSmhProduct(sample).defaultPreset));
     setSeenPresetKeys([getSmhProduct(sample).defaultPreset]);
     setChallengeMinimized(false);
@@ -1123,6 +1207,7 @@ export default function App({
               showGrillAtmosphere={showGrillAtmosphere}
               availableSections={availableSections}
               onStartOrder={handleStartOrder}
+              onEditBrandName={showSmhReturnBanner ? handleInlineEditBrandName : undefined}
             />
             <SmartBasketCard
               config={config}
@@ -1207,7 +1292,11 @@ export default function App({
       style={{ backgroundColor: 'var(--t-bg)', color: 'var(--t-ink)' }}
     >
       {showSmhReturnBanner && onBackToSite && (
-        <PreviewTierBanner tier={tierContext} onBackToSite={onBackToSite} />
+        <PreviewTierBanner
+          tier={tierContext}
+          onBackToSite={onBackToSite}
+          onSwitchToCampaign={onSwitchToCampaign}
+        />
       )}
       <AnnouncementBar config={config} availableSections={availableSections} />
       <Header
@@ -1466,6 +1555,13 @@ export default function App({
           document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }}
         onSwitchSample={handleChallengeSwitchSample}
+        activeSpecialty={activeSpecialtyKey}
+        selectedSpecialties={
+          hasDynamicSpecialties && activeSample === initialUrl.sample
+            ? initialUrl.specialties
+            : undefined
+        }
+        onSelectSpecialty={handleChallengeSelectSpecialty}
         onDownloadConfig={handleDownloadChallengeConfig}
         onRestartChallenge={handleOpenChallenge}
         onFinishAndViewSite={handleCloseChallenge}

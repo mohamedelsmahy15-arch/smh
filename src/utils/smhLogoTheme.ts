@@ -422,9 +422,70 @@ export function getLogoContainerStyle(surface?: LogoSurfaceTone): {
   };
 }
 
+export type LogoForegroundTone = 'light' | 'dark' | 'vivid';
+
+export interface SeamlessLogoResult {
+  url: string;
+  knockedOut: boolean;
+  foregroundTone: LogoForegroundTone;
+}
+
+/**
+ * Classifies the visible opaque artwork of a logo so UI shells know whether
+ * it would vanish against a light or dark backdrop.
+ */
+export function detectLogoForegroundTone(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number
+): LogoForegroundTone {
+  let opaqueCount = 0;
+  let lightNeutral = 0;
+  let darkNeutral = 0;
+  let vividOrMid = 0;
+
+  const total = width * height;
+  for (let p = 0; p < total; p++) {
+    const idx = p * 4;
+    const a = data[idx + 3];
+    if (a < 140) continue;
+    const r = data[idx];
+    const g = data[idx + 1];
+    const b = data[idx + 2];
+    const lum = relativeLuminance({ r, g, b });
+    const spread = Math.max(r, g, b) - Math.min(r, g, b);
+    const hsl = rgbToHsl({ r, g, b });
+    opaqueCount++;
+
+    if (lum >= 0.72 && (spread < 38 || hsl.s < 0.25)) {
+      lightNeutral++;
+    } else if (lum <= 0.19 && (spread < 36 || hsl.s < 0.28)) {
+      darkNeutral++;
+    } else {
+      vividOrMid++;
+    }
+  }
+
+  if (opaqueCount === 0) return 'vivid';
+  if (lightNeutral / opaqueCount >= 0.62 && vividOrMid / opaqueCount < 0.28) {
+    return 'light';
+  }
+  if (darkNeutral / opaqueCount >= 0.62 && vividOrMid / opaqueCount < 0.28) {
+    return 'dark';
+  }
+  return 'vivid';
+}
+
+function rgbDistSq(r1: number, g1: number, b1: number, r2: number, g2: number, b2: number): number {
+  const dr = r1 - r2;
+  const dg = g1 - g2;
+  const db = b1 - b2;
+  return dr * dr + dg * dg + db * db;
+}
+
 /**
  * Pure edge-only flood-fill background remover (no DOM dependencies — testable in node:test).
- * Clears ONLY outer border-connected uniform solid backgrounds (like a black or white JPEG square)
+ * Clears ONLY outer border-connected uniform solid backgrounds (black, white, charcoal, dark navy, etc.)
  * while preserving 100% of enclosed interior details (such as a black silhouette inside a white emblem).
  */
 export function removeSolidEdgeBackground(
@@ -437,16 +498,49 @@ export function removeSolidEdgeBackground(
   const total = width * height;
   if (total === 0) return { changed: false, data: out };
 
-  const matchBorder = (idx: number): boolean => {
+  // Collect outer-border RGB samples to support slightly tinted or JPEG-compressed solid backgrounds
+  const borderR: number[] = [];
+  const borderG: number[] = [];
+  const borderB: number[] = [];
+  const pushBorder = (idx: number) => {
+    if (out[idx + 3] < 180) return;
+    borderR.push(out[idx]);
+    borderG.push(out[idx + 1]);
+    borderB.push(out[idx + 2]);
+  };
+  for (let x = 0; x < width; x++) {
+    pushBorder(x * 4);
+    if (height > 1) pushBorder(((height - 1) * width + x) * 4);
+  }
+  for (let y = 1; y < height - 1; y++) {
+    pushBorder(y * width * 4);
+    if (width > 1) pushBorder((y * width + (width - 1)) * 4);
+  }
+  if (borderR.length === 0) return { changed: false, data: out };
+
+  const medianOf = (arr: number[]): number => {
+    const sorted = [...arr].sort((a, b) => a - b);
+    return sorted[Math.floor(sorted.length / 2)];
+  };
+  const medR = medianOf(borderR);
+  const medG = medianOf(borderG);
+  const medB = medianOf(borderB);
+  const medLum = relativeLuminance({ r: medR, g: medG, b: medB });
+  const surfaceOk = targetSurface === 'dark' ? medLum <= 0.16 : medLum >= 0.76;
+  if (!surfaceOk) return { changed: false, data: out };
+
+  const matchStrict = (idx: number): boolean => {
     const r = out[idx];
     const g = out[idx + 1];
     const b = out[idx + 2];
     const a = out[idx + 3];
     if (a < 180) return false;
     const spread = Math.max(r, g, b) - Math.min(r, g, b);
-    if (spread > 34) return false;
-    const lum = relativeLuminance({ r, g, b });
-    return targetSurface === 'dark' ? lum <= 0.055 : lum >= 0.84;
+    if (spread <= 34) {
+      const lum = relativeLuminance({ r, g, b });
+      if (targetSurface === 'dark' ? lum <= 0.055 : lum >= 0.84) return true;
+    }
+    return rgbDistSq(r, g, b, medR, medG, medB) <= 36 * 36;
   };
 
   const softFeather = (idx: number): number | null => {
@@ -455,6 +549,9 @@ export function removeSolidEdgeBackground(
     const b = out[idx + 2];
     const a = out[idx + 3];
     if (a < 180) return null;
+    const dist = Math.sqrt(rgbDistSq(r, g, b, medR, medG, medB));
+    if (dist <= 36) return 0;
+    if (dist <= 58) return Math.round(((dist - 36) / (58 - 36)) * 255);
     const spread = Math.max(r, g, b) - Math.min(r, g, b);
     if (spread > 48) return null;
     const lum = relativeLuminance({ r, g, b });
@@ -473,13 +570,13 @@ export function removeSolidEdgeBackground(
   let borderMatches = 0;
   for (let x = 0; x < width; x++) {
     borderCount += 2;
-    if (matchBorder(x * 4)) borderMatches++;
-    if (matchBorder(((height - 1) * width + x) * 4)) borderMatches++;
+    if (matchStrict(x * 4)) borderMatches++;
+    if (matchStrict(((height - 1) * width + x) * 4)) borderMatches++;
   }
   for (let y = 1; y < height - 1; y++) {
     borderCount += 2;
-    if (matchBorder((y * width) * 4)) borderMatches++;
-    if (matchBorder((y * width + (width - 1)) * 4)) borderMatches++;
+    if (matchStrict(y * width * 4)) borderMatches++;
+    if (matchStrict((y * width + (width - 1)) * 4)) borderMatches++;
   }
   if (borderCount === 0 || borderMatches / borderCount < 0.72) {
     return { changed: false, data: out };
@@ -497,7 +594,7 @@ export function removeSolidEdgeBackground(
     if (visited[p]) return;
     visited[p] = 1;
     const idx = p * 4;
-    if (matchBorder(idx)) {
+    if (matchStrict(idx)) {
       queue[tail++] = p;
     } else {
       const featherA = softFeather(idx);
@@ -533,18 +630,23 @@ export function removeSolidEdgeBackground(
   return { changed: cleared > 0, data: out };
 }
 
-const seamlessLogoCache = new Map<string, string>();
+const seamlessLogoCache = new Map<string, SeamlessLogoResult>();
 
-/** Browser-only cached edge background removal + tight trim for uploaded data-URL logos. */
-export async function makeSeamlessLogoDataUrl(
+/** Browser-only cached edge background removal + tight trim + foreground tone detection. */
+export async function processSeamlessLogoDataUrl(
   src: string,
   surface?: LogoSurfaceTone
-): Promise<string> {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return src;
-  if (!src || !src.startsWith('data:image/') || !surface || surface === 'transparent') {
-    return src;
-  }
-  const cacheKey = `${surface}:${src.slice(0, 64)}:${src.length}`;
+): Promise<SeamlessLogoResult> {
+  const fallback: SeamlessLogoResult = {
+    url: src,
+    knockedOut: surface === 'transparent',
+    foregroundTone: 'vivid',
+  };
+  if (typeof window === 'undefined' || typeof document === 'undefined') return fallback;
+  if (!src || !src.startsWith('data:image/')) return fallback;
+
+  const keySurface = surface || 'transparent';
+  const cacheKey = `${keySurface}:${src.slice(0, 64)}:${src.length}`;
   const cached = seamlessLogoCache.get(cacheKey);
   if (cached) return cached;
 
@@ -564,17 +666,34 @@ export async function makeSeamlessLogoDataUrl(
         canvas.height = h;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         if (!ctx) {
-          resolve(src);
+          resolve(fallback);
           return;
         }
         ctx.drawImage(img, 0, 0, w, h);
         const imgData = ctx.getImageData(0, 0, w, h);
-        const res = removeSolidEdgeBackground(imgData.data, w, h, surface);
-        if (!res.changed) {
-          seamlessLogoCache.set(cacheKey, src);
-          resolve(src);
+
+        if (keySurface === 'transparent') {
+          const foregroundTone = detectLogoForegroundTone(imgData.data, w, h);
+          const result: SeamlessLogoResult = { url: src, knockedOut: true, foregroundTone };
+          seamlessLogoCache.set(cacheKey, result);
+          resolve(result);
           return;
         }
+
+        const res = removeSolidEdgeBackground(imgData.data, w, h, keySurface);
+        if (!res.changed) {
+          const result: SeamlessLogoResult = {
+            url: src,
+            knockedOut: false,
+            foregroundTone: keySurface === 'dark' ? 'light' : 'dark',
+          };
+          seamlessLogoCache.set(cacheKey, result);
+          resolve(result);
+          return;
+        }
+
+        const foregroundTone = detectLogoForegroundTone(res.data, w, h);
+
         // Tight-crop transparent outer padding so the floating emblem reads large and balanced
         let minX = w, minY = h, maxX = -1, maxY = -1;
         for (let y = 0; y < h; y++) {
@@ -608,15 +727,25 @@ export async function makeSeamlessLogoDataUrl(
         } else {
           finalUrl = canvas.toDataURL('image/png');
         }
-        seamlessLogoCache.set(cacheKey, finalUrl);
-        resolve(finalUrl);
+        const result: SeamlessLogoResult = { url: finalUrl, knockedOut: true, foregroundTone };
+        seamlessLogoCache.set(cacheKey, result);
+        resolve(result);
       } catch {
-        resolve(src);
+        resolve(fallback);
       }
     };
-    img.onerror = () => resolve(src);
+    img.onerror = () => resolve(fallback);
     img.src = src;
   });
+}
+
+/** Browser-only cached edge background removal + tight trim for uploaded data-URL logos. */
+export async function makeSeamlessLogoDataUrl(
+  src: string,
+  surface?: LogoSurfaceTone
+): Promise<string> {
+  const res = await processSeamlessLogoDataUrl(src, surface);
+  return res.url;
 }
 
 const paletteCache = new Map<string, LogoPalette>();
@@ -634,28 +763,26 @@ export async function analyzeLogoDataUrl(dataUrl: string): Promise<LogoPalette |
     img.decoding = 'async';
     img.onload = () => {
       try {
-        const size = 96;
+        const maxSide = 96;
+        // Match the logo's real aspect ratio so transparent letterboxing never fools border detection
+        const natW = img.naturalWidth || maxSide;
+        const natH = img.naturalHeight || maxSide;
+        const scale = Math.min(1, maxSide / Math.max(natW, natH));
+        const drawW = Math.max(4, Math.round(natW * scale));
+        const drawH = Math.max(4, Math.round(natH * scale));
         const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
+        canvas.width = drawW;
+        canvas.height = drawH;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         if (!ctx) {
           resolve(null);
           return;
         }
-        ctx.clearRect(0, 0, size, size);
-        // Fit whole image inside canvas without cropping to read true borders + logo colors
-        const natW = img.naturalWidth || size;
-        const natH = img.naturalHeight || size;
-        const scale = Math.min(size / natW, size / natH);
-        const drawW = Math.max(1, Math.round(natW * scale));
-        const drawH = Math.max(1, Math.round(natH * scale));
-        const offsetX = Math.floor((size - drawW) / 2);
-        const offsetY = Math.floor((size - drawH) / 2);
-        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+        ctx.clearRect(0, 0, drawW, drawH);
+        ctx.drawImage(img, 0, 0, drawW, drawH);
 
-        const imgData = ctx.getImageData(0, 0, size, size);
-        const palette = extractLogoPaletteFromPixels(imgData.data, size, size);
+        const imgData = ctx.getImageData(0, 0, drawW, drawH);
+        const palette = extractLogoPaletteFromPixels(imgData.data, drawW, drawH);
         paletteCache.set(dataUrl, palette);
         resolve(palette);
       } catch {

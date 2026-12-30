@@ -134,3 +134,29 @@ test('removeSolidEdgeBackground clears outer black square while preserving inter
   assert.equal(res.data[(2 * w + 2) * 4 + 3], 255);
   assert.equal(res.data[(4 * w + 4) * 4 + 3], 255);
 });
+
+test('detectLogoForegroundTone distinguishes light, dark, and vivid logo artwork', async () => {
+  const { detectLogoForegroundTone } = await import('./smhLogoTheme');
+  const whiteOnTransparent = makeSolidLogoBuffer(16, 16, [0, 0, 0, 0], [250, 250, 250, 255]);
+  assert.equal(detectLogoForegroundTone(whiteOnTransparent, 16, 16), 'light');
+
+  const blackOnTransparent = makeSolidLogoBuffer(16, 16, [0, 0, 0, 0], [18, 18, 18, 255]);
+  assert.equal(detectLogoForegroundTone(blackOnTransparent, 16, 16), 'dark');
+
+  const crimsonOnTransparent = makeSolidLogoBuffer(16, 16, [0, 0, 0, 0], [220, 45, 30, 255]);
+  assert.equal(detectLogoForegroundTone(crimsonOnTransparent, 16, 16), 'vivid');
+});
+
+test('removeSolidEdgeBackground clears tinted dark charcoal/navy JPEG background while keeping emblem', async () => {
+  const { removeSolidEdgeBackground } = await import('./smhLogoTheme');
+  const px = makeSolidLogoBuffer(
+    16,
+    16,
+    [14, 24, 48, 255],   // dark navy square background (spread = 34+, lum < 0.05)
+    [220, 175, 70, 255]  // gold emblem
+  );
+  const res = removeSolidEdgeBackground(px, 16, 16, 'dark');
+  assert.equal(res.changed, true);
+  assert.equal(res.data[3], 0);
+  assert.equal(res.data[(8 * 16 + 8) * 4 + 3], 255);
+});

@@ -87,7 +87,7 @@ export function Footer({
           className={`reveal relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 py-14 text-center sm:px-6 sm:py-20 ${
             ctaVisible ? 'is-visible' : ''
           }`}
-          style={{ color: showCtaImg ? '#f5efe6' : 'var(--t-ink)' }}
+          style={{ color: showCtaImg && backdropMode === 'dark' ? '#f5efe6' : 'var(--t-ink)' }}
         >
           <OrnamentalDivider className="mb-5 w-full" />
           <h2 className="font-display text-3xl font-bold leading-snug sm:text-4xl" style={{ textWrap: 'balance' }}>
@@ -95,7 +95,7 @@ export function Footer({
           </h2>
           <p
             className="mt-3 max-w-xl text-base leading-relaxed"
-            style={{ color: showCtaImg ? '#dfd5c9' : 'var(--t-ink-muted)' }}
+            style={{ color: showCtaImg && backdropMode === 'dark' ? '#dfd5c9' : 'var(--t-ink-muted)' }}
           >
             {ctaBanner.subheadline}
           </p>
@@ -126,8 +126,8 @@ export function Footer({
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
             <div className="md:col-span-6">
-              <div className="flex flex-wrap items-center gap-3">
-                {business.logo ? (
+              {business.logo ? (
+                <div className="flex flex-col items-start gap-2.5">
                   <BrandLogoMark
                     src={business.logo}
                     alt={business.name}
@@ -135,23 +135,38 @@ export function Footer({
                     backdropMode={backdropMode}
                     size="footer"
                   />
-                ) : (
-                  showGrillAtmosphere && <BrandEmblemFlame immediate className="h-7 w-7" />
-                )}
-                <div className="flex flex-col">
-                  <span className="font-display text-2xl font-bold leading-tight" style={{ color: 'var(--t-ink)' }}>
-                    {business.name}
-                  </span>
-                  {business.latinName && (
-                    <span
-                      className="text-[10px] font-semibold tracking-[0.2em] uppercase"
-                      style={{ color: 'var(--t-secondary)' }}
-                    >
-                      {business.latinName}
+                  <div className="flex flex-col">
+                    <span className="font-display text-base font-bold leading-tight" style={{ color: 'var(--t-ink)' }}>
+                      {business.name}
                     </span>
-                  )}
+                    {business.latinName && (
+                      <span
+                        className="text-[10px] font-semibold tracking-[0.2em] uppercase"
+                        style={{ color: 'var(--t-secondary)' }}
+                      >
+                        {business.latinName}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-3">
+                  {showGrillAtmosphere && <BrandEmblemFlame immediate className="h-7 w-7" />}
+                  <div className="flex flex-col">
+                    <span className="font-display text-2xl font-bold leading-tight" style={{ color: 'var(--t-ink)' }}>
+                      {business.name}
+                    </span>
+                    {business.latinName && (
+                      <span
+                        className="text-[10px] font-semibold tracking-[0.2em] uppercase"
+                        style={{ color: 'var(--t-secondary)' }}
+                      >
+                        {business.latinName}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
               <p className="mt-3 max-w-md text-sm leading-relaxed" style={{ color: 'var(--t-ink-muted)' }}>
                 {business.description}
               </p>

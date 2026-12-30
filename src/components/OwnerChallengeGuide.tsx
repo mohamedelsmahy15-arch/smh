@@ -54,9 +54,10 @@ import {
 } from '../config/smhStyleMeta';
 import {
   analyzeLogoDataUrl,
-  getLogoContainerStyle,
   type LogoPalette,
 } from '../utils/smhLogoTheme';
+import { DEMO_CATEGORIES, type HeroDemoCategoryKey } from '../data/smhDemoMenuData';
+import { BrandLogoMark } from './BrandLogoMark';
 
 const MAX_LOGO_BYTES = 4 * 1024 * 1024;
 const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
@@ -105,6 +106,9 @@ interface OwnerChallengeGuideProps {
   onInspectMenuLive?: () => void;
   onScrollToMenu: () => void;
   onSwitchSample: (sample: SampleKey) => void;
+  activeSpecialty?: HeroDemoCategoryKey | null;
+  selectedSpecialties?: HeroDemoCategoryKey[];
+  onSelectSpecialty?: (specialty: HeroDemoCategoryKey) => void;
   onDownloadConfig: () => void;
   onRestartChallenge: () => void;
   onFinishAndViewSite: () => void;
@@ -118,14 +122,10 @@ const SURFACE_STYLE = {
 const CHAMPAGNE_BTN_CLASS =
   'bg-[#e2c278] text-[#111214] shadow-[0_6px_24px_rgba(226,194,120,0.22)] hover:bg-[#ecd08b] active:scale-[0.985]';
 
-const SHORT_NICHE_LABEL: Record<SampleKey, string> = {
-  waqid: 'مشويات',
-  seafood: 'سي فود',
-  gelato: 'جيلاتي',
-  cafe: 'كافيه',
-  clinic: 'عيادة',
-  fashion: 'ملابس',
-};
+const OTHER_NICHE_SAMPLES: Array<{ key: SampleKey; label: string }> = [
+  { key: 'clinic', label: 'عيادة' },
+  { key: 'fashion', label: 'ملابس' },
+];
 
 export function OwnerChallengeGuide({
   config,
@@ -158,12 +158,18 @@ export function OwnerChallengeGuide({
   onInspectMenuLive,
   onScrollToMenu,
   onSwitchSample,
+  activeSpecialty = null,
+  selectedSpecialties,
+  onSelectSpecialty,
   onDownloadConfig,
   onRestartChallenge,
   onFinishAndViewSite,
 }: OwnerChallengeGuideProps) {
   const [brandInput, setBrandInput] = useState(state.customBrandName || presetBrandName || '');
   const [editingBrandInWelcome, setEditingBrandInWelcome] = useState(false);
+  const [showOtherNiches, setShowOtherNiches] = useState(
+    activeSample === 'clinic' || activeSample === 'fashion'
+  );
   const [logoDraft, setLogoDraft] = useState<string | null>(config.business.logo || null);
   const [logoDraftPalette, setLogoDraftPalette] = useState<LogoPalette | null>(logoPalette);
   const [logoDraftDirty, setLogoDraftDirty] = useState(false);
@@ -192,6 +198,9 @@ export function OwnerChallengeGuide({
       setLogoDraft(config.business.logo || null);
       setLogoDraftPalette(logoPalette);
       setLogoDraftDirty(false);
+      if (activeSample === 'clinic' || activeSample === 'fashion') {
+        setShowOtherNiches(true);
+      }
     }
   }, [welcomeOpen, state.stage]);
 
@@ -279,9 +288,6 @@ export function OwnerChallengeGuide({
     onAcceptChallenge(finalName, payload);
   };
 
-  const logoContainerStyle = getLogoContainerStyle(
-    logoDraftPalette?.logoSurface || config.business.logoSurface
-  );
   const orderedPresets = useMemo(
     () =>
       orderPresetEntries(
@@ -371,7 +377,7 @@ export function OwnerChallengeGuide({
         }}
       >
         <div
-          className="relative grid max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-[28px] border border-white/12 md:grid-cols-12 md:overflow-hidden"
+          className="relative grid max-h-[94vh] w-full max-w-[840px] overflow-y-auto rounded-[28px] border border-white/12 md:grid-cols-12 md:overflow-hidden"
           style={SURFACE_STYLE}
         >
           <button
@@ -420,34 +426,39 @@ export function OwnerChallengeGuide({
               </span>
             </div>
 
-            <div className="relative z-10 mt-6">
-              {logoDraft && (
-                <div
-                  data-testid="challenge-welcome-logo-preview"
-                  className={`mb-2.5 inline-flex h-14 max-w-[140px] items-center justify-center overflow-hidden rounded-2xl border shadow-lg ${logoContainerStyle.paddingClass}`}
-                  style={{
-                    backgroundColor: logoContainerStyle.backgroundColor,
-                    borderColor: logoDraftPalette?.accent
-                      ? `${logoDraftPalette.accent}88`
-                      : logoContainerStyle.borderColor,
-                  }}
-                >
-                  <img
+            <div className="relative z-10 mt-5">
+              {logoDraft ? (
+                <div className="mb-2.5 flex flex-col items-start gap-1.5" data-testid="challenge-welcome-logo-preview">
+                  <BrandLogoMark
                     src={logoDraft}
                     alt={livePreviewName}
-                    className="h-full w-auto max-w-full object-contain"
+                    surface={logoDraftPalette?.logoSurface || config.business.logoSurface}
+                    backdropMode="dark"
+                    size="footer"
                   />
+                  <p className="font-display text-lg font-bold leading-snug text-white" data-testid="challenge-welcome-brand-name">
+                    {livePreviewName}
+                  </p>
+                  <span
+                    className="text-[10px] font-semibold tracking-[0.14em]"
+                    style={{ color: logoDraftPalette?.accent || '#e2c278' }}
+                  >
+                    جاهزة للتجربة بهويتك فوراً
+                  </span>
                 </div>
+              ) : (
+                <>
+                  <p
+                    className="text-[10px] font-semibold tracking-[0.14em]"
+                    style={{ color: logoDraftPalette?.accent || '#e2c278' }}
+                  >
+                    {hasAnyLiveIdentity ? 'جاهزة للتجربة بهويتك فوراً' : config.business.latinName}
+                  </p>
+                  <p className="mt-0.5 font-display text-2xl font-bold leading-snug text-white" data-testid="challenge-welcome-brand-name">
+                    {livePreviewName}
+                  </p>
+                </>
               )}
-              <p
-                className="text-[10px] font-semibold tracking-[0.14em]"
-                style={{ color: logoDraftPalette?.accent || '#e2c278' }}
-              >
-                {hasAnyLiveIdentity ? 'جاهزة للتجربة بهويتك فوراً' : config.business.latinName}
-              </p>
-              <p className="mt-0.5 font-display text-2xl font-bold leading-snug text-white">
-                {livePreviewName}
-              </p>
               <p className="mt-1 text-xs text-zinc-300">
                 {config.business.businessType} · {config.business.city}
               </p>
@@ -487,10 +498,17 @@ export function OwnerChallengeGuide({
                 <div className="mt-4 rounded-2xl border border-[#e2c278]/30 bg-[#e2c278]/[0.07] p-3.5">
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0">
-                      <p className="flex items-center gap-1.5 text-xs font-bold text-[#f3dfb0]">
+                      <button
+                        type="button"
+                        onClick={() => setEditingBrandInWelcome(true)}
+                        title="اضغط لتعديل الاسم"
+                        className="flex cursor-pointer items-center gap-1.5 text-right text-xs font-bold text-[#f3dfb0] transition hover:text-white"
+                      >
                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#e2c278]" aria-hidden="true" />
-                        <span className="truncate">{livePreviewName}</span>
-                      </p>
+                        <span className="truncate underline decoration-[#e2c278]/40 underline-offset-4">
+                          {livePreviewName}
+                        </span>
+                      </button>
                       <p className="mt-1 text-[11px] leading-relaxed text-zinc-300">
                         {config.business.businessType} · {config.business.city}
                       </p>
@@ -550,27 +568,84 @@ export function OwnerChallengeGuide({
                 </div>
               ) : (
                 <>
-                  {/* Niche Quick-Picker */}
-                  <div className="mt-4">
-                    <p className="text-[11px] font-semibold text-zinc-400">اختار مجال نشاطك:</p>
-                    <div className="mt-2 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap">
-                      {SMH_CATALOG.map((item) => {
-                        const active = item.key === activeSample;
+                  {/* Niche Quick-Picker — Exact 8 Food & Beverage Specialties matching Hero */}
+                  <div className="mt-3.5">
+                    <p className="text-[11px] font-semibold text-zinc-400">اختار تخصص مطعمك أو كافيهك:</p>
+                    <div
+                      className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+                      data-testid="challenge-specialty-grid"
+                    >
+                      {DEMO_CATEGORIES.map((cat) => {
+                        const active =
+                          selectedSpecialties && selectedSpecialties.length > 0
+                            ? selectedSpecialties.includes(cat.key)
+                            : activeSpecialty
+                              ? activeSpecialty === cat.key
+                              : activeSample === cat.previewSample &&
+                                (cat.key === 'waqid' ||
+                                  cat.key === 'seafood' ||
+                                  cat.key === 'cafe' ||
+                                  cat.key === 'gelato');
                         return (
                           <button
-                            key={item.key}
+                            key={cat.key}
                             type="button"
-                            onClick={() => onSwitchSample(item.key)}
-                            className={`min-h-[32px] cursor-pointer rounded-xl border px-3 text-[11px] font-bold transition ${
+                            onClick={() => {
+                              if (onSelectSpecialty) {
+                                onSelectSpecialty(cat.key);
+                              } else {
+                                onSwitchSample(cat.previewSample);
+                              }
+                            }}
+                            className={`min-h-[34px] cursor-pointer whitespace-nowrap rounded-xl border px-2 text-[10.5px] font-bold transition ${
                               active
-                                ? 'border-[#e2c278] bg-[#e2c278]/15 text-[#e2c278]'
+                                ? 'border-[#e2c278] bg-[#e2c278]/16 text-[#f3dfb0]'
                                 : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25 hover:text-white'
                             }`}
                           >
-                            {SHORT_NICHE_LABEL[item.key] || item.name}
+                            {cat.label.ar}
                           </button>
                         );
                       })}
+                    </div>
+
+                    {/* Subtle collapsed placement for non-food verticals (Clinic / Fashion) */}
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        data-testid="challenge-other-niches-toggle"
+                        aria-expanded={showOtherNiches}
+                        onClick={() => setShowOtherNiches((v) => !v)}
+                        className="inline-flex cursor-pointer items-center gap-1 text-[10.5px] font-semibold text-zinc-400 underline-offset-4 transition hover:text-[#e2c278] hover:underline"
+                      >
+                        <span>نشاطك مش مطعم أو كافيه؟ (عيادة / ملابس)</span>
+                        <ChevronDown
+                          className={`h-3 w-3 transition-transform ${showOtherNiches ? 'rotate-180' : ''}`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {showOtherNiches && (
+                        <div className="flex items-center gap-1.5" data-testid="challenge-other-niches-row">
+                          {OTHER_NICHE_SAMPLES.map((item) => {
+                            const active = activeSample === item.key && !activeSpecialty;
+                            return (
+                              <button
+                                key={item.key}
+                                type="button"
+                                onClick={() => onSwitchSample(item.key)}
+                                className={`min-h-[28px] cursor-pointer rounded-lg border px-2.5 text-[10.5px] font-bold transition ${
+                                  active
+                                    ? 'border-[#e2c278] bg-[#e2c278]/15 text-[#f3dfb0]'
+                                    : 'border-white/12 bg-white/[0.04] text-zinc-300 hover:border-white/30 hover:text-white'
+                                }`}
+                              >
+                                {item.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -647,27 +722,16 @@ export function OwnerChallengeGuide({
                 </>
               )}
 
-              {/* Hairline-divided 4-step list */}
-              <ul className="mt-3 divide-y divide-white/8 border-y border-white/8 sm:mt-4">
-                {[
-                  {
-                    code: '01',
-                    label: vocab.stepPreviewLabel,
-                    Icon: Eye,
-                  },
-                  { code: '02', label: 'تبديل الستايل والألوان فوراً', Icon: Palette },
-                  { code: '03', label: vocab.stepEditLabel, Icon: UtensilsCrossed },
-                  { code: '04', label: 'تجهيز كود QR وطلب نسختك من SMH', Icon: QrCode },
-                ].map(({ code, label, Icon }) => (
-                  <li key={code} className="flex items-center gap-3 py-1.5 sm:py-2">
-                    <span className="w-5 shrink-0 font-mono text-[11px] font-semibold text-zinc-500 tabular-nums">
-                      {code}
-                    </span>
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-[#e2c278]" aria-hidden="true" />
-                    <span className="text-xs font-medium text-zinc-200">{label}</span>
-                  </li>
-                ))}
-              </ul>
+              {/* Compact single-line journey summary (keeps focus on choosing niche + brand + opening live site) */}
+              <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-y border-white/8 py-2.5 text-[11px] font-semibold text-zinc-300">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#e2c278]" aria-hidden="true" />
+                <span>تبديل الستايل</span>
+                <span className="text-zinc-600" aria-hidden="true">·</span>
+                <span>تعديل سعر</span>
+                <span className="text-zinc-600" aria-hidden="true">·</span>
+                <span>كود QR</span>
+                <span className="text-[#e2c278]">— في دقيقة واحدة</span>
+              </div>
             </div>
 
             <div className="mt-3.5 flex flex-col gap-1.5 sm:mt-5 sm:gap-2">

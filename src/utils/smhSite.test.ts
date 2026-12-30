@@ -55,6 +55,43 @@ test('buildPreviewUrl constructs clean shareable preview links', () => {
 
   const parsed = parseRouteState('/preview', '?demo=cafe&tier=smart&challenge=1&brand=%D9%83%D8%A7%D9%81%D9%8A%D9%87+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1');
   assert.equal(parsed.brand, 'كافيه البحر');
+  assert.equal(parsed.pageMode, 'full');
+
+  const campaignUrl = buildPreviewUrl({
+    sample: 'waqid',
+    specialties: ['burger', 'pizza'],
+    venue: 'restaurant',
+    brand: 'سماش هاوس',
+    mode: 'campaign',
+  });
+  assert.match(campaignUrl, /mode=campaign/);
+  const parsedCampaign = parseRouteState(
+    campaignUrl.split('?')[0],
+    `?${campaignUrl.split('?')[1]}`
+  );
+  assert.equal(parsedCampaign.view, 'preview');
+  assert.equal(parsedCampaign.pageMode, 'campaign');
+  assert.deepEqual(parsedCampaign.specialties, ['burger', 'pizza']);
+  assert.equal(parsedCampaign.brand, 'سماش هاوس');
+
+  const bareCampaign = parseRouteState('/', '?mode=campaign');
+  assert.equal(bareCampaign.view, 'preview');
+  assert.equal(bareCampaign.pageMode, 'campaign');
+  assert.equal(bareCampaign.appTab, 'menu');
+
+  const offersUrl = buildPreviewUrl({
+    sample: 'waqid',
+    specialties: ['burger'],
+    mode: 'campaign',
+    appTab: 'offers',
+  });
+  assert.match(offersUrl, /tab=offers/);
+  const parsedOffers = parseRouteState(
+    offersUrl.split('?')[0],
+    `?${offersUrl.split('?')[1]}`
+  );
+  assert.equal(parsedOffers.pageMode, 'campaign');
+  assert.equal(parsedOffers.appTab, 'offers');
 });
 
 test('formatWhatsAppIntlPhone converts local Egyptian mobile format to 20...', () => {

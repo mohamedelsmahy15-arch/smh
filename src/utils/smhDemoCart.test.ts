@@ -255,3 +255,50 @@ test('smart upsells match cart specialty, never mix savory with cafe, and free d
   assert.match(waUnlocked, /التوصيل: مجاني/);
 });
 
+test('honest midnight countdown, campaign bundle builder, branch/source/pre-order WhatsApp lines', async () => {
+  const {
+    DEMO_BRANCHES,
+    buildCampaignDemoOffer,
+    getHonestEndOfDayCountdown,
+  } = await import('./smhDemoCart');
+
+  assert.ok(DEMO_BRANCHES.length >= 5);
+  assert.ok(DEMO_BRANCHES.some((b) => b.id === 'raml' && b.label.ar === 'محطة الرمل'));
+  assert.ok(DEMO_BRANCHES.every((b) => b.pickupMin > 0 && b.etaMin > 0));
+
+  const midDay = new Date(2026, 11, 30, 20, 0, 0);
+  const cMid = getHonestEndOfDayCountdown(midDay, 'ar');
+  assert.equal(cMid.hours, 3);
+  assert.equal(cMid.isLastHour, false);
+  assert.match(cMid.label, /ساعة/);
+
+  const lateNight = new Date(2026, 11, 30, 23, 25, 0);
+  const cLate = getHonestEndOfDayCountdown(lateNight, 'ar');
+  assert.equal(cLate.isLastHour, true);
+  assert.match(cLate.label, /دقيقة/);
+
+  const grillItems = getDemoItemsForCategory('waqid');
+  const offer = buildCampaignDemoOffer(grillItems, 'waqid', 'ar');
+  assert.ok(offer !== null);
+  assert.ok(offer!.offerPrice < offer!.originalPrice);
+  assert.equal(offer!.savings, offer!.originalPrice - offer!.offerPrice);
+  assert.ok(offer!.contents.length >= 2);
+  assert.ok(offer!.contents.every((c) => typeof c.image === 'string' && c.image.length > 0));
+  assert.ok(offer!.upsells.length <= 3);
+  assert.equal(offer!.sourceCode, 'ad-waqid-offer');
+
+  const cart = addItemToDemoCart([], offer!.bundleItem);
+  const waMsg = buildDemoWhatsAppOrderPreview({
+    brandName: 'وقيد',
+    cart,
+    lang: 'ar',
+    orderType: 'delivery',
+    branchName: 'سموحة',
+    sourceCode: offer!.sourceCode,
+    isPreOrder: true,
+  });
+  assert.match(waMsg, /طلب مسبق/);
+  assert.match(waMsg, /الفرع: سموحة/);
+  assert.match(waMsg, /كاش عند الاستلام/);
+  assert.match(waMsg, /كود المصدر: ad-waqid-offer/);
+});

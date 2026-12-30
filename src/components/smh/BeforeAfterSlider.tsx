@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, MessageCircle, MoveHorizontal, Plus } from 'lucide-react';
+import { Check, CheckCircle2, MessageCircle, MoveHorizontal, Plus, Search } from 'lucide-react';
 import type { SmhLang } from '../../utils/smhSite';
+
+export interface BeforeAfterMiniDish {
+  name: string;
+  price: number;
+  image: string;
+}
 
 export interface BeforeAfterPhonePreviewData {
   brandName: string;
   dishName: string;
   dishPrice: number;
   dishImage: string;
+  dishes?: BeforeAfterMiniDish[];
   logoUrl?: string | null;
 }
 
@@ -24,11 +31,11 @@ interface BeforeAfterSliderProps {
 
 const CAPTION_TEXT: Record<SmhLang, { before: string; after: string }> = {
   ar: {
-    before: 'قبل: تشتّت في الصور وأسئلة «بكام؟» وانتظار رد… والنتيجة عميل إعلانك يمشي قبل ما يطلب.',
+    before: 'قبل: العميل تايه في بوستات وصور منيو مش واضحة… وبيمشي قبل ما يطلب.',
     after: 'بعد: منيوّك شغّال طول اليوم… والطلب يوصلك جاهز ومرتّب على واتساب.',
   },
   en: {
-    before: 'Before: Scattered photos, repeat “how much?” DMs, and ad clicks walking away.',
+    before: 'Before: Guests get lost in blurry menu photos and walk away before ordering.',
     after: 'After: Clear branded menu open 24/7 turning clicks into organized WhatsApp orders.',
   },
 };
@@ -44,13 +51,13 @@ export function BeforeAfterSlider({
   afterPreview,
   compact = false,
 }: BeforeAfterSliderProps) {
-  const [position, setPosition] = useState(56);
+  const [position, setPosition] = useState(50);
   const [touched, setTouched] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const glareRef = useRef<HTMLDivElement | null>(null);
   const touchedRef = useRef(false);
-  const posRef = useRef(56);
+  const posRef = useRef(50);
   const rafRef = useRef(0);
   const timerRef = useRef(0);
   const activeRef = useRef(false);
@@ -70,8 +77,8 @@ export function BeforeAfterSlider({
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!stage || reducedMotion) return;
 
-    const REST = 58;
-    const FAR = 18;
+    const REST = 52;
+    const FAR = 22;
 
     const animateTo = (target: number, duration: number, onDone?: () => void) => {
       window.cancelAnimationFrame(rafRef.current);
@@ -100,9 +107,9 @@ export function BeforeAfterSlider({
       if (touchedRef.current || !activeRef.current) return;
       const dest = dirRef.current === 1 ? FAR : REST;
       dirRef.current = 1 - dirRef.current;
-      animateTo(dest, 1150, () => {
+      animateTo(dest, 1200, () => {
         if (!touchedRef.current && activeRef.current) {
-          timerRef.current = window.setTimeout(runLeg, 700);
+          timerRef.current = window.setTimeout(runLeg, 850);
         }
       });
     };
@@ -114,7 +121,7 @@ export function BeforeAfterSlider({
               const visible = entries[0]?.isIntersecting ?? false;
               if (visible && !touchedRef.current && !activeRef.current) {
                 activeRef.current = true;
-                timerRef.current = window.setTimeout(runLeg, 650);
+                timerRef.current = window.setTimeout(runLeg, 750);
               } else if (!visible) {
                 activeRef.current = false;
                 window.cancelAnimationFrame(rafRef.current);
@@ -135,7 +142,7 @@ export function BeforeAfterSlider({
       if (rect.width <= 0 || rect.height <= 0) return;
       const x = (e.clientX - rect.left) / rect.width - 0.5;
       const y = (e.clientY - rect.top) / rect.height - 0.5;
-      stage.style.transform = `perspective(1000px) rotateX(${(-y * 4.5).toFixed(2)}deg) rotateY(${(x * 5.5).toFixed(2)}deg)`;
+      stage.style.transform = `perspective(1000px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 4.5).toFixed(2)}deg)`;
       glareRef.current?.style.setProperty('--gx', '0%');
     };
 
@@ -170,28 +177,64 @@ export function BeforeAfterSlider({
   const isAr = lang === 'ar';
   const currency = isAr ? 'ج.م' : 'EGP';
 
+  const previewDishes: BeforeAfterMiniDish[] = afterPreview
+    ? afterPreview.dishes && afterPreview.dishes.length > 0
+      ? afterPreview.dishes.slice(0, 2)
+      : [
+          {
+            name: afterPreview.dishName,
+            price: afterPreview.dishPrice,
+            image: afterPreview.dishImage,
+          },
+        ]
+    : [];
+
   const renderBeforeMiniUI = () => (
     <div
       dir={isAr ? 'rtl' : 'ltr'}
-      className="flex flex-col gap-1.5 rounded-[0.95rem] border border-rose-400/45 bg-[#12161f]/95 p-2 text-start shadow-[0_14px_32px_rgba(0,0,0,0.75)] backdrop-blur-sm"
+      className="flex flex-col gap-1.5 rounded-[1.05rem] border border-white/20 bg-[#11151e]/96 p-2 text-start shadow-[0_18px_38px_rgba(0,0,0,0.82)] backdrop-blur-sm"
     >
+      {/* tiny speaker notch + social post header */}
       <div className="flex items-center justify-between gap-1 border-b border-white/10 pb-1">
-        <span className="h-1 w-6 rounded-full bg-white/25" aria-hidden="true" />
-        <span className="text-[8.5px] font-bold text-rose-300">
-          {isAr ? 'رسائل متكررة' : 'Repeat DMs'}
+        <div className="flex min-w-0 items-center gap-1">
+          <span className="h-3 w-3 shrink-0 rounded-full bg-white/20" aria-hidden="true" />
+          <span className="truncate text-[8px] font-bold text-white/80">
+            {isAr ? 'بوست صفحة المطعم' : 'Social Post'}
+          </span>
+        </div>
+        <span className="text-[8px] font-bold text-white/40" aria-hidden="true">•••</span>
+      </div>
+
+      {/* Tilted blurry paper menu photo inside the post */}
+      <div className="relative overflow-hidden rounded-lg bg-[#e8dfd1] p-1.5">
+        <div className="rotate-[-2.5deg] space-y-1 opacity-75 blur-[0.75px]" aria-hidden="true">
+          <div className="flex items-center justify-between border-b border-[#5b4d3e]/25 pb-0.5">
+            <span className="h-1.5 w-10 rounded bg-[#3b2f24]/60" />
+            <span className="h-1.5 w-4 rounded bg-[#8a3b2a]/55" />
+          </div>
+          {[0, 1, 2, 3].map((row) => (
+            <div key={row} className="flex items-center justify-between gap-1.5">
+              <span className="h-1 flex-1 rounded bg-[#4a3e33]/45" />
+              <span className="h-1 w-4 shrink-0 rounded bg-[#4a3e33]/55" />
+            </div>
+          ))}
+        </div>
+
+        {/* Loupe / squinting zoom indicator */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 flex items-center justify-center bg-[#0b0e14]/25"
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-rose-300/70 bg-[#1a0f14]/90 text-rose-300 shadow-lg">
+            <Search className="h-3.5 w-3.5" />
+          </span>
         </span>
       </div>
-      <div className="space-y-1">
-        <p className="rounded-md bg-white/10 px-1.5 py-1 text-[8.5px] font-semibold leading-tight text-white/90">
-          {isAr ? 'بكام ده لو سمحت؟' : 'How much is this?'}
-        </p>
-        <p className="rounded-md bg-white/10 px-1.5 py-1 text-[8.5px] font-semibold leading-tight text-white/90">
-          {isAr ? 'التوصيل كام؟' : 'Delivery fee?'}
-        </p>
-        <p className="rounded-md border border-rose-400/35 bg-rose-500/15 px-1.5 py-1 text-[8.5px] font-bold leading-tight text-rose-200">
-          {isAr ? 'محدش ردّ… هشوف غيركم' : 'No reply… leaving'}
-        </p>
-      </div>
+
+      {/* Tiny confused caption line */}
+      <p className="rounded-md border border-rose-400/35 bg-rose-500/18 px-1.5 py-1 text-center text-[8px] font-extrabold leading-tight text-rose-200">
+        {isAr ? 'تايه في البحث عن المنيو… ومش عارف يطلب' : 'Lost looking for menu… can’t order'}
+      </p>
     </div>
   );
 
@@ -199,38 +242,51 @@ export function BeforeAfterSlider({
     afterPreview ? (
       <div
         dir={isAr ? 'rtl' : 'ltr'}
-        className="flex flex-col gap-1.5 rounded-[0.95rem] border border-[#DBA434]/70 bg-[#041229]/96 p-2 text-start shadow-[0_16px_36px_rgba(2,13,30,0.85)] backdrop-blur-sm"
+        className="flex flex-col gap-1.5 rounded-[1.05rem] border border-[#DBA434]/80 bg-[#041229]/97 p-2 text-start shadow-[0_18px_40px_rgba(2,13,30,0.9)] backdrop-blur-sm"
       >
-        <div className="flex items-center justify-between gap-1 border-b border-white/10 pb-1">
+        <div className="flex items-center justify-between gap-1 border-b border-white/12 pb-1">
           <span className="truncate text-[8.5px] font-extrabold text-[#FCD978]">
             {afterPreview.brandName}
           </span>
-          <span className="shrink-0 rounded bg-emerald-500/20 px-1 py-0.5 text-[7.5px] font-bold text-[#4ADE80]">
+          <span className="shrink-0 rounded bg-emerald-500/20 px-1 py-0.5 text-[7px] font-bold text-[#4ADE80]">
             24h
           </span>
         </div>
-        <div className="flex items-center gap-1.5">
-          <img
-            src={afterPreview.dishImage}
-            alt=""
-            className="h-9 w-9 shrink-0 rounded-md object-cover"
-          />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[8.5px] font-bold text-white">{afterPreview.dishName}</p>
-            <p className="text-[8.5px] font-extrabold text-[#FCD978] tabular-nums">
-              {afterPreview.dishPrice} {currency}
-            </p>
-          </div>
-          <span
-            aria-hidden="true"
-            className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#DBA434] text-[#020D1E]"
-          >
-            <Plus className="h-3 w-3 stroke-[3]" />
-          </span>
+
+        {/* Two crisp real dishes with photos & prices */}
+        <div className="space-y-1">
+          {previewDishes.map((dish, idx) => (
+            <div
+              key={`${dish.name}-${idx}`}
+              className="flex items-center gap-1.5 rounded-md border border-white/8 bg-[#081C40]/85 p-1"
+            >
+              <img
+                src={dish.image}
+                alt=""
+                className="h-8 w-8 shrink-0 rounded object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[8px] font-bold leading-tight text-white">
+                  {dish.name}
+                </p>
+                <p className="text-[8px] font-extrabold leading-tight text-[#FCD978] tabular-nums">
+                  {dish.price} {currency}
+                </p>
+              </div>
+              <span
+                aria-hidden="true"
+                className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded bg-[#DBA434] text-[#020D1E]"
+              >
+                <Plus className="h-2.5 w-2.5 stroke-[3]" />
+              </span>
+            </div>
+          ))}
         </div>
-        <div className="flex items-center justify-center gap-1 rounded-md bg-emerald-500/20 px-1.5 py-1 text-[8px] font-extrabold text-[#4ADE80]">
+
+        {/* Solid Emerald WhatsApp Order Button */}
+        <div className="flex items-center justify-center gap-1 rounded-md bg-[#16A34A] px-1.5 py-1.5 text-[8px] font-extrabold text-white shadow-sm">
           <MessageCircle className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{isAr ? 'رسالة واتساب جاهزة' : 'Ready for WhatsApp'}</span>
+          <span className="truncate">{isAr ? 'اطلب عبر واتساب' : 'Order on WhatsApp'}</span>
         </div>
       </div>
     ) : null;
@@ -246,7 +302,7 @@ export function BeforeAfterSlider({
           dir="ltr"
           className={`relative w-full overflow-hidden rounded-[0.85rem] bg-[#081C40] ${
             compact
-              ? 'aspect-[16/10] max-h-[380px] sm:aspect-[16/9] sm:max-h-[410px]'
+              ? 'aspect-[16/10] max-h-[380px] sm:aspect-[16/9] sm:max-h-[420px]'
               : 'aspect-[4/3] max-h-[480px] sm:aspect-[16/9]'
           }`}
         >
@@ -258,22 +314,35 @@ export function BeforeAfterSlider({
             referrerPolicy="no-referrer"
           />
 
-          {/* Real miniature iPhone overlay on AFTER side (bottom-right corner, faces stay 100% clear) */}
+          {/* Upgraded miniature iPhone + floating WhatsApp confirmation bubble on AFTER side */}
           {afterPreview && (
             <div
-              className="pointer-events-none absolute bottom-3 right-3 z-[5] hidden w-[148px] sm:block md:w-[162px]"
+              className="pointer-events-none absolute bottom-3 right-3 z-[5] hidden items-end gap-2 sm:flex"
               data-testid="after-mini-phone"
             >
-              <div className="mb-1 flex items-center justify-center">
-                <span
-                  dir={isAr ? 'rtl' : 'ltr'}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#020D1E]/88 px-2 py-0.5 text-[8.5px] font-bold text-[#4ADE80] ring-1 ring-[#4ADE80]/35"
-                >
-                  <Check className="h-2.5 w-2.5" aria-hidden="true" />
-                  <span>{isAr ? 'منيو واضح على الموبايل' : 'Clear mobile menu'}</span>
+              {/* Floating green confirmation bubble next to the phone */}
+              <div
+                dir={isAr ? 'rtl' : 'ltr'}
+                className="mb-3 hidden max-w-[132px] items-center gap-1.5 rounded-xl border border-[#4ADE80]/55 bg-[#062e20]/94 px-2.5 py-2 text-start shadow-[0_14px_30px_rgba(0,0,0,0.65)] backdrop-blur-sm md:flex"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+                <span className="text-[9px] font-extrabold leading-snug text-white">
+                  {isAr ? 'تم تجهيز وإرسال الطلب عبر واتساب' : 'Order prepared & sent via WhatsApp'}
                 </span>
               </div>
-              {renderAfterMiniUI()}
+
+              <div className="w-[156px] md:w-[172px]">
+                <div className="mb-1 flex items-center justify-center">
+                  <span
+                    dir={isAr ? 'rtl' : 'ltr'}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#020D1E]/90 px-2 py-0.5 text-[8.5px] font-bold text-[#4ADE80] ring-1 ring-[#4ADE80]/40"
+                  >
+                    <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                    <span>{isAr ? 'منيو واضح على الموبايل' : 'Clear mobile menu'}</span>
+                  </span>
+                </div>
+                {renderAfterMiniUI()}
+              </div>
             </div>
           )}
 
@@ -289,17 +358,17 @@ export function BeforeAfterSlider({
               referrerPolicy="no-referrer"
             />
 
-            {/* Real miniature chaos phone overlay on BEFORE side (clipped identically with slider!) */}
+            {/* Upgraded miniature chaos phone on BEFORE side (clipped identically with slider!) */}
             <div
-              className="pointer-events-none absolute bottom-3 left-3 hidden w-[142px] sm:block md:w-[154px]"
+              className="pointer-events-none absolute bottom-3 left-3 hidden w-[150px] sm:block md:w-[166px]"
               data-testid="before-mini-phone"
             >
               <div className="mb-1 flex items-center justify-center">
                 <span
                   dir={isAr ? 'rtl' : 'ltr'}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#020D1E]/88 px-2 py-0.5 text-[8.5px] font-bold text-rose-300 ring-1 ring-rose-400/35"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#020D1E]/90 px-2 py-0.5 text-[8.5px] font-bold text-rose-300 ring-1 ring-rose-400/40"
                 >
-                  <span>{isAr ? 'تشتّت وضياع عملاء' : 'Lost in DMs'}</span>
+                  <span>{isAr ? 'صورة منيو مش واضحة' : 'Blurry menu post'}</span>
                 </span>
               </div>
               {renderBeforeMiniUI()}
@@ -358,20 +427,31 @@ export function BeforeAfterSlider({
         </div>
       </div>
 
-      {/* Mobile-only side-by-side miniature phones (keeps couple faces 100% clear on narrow screens) */}
+      {/* Mobile-only side-by-side miniature phones + compact WhatsApp confirmation strip */}
       {afterPreview && (
-        <div className="grid grid-cols-2 gap-2 sm:hidden" data-testid="mobile-mini-phones">
-          <div>
-            <p className="mb-1 text-center text-[10px] font-bold text-rose-300">
-              {isAr ? 'قبل · تشتّت في الخاص' : 'Before · Lost in DMs'}
-            </p>
-            {renderBeforeMiniUI()}
+        <div className="space-y-2 sm:hidden" data-testid="mobile-mini-phones">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <p className="mb-1 text-center text-[10px] font-bold text-rose-300">
+                {isAr ? 'قبل · منيو مش واضح' : 'Before · Blurry post'}
+              </p>
+              {renderBeforeMiniUI()}
+            </div>
+            <div>
+              <p className="mb-1 text-center text-[10px] font-bold text-[#4ADE80]">
+                {isAr ? 'بعد · منيو SMH' : 'After · SMH Menu'}
+              </p>
+              {renderAfterMiniUI()}
+            </div>
           </div>
-          <div>
-            <p className="mb-1 text-center text-[10px] font-bold text-[#4ADE80]">
-              {isAr ? 'بعد · منيو SMH' : 'After · SMH Menu'}
-            </p>
-            {renderAfterMiniUI()}
+          <div
+            dir={isAr ? 'rtl' : 'ltr'}
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#4ADE80]/40 bg-[#062e20]/85 px-3 py-1.5 text-[10.5px] font-bold text-white"
+          >
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+            <span>
+              {isAr ? 'بعد: تم تجهيز وإرسال الطلب عبر واتساب ✓' : 'After: Order sent neatly via WhatsApp ✓'}
+            </span>
           </div>
         </div>
       )}

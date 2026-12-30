@@ -17,6 +17,8 @@ export interface SmhRouteState {
   openHub: boolean;
   hubRole: 'agency' | 'merchant';
   hubTab: 'showcase' | 'overview' | 'menu' | 'qr';
+  pageMode: 'full' | 'campaign';
+  appTab: 'menu' | 'offers';
 }
 
 export interface SmhInquiryForm {
@@ -51,6 +53,10 @@ export function parseRouteState(pathname: string, search: string, hash = ''): Sm
   const startChallenge = params.get('challenge') === '1';
   const isMerchantHub = hubParam === 'merchant';
   const isAgencyHub = hubParam === 'smh' || hash === '#smh';
+  const modeParam = params.get('mode');
+  const pageMode: 'full' | 'campaign' = modeParam === 'campaign' ? 'campaign' : 'full';
+  const appTabParam = params.get('tab');
+  const appTab: 'menu' | 'offers' = appTabParam === 'offers' ? 'offers' : 'menu';
 
   const normalizedPath = (pathname || '/').replace(/\/+$/, '') || '/';
   const isPreview =
@@ -60,7 +66,8 @@ export function parseRouteState(pathname: string, search: string, hash = ''): Sm
     Boolean(tierParam) ||
     startChallenge ||
     isMerchantHub ||
-    isAgencyHub;
+    isAgencyHub ||
+    modeParam === 'campaign';
 
   return {
     view: isPreview ? 'preview' : 'landing',
@@ -74,6 +81,8 @@ export function parseRouteState(pathname: string, search: string, hash = ''): Sm
     openHub: !startChallenge && (isMerchantHub || isAgencyHub),
     hubRole: isMerchantHub ? 'merchant' : 'agency',
     hubTab: isMerchantHub ? 'overview' : 'showcase',
+    pageMode,
+    appTab,
   };
 }
 
@@ -86,6 +95,8 @@ export function buildPreviewUrl(options: {
   brand?: string;
   hub?: 'smh' | 'merchant';
   theme?: string;
+  mode?: 'full' | 'campaign';
+  appTab?: 'menu' | 'offers';
 }): string {
   const params = new URLSearchParams();
   params.set('demo', options.sample);
@@ -95,6 +106,10 @@ export function buildPreviewUrl(options: {
   if (options.venue) params.set('venue', options.venue);
   if (options.tier) params.set('tier', options.tier);
   if (options.theme) params.set('theme', options.theme);
+  if (options.mode === 'campaign') {
+    params.set('mode', 'campaign');
+    if (options.appTab === 'offers') params.set('tab', 'offers');
+  }
   if (options.challenge) params.set('challenge', '1');
   const cleanBrand = (options.brand || '').trim().slice(0, 48);
   if (cleanBrand) params.set('brand', cleanBrand);

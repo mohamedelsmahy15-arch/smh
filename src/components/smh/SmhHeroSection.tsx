@@ -100,11 +100,11 @@ const HERO_COPY = {
     liveSyncHintDesktop: 'أي اسم أو لوجو تضيفه يتطبّق فوراً داخل شاشة الآيفون',
     liveSyncHintMobile: 'يتحدّث فوراً تحت',
     liveSyncJumpBtn: 'شوفه في الآيفون',
-    submitBtn: 'افتح المعاينة الكاملة',
-    submitSubHint: 'يفتح موقع كامل باسمك ولوجوك وكل الأقسام المختارة',
+    submitBtn: 'افتح الموقع الكامل للبراند',
+    submitSubHint: '«تطبيق الطلب السريع» فيه المنيو الكامل بالبحث + صفحة العروض + السلة وواتساب في شاشة واحدة',
     journeyLink: 'شوف رحلة الطلب',
     trustLine: 'معاينة مجانية بدون التزام · مراجعة يدوية للوجو وصفحتك · التنفيذ حسب احتياج مكانك',
-    phoneStageBadge: 'نبذة سريعة تفاعلية — افتح المعاينة للموقع الكامل',
+    phoneStageBadge: 'جرّب: المنيو الكامل أو صفحة العروض',
     quickReviewLabel: 'عايز رأي سريع قبل ما تقرر؟ ابعت اللوجو ولينك صفحتك',
     quickReviewAction: 'واتساب 01024235205',
     otherBizLink: 'نشاطك مش مطعم؟ (عيادة، متجر، خدمات)',
@@ -139,11 +139,11 @@ const HERO_COPY = {
     liveSyncHintDesktop: 'Every name or logo you enter updates live inside the iPhone',
     liveSyncHintMobile: 'Name & logo update live in the iPhone below',
     liveSyncJumpBtn: 'See it in the iPhone',
-    submitBtn: 'Open Full Preview',
-    submitSubHint: 'Opens a full website with your name, logo & selected sections',
+    submitBtn: 'Open Full Brand Site',
+    submitSubHint: 'Quick Ordering App packs Full Menu + Search + Offers Page + Cart & WhatsApp in one screen',
     journeyLink: 'See the order journey',
     trustLine: 'Free preview with zero commitment · Manual logo & page review · Scoped to your venue',
-    phoneStageBadge: 'Quick live summary — open preview for full site',
+    phoneStageBadge: 'Try both: Full Menu or Offers Page',
     quickReviewLabel: 'Want honest feedback first? Send your logo & Facebook link',
     quickReviewAction: 'WhatsApp 01024235205',
     otherBizLink: 'Not a restaurant? (clinic, retail, services)',
@@ -289,8 +289,7 @@ export function SmhHeroSection({
     phoneContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const handleOpenModePreview = (mode: 'full' | 'campaign', appTab?: 'menu' | 'offers') => {
     const cleanBrand = brandName.trim() || null;
     savePreviewLogoData(logoDataUrl, cleanBrand);
     savePreviewLogoPalette(logoPalette, cleanBrand);
@@ -300,10 +299,17 @@ export function SmhHeroSection({
         specialties: selectedCategories,
         venue: venueMode,
         tier: 'smart',
-        challenge: true,
+        challenge: mode === 'full',
+        mode,
+        appTab: mode === 'campaign' ? appTab : undefined,
         brand: brandName.trim() || undefined,
       })
     );
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    handleOpenModePreview('full');
   };
 
   // Controlled Coastal Scrim: keeps headline & form razor-sharp while softening
@@ -628,7 +634,7 @@ export function SmhHeroSection({
               </div>
 
               {/* Primary CTA row */}
-              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                 <button
                   type="submit"
                   className="smh-btn-glow smh-btn-primary inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 text-sm font-bold text-[#020D1E] sm:h-12"
@@ -636,10 +642,19 @@ export function SmhHeroSection({
                   <span>{t.submitBtn}</span>
                   <ArrowIcon className="h-4 w-4" aria-hidden="true" />
                 </button>
-                <p className="text-[11px] font-medium text-[#D3D3D3]/85">
-                  {t.submitSubHint}
-                </p>
+                <button
+                  type="button"
+                  onClick={() => handleOpenModePreview('campaign', 'menu')}
+                  data-testid="hero-open-campaign-full-btn"
+                  className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#DBA434]/55 bg-[#081C40]/85 px-4 text-xs font-extrabold text-[#FCD978] transition-colors hover:border-[#FCD978] hover:bg-[#DBA434] hover:text-[#020D1E] sm:h-12"
+                >
+                  <span>{lang === 'ar' ? 'افتح تطبيق الطلب السريع' : 'Open Quick Ordering App'}</span>
+                  <ArrowIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
               </div>
+              <p className="text-[11px] font-medium text-[#D3D3D3]/85">
+                {t.submitSubHint}
+              </p>
             </div>
           </form>
 
@@ -677,6 +692,7 @@ export function SmhHeroSection({
             logoUrl={logoDataUrl}
             logoPalette={logoPalette}
             onUploadLogoClick={() => fileInputRef.current?.click()}
+            onOpenFullPreview={handleOpenModePreview}
           />
         </div>
       </div>

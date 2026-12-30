@@ -1190,6 +1190,11 @@ export function SmhProblemFlow({
                           dishName: dynamicDishes[0].name[lang],
                           dishPrice: dynamicDishes[0].price,
                           dishImage: dynamicDishes[0].image,
+                          dishes: dynamicDishes.slice(0, 2).map((d) => ({
+                            name: d.name[lang],
+                            price: d.price,
+                            image: d.image,
+                          })),
                           logoUrl,
                         }
                       : undefined
@@ -1256,6 +1261,113 @@ export function SmhProblemFlow({
                 </div>
               </div>
             </div>
+
+            {/* Same Order Twice: 10 Chaotic Messages vs 1 Structured WhatsApp Order */}
+            {dynamicDishes[0] && (
+              <div
+                data-testid="compare-ten-vs-one"
+                className="rounded-2xl border border-[#DBA434]/32 bg-[#020D1E] p-4 sm:p-5"
+              >
+                <div className="mb-3.5 text-center">
+                  <p className="text-[11px] font-bold text-[#FCD978]">
+                    {isAr ? 'نفس الطلب مرتين — مثال توضيحي' : 'The exact same order, twice (demo)'}
+                  </p>
+                  <h3 className="mt-1 text-base font-extrabold text-white sm:text-lg">
+                    {isAr
+                      ? 'رسايل متفرّقة ضايعة… مقابل رسالة واحدة كاملة'
+                      : 'Scattered chat messages… vs one complete order'}
+                  </h3>
+                </div>
+
+                <div className="grid gap-3.5 md:grid-cols-2">
+                  {/* Chaotic 8-message chat */}
+                  <div className="flex flex-col rounded-xl border border-rose-500/30 bg-[#0A1628] p-3.5">
+                    <p className="mb-2.5 flex items-center justify-between text-xs font-extrabold text-rose-300">
+                      <span>{isAr ? 'الطريقة الحالية (رسايل طويلة)' : 'Old way (long chat thread)'}</span>
+                      <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px]">
+                        {isAr ? '٨ رسائل' : '8 messages'}
+                      </span>
+                    </p>
+                    <div className="flex flex-col space-y-1.5 text-[11px] leading-snug">
+                      {(isAr
+                        ? [
+                            { from: 'c', text: 'مساء الخير، عايز أطلب' },
+                            { from: 's', text: 'أهلاً، تحب تاكل إيه؟' },
+                            { from: 'c', text: `${dynamicDishes[0].name.ar}` },
+                            { from: 's', text: 'كام واحد؟ توصيل ولا استلام؟' },
+                            { from: 'c', text: 'اتنين، توصيل سموحة' },
+                            { from: 's', text: 'العنوان بالتفصيل؟ كاش ولا إنستاباي؟' },
+                            { from: 'c', text: 'شارع فوزي معاذ، كاش' },
+                            { from: 's', text: `تمام، ${dynamicDishes[0].price * 2} ج.م والتوصيل 40 د` },
+                          ]
+                        : [
+                            { from: 'c', text: 'Hi, I want to order' },
+                            { from: 's', text: 'Hey! What would you like?' },
+                            { from: 'c', text: `${dynamicDishes[0].name.en}` },
+                            { from: 's', text: 'How many? Delivery or pickup?' },
+                            { from: 'c', text: 'Two, delivery to Smouha' },
+                            { from: 's', text: 'Full address? Cash or InstaPay?' },
+                            { from: 'c', text: 'Fawzy Moaz St, Cash' },
+                            { from: 's', text: `OK, ${dynamicDishes[0].price * 2} EGP · 40m` },
+                          ]
+                      ).map((msg, i) => (
+                        <div
+                          key={i}
+                          className={`w-fit max-w-[85%] rounded-xl px-3 py-1.5 ${
+                            msg.from === 'c'
+                              ? 'ms-auto rounded-se-sm bg-[#1B314E] text-[#E6EBF0]'
+                              : 'me-auto rounded-ss-sm bg-white/10 text-[#CBD5E1]'
+                          }`}
+                        >
+                          {msg.text}
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-3 border-t border-white/10 pt-2 text-[11px] font-medium text-rose-300/90">
+                      {isAr
+                        ? 'السعر والعنوان والدفع اتقالوا في الآخر… والطلب ممكن يوصل ناقص.'
+                        : 'Price, address, and payment arrive last — risking delays or mistakes.'}
+                    </p>
+                  </div>
+
+                  {/* Clean 1-message structured WhatsApp order */}
+                  <div className="flex flex-col justify-between rounded-xl border border-emerald-500/35 bg-[#072620]/65 p-3.5">
+                    <div>
+                      <p className="mb-2.5 flex items-center justify-between text-xs font-extrabold text-emerald-300">
+                        <span>{isAr ? 'الطريقة الجديدة (عبر SMH)' : 'New way (via SMH)'}</span>
+                        <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px]">
+                          {isAr ? 'رسالة واحدة' : '1 message'}
+                        </span>
+                      </p>
+
+                      <div className="whitespace-pre-line rounded-xl rounded-se-sm bg-[#005C4B] p-3 text-[11.5px] leading-relaxed text-[#E9EDEF] shadow-md tabular-nums">
+                        {isAr
+                          ? `طلب جديد · ${displayBrand}
+توصيل · فرع سموحة · كاش عند الاستلام
+──────────────
+• 2× ${dynamicDishes[0].name.ar} = ${dynamicDishes[0].price * 2} ج.م
+الإجمالي التقديري: ${dynamicDishes[0].price * 2} ج.م
+الاسم: (مثال) · سموحة
+كود المصدر: ad-${safeCats[0]}-offer`
+                          : `New Order · ${displayBrand}
+Delivery · Smouha · Cash on delivery
+──────────────
+• 2× ${dynamicDishes[0].name.en} = ${dynamicDishes[0].price * 2} EGP
+Estimated Total: ${dynamicDishes[0].price * 2} EGP
+Name: (Demo) · Smouha
+Source tag: ad-${safeCats[0]}-offer`}
+                      </div>
+                    </div>
+
+                    <p className="mt-3 border-t border-emerald-400/20 pt-2 text-[11px] font-semibold text-emerald-200">
+                      {isAr
+                        ? 'الزبون راجع السعر والطلب قبل الإرسال، ومطعمك استلمه كامل ومعروف جاي من أنهي إعلان.'
+                        : 'Guest sees total before sending; your kitchen gets every detail plus ad source tag.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

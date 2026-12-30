@@ -151,27 +151,37 @@ export function Header({
               e.preventDefault();
               handleJump('top');
             }}
+            aria-label={business.name}
+            title={business.name}
             className="tactile inline-flex min-w-0 items-center gap-2 sm:gap-2.5 whitespace-nowrap hover:opacity-90"
             style={{ color: 'var(--t-ink)' }}
           >
-            {business.logo && (
-              <BrandLogoMark
-                src={business.logo}
-                alt={business.name}
-                surface={business.logoSurface}
-                backdropMode={backdropMode}
-                size="header"
-                variant={isStreet ? 'street' : 'default'}
-                dataTestId="preview-header-logo"
-              />
+            {business.logo ? (
+              <span className="inline-flex min-w-0 items-center gap-2 sm:gap-2.5">
+                <BrandLogoMark
+                  src={business.logo}
+                  alt={business.name}
+                  surface={business.logoSurface}
+                  backdropMode={backdropMode}
+                  size="header"
+                  variant={isStreet ? 'street' : 'default'}
+                  dataTestId="preview-header-logo"
+                />
+                <span
+                  data-testid="preview-header-brand-name"
+                  className="font-display max-w-[125px] truncate text-sm font-bold leading-tight sm:max-w-[200px] sm:text-lg"
+                >
+                  {business.name}
+                </span>
+              </span>
+            ) : (
+              <span
+                data-testid="preview-header-brand-name"
+                className="font-display max-w-[180px] truncate text-lg font-bold tracking-normal sm:max-w-none sm:text-2xl"
+              >
+                {business.name}
+              </span>
             )}
-            <span
-              className={`font-display truncate font-bold tracking-normal ${
-                business.logo ? 'text-base sm:text-lg max-w-[140px] sm:max-w-[230px]' : 'text-lg sm:text-2xl max-w-[180px] sm:max-w-none'
-              }`}
-            >
-              {business.name}
-            </span>
             <span className="hidden shrink-0 sm:inline-flex" title={isOpen ? ui.openNow : ui.closedNow}>
               <LiveBeacon isOpen={isOpen} />
             </span>
