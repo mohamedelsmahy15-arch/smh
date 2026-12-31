@@ -20,14 +20,14 @@ interface BrandLogoMarkProps {
 
 const SIZE_CLASSES: Record<BrandLogoSize, { box: string; img: string; padPlate: string }> = {
   header: {
-    box: 'h-10 max-w-[136px] sm:h-11 sm:max-w-[164px]',
+    box: 'h-8 max-w-[92px] sm:h-9 sm:max-w-[116px]',
     img: 'h-full w-auto max-w-full object-contain',
-    padPlate: 'px-2 py-1',
+    padPlate: 'px-1.5 py-0.5',
   },
   hero: {
-    box: 'h-[82px] max-w-[235px] sm:h-[102px] sm:max-w-[290px] lg:h-[118px] lg:max-w-[330px]',
+    box: 'h-[46px] max-w-[144px] sm:h-[58px] sm:max-w-[184px] lg:h-[64px] lg:max-w-[204px]',
     img: 'h-full w-auto max-w-full object-contain',
-    padPlate: 'px-4 py-2.5 sm:px-5 sm:py-3',
+    padPlate: 'px-2.5 py-1.5 sm:px-3 sm:py-2',
   },
   footer: {
     box: 'h-14 max-w-[176px] sm:h-16 sm:max-w-[210px]',
@@ -95,7 +95,10 @@ export function BrandLogoMark({
 
   // Floating transparent emblem — ONLY wrap in a soft theme-harmonized seal if ink would vanish
   if (knockedOut) {
-    const needsSealForLightBg = backdropMode === 'light' && foregroundTone === 'light';
+    const needsSealForLightBg =
+      backdropMode === 'light' &&
+      (foregroundTone === 'light' ||
+        (surface === 'dark' && foregroundTone !== 'dark'));
     const needsSealForDarkBg = backdropMode === 'dark' && foregroundTone === 'dark';
 
     if (needsSealForLightBg) {

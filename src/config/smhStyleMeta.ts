@@ -71,8 +71,8 @@ export const SMH_PRESET_PSYCHOLOGY: Record<string, SmhPresetPsychologyMeta> = {
     specialties: ['burger', 'waqid', 'pizza', 'seafood', 'cafe'],
   },
   'velvet-roma': {
-    shortTitle: 'روما نبيتي',
-    shortUse: 'بيتزا وفرن · نبيتي',
+    shortTitle: 'نابولي فحم',
+    shortUse: 'بيتزا وفرن · دافئ',
     mood: 'dark',
     specialties: ['pizza', 'waqid', 'cafe'],
   },

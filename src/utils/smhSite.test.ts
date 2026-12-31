@@ -92,6 +92,21 @@ test('buildPreviewUrl constructs clean shareable preview links', () => {
   );
   assert.equal(parsedOffers.pageMode, 'campaign');
   assert.equal(parsedOffers.appTab, 'offers');
+  assert.equal(parsedOffers.appearance, 'dark');
+
+  const lightUrl = buildPreviewUrl({
+    sample: 'waqid',
+    specialties: ['burger'],
+    mode: 'campaign',
+    appTab: 'offers',
+    appearance: 'light',
+  });
+  assert.match(lightUrl, /appearance=light/);
+  const parsedLight = parseRouteState(
+    lightUrl.split('?')[0],
+    `?${lightUrl.split('?')[1]}`
+  );
+  assert.equal(parsedLight.appearance, 'light');
 });
 
 test('formatWhatsAppIntlPhone converts local Egyptian mobile format to 20...', () => {

@@ -150,13 +150,57 @@ export function Hero({
   const CtaIcon = isBooking ? Calendar : ShoppingBag;
   const backdropMode: 'dark' | 'light' =
     config.theme?.presets?.[activePreset]?.mode === 'light' ? 'light' : 'dark';
+  const renderOpenStatusBadge = (onDarkPhoto: boolean) => (
+    <span
+      data-testid="hero-open-status"
+      className="inline-flex items-center gap-1.5 font-semibold"
+      style={{
+        color: isOpen
+          ? onDarkPhoto
+            ? '#7ae09c'
+            : 'var(--t-success)'
+          : onDarkPhoto
+            ? '#fcd34d'
+            : 'var(--t-danger)',
+      }}
+    >
+      <LiveBeacon isOpen={isOpen} />
+      <span>
+        {isOpen
+          ? ui.openNow
+          : `${ui.closedNow} · ${business.workingHours.display}`}
+      </span>
+    </span>
+  );
+
+  const renderClosedReassurance = (onDarkPhoto: boolean) =>
+    !isOpen ? (
+      <p
+        data-testid="hero-closed-reassurance"
+        className="mt-2.5 inline-flex max-w-xl items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11.5px] font-semibold leading-snug"
+        style={{
+          borderColor: onDarkPhoto
+            ? 'rgba(252,211,77,0.4)'
+            : 'color-mix(in srgb, var(--t-danger) 30%, var(--t-line))',
+          backgroundColor: onDarkPhoto
+            ? 'rgba(10,12,17,0.68)'
+            : 'color-mix(in srgb, var(--t-surface) 92%, var(--t-bg))',
+          color: onDarkPhoto ? '#fef3c7' : 'var(--t-ink)',
+        }}
+      >
+        <span>
+          تقدر تتصفح المنيو وتجهّز طلب مسبق عبر واتساب — ونأكد معك فور الفتح.
+        </span>
+      </p>
+    ) : null;
+
   const renderHeroLogoLockup = (variant: 'default' | 'street' = 'default', heroBackdrop: 'dark' | 'light' = backdropMode) => {
     if (!business.logo) return null;
     const isLightSurface = heroBackdrop === 'light' && !showImage;
     const brandColor =
       heroBackdrop === 'dark' && showImage ? '#f6f1ea' : 'var(--t-ink)';
     return (
-      <div className="anim-hero-rise mt-3 flex flex-wrap items-center gap-3.5 sm:mt-4" style={{ animationDelay: '40ms' }}>
+      <div className="anim-hero-rise mt-2.5 flex min-w-0 items-center gap-2.5 sm:mt-3.5 sm:gap-3" style={{ animationDelay: '40ms' }}>
         <BrandLogoMark
           src={business.logo}
           alt={business.name}
@@ -166,15 +210,15 @@ export function Hero({
           variant={variant}
           dataTestId="preview-hero-logo"
         />
-        <div className="flex min-w-0 flex-col items-start gap-1">
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
           {renderEditableBrandLabel(
-            'font-display text-xl font-bold leading-tight sm:text-3xl',
+            'font-display truncate text-lg font-bold leading-tight sm:text-2xl',
             brandColor,
             isLightSurface
           )}
           {business.establishedYear && (
             <span
-              className="rounded-full border px-2.5 py-0.5 text-[11px] font-bold tracking-[0.12em] tabular-nums"
+              className="rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-[0.1em] tabular-nums"
               style={{
                 borderColor: heroBackdrop === 'dark' && showImage ? 'rgba(214,182,124,0.45)' : 'var(--t-line)',
                 color: heroBackdrop === 'dark' && showImage ? '#e2c99d' : 'var(--t-secondary)',
@@ -294,10 +338,7 @@ export function Hero({
             >
               <span>{hero.eyebrow}</span>
               <span className="hidden sm:inline" aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1.5" style={{ color: isOpen ? 'var(--t-success)' : 'var(--t-danger)' }}>
-                <LiveBeacon isOpen={isOpen} />
-                <span>{isOpen ? ui.openNow : ui.closedNow}</span>
-              </span>
+              {renderOpenStatusBadge(false)}
             </div>
 
             {business.logo ? renderHeroLogoLockup('default') : renderHeroWordmark(backdropMode)}
@@ -316,25 +357,25 @@ export function Hero({
               {hero.subheadline}
             </p>
 
-            <div className="anim-hero-rise mt-5 flex flex-wrap items-center gap-3" style={{ animationDelay: '130ms' }}>
+            <div className="anim-hero-rise mt-5 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3" style={{ animationDelay: '130ms' }}>
               <button
                 type="button"
                 onClick={onStartOrder}
-                className="tactile btn-sheen btn-sheen-intro inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 px-7 text-sm font-bold shadow-md sm:flex-none sm:text-base"
+                className="tactile btn-sheen btn-sheen-intro inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-1.5 px-3 text-[13px] font-bold shadow-md sm:gap-2 sm:px-7 sm:text-base"
                 style={{
                   backgroundColor: 'var(--t-accent)',
                   color: 'var(--t-accent-ink)',
                   borderRadius: 'var(--t-radius-button)',
                 }}
               >
-                <CtaIcon className="h-4.5 w-4.5" aria-hidden="true" />
-                <span>{hero.primaryCta}</span>
+                <CtaIcon className="h-4 w-4 shrink-0 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
+                <span className="truncate">{hero.primaryCta}</span>
               </button>
 
               <a
                 href={secondaryTarget}
                 onClick={handleSecondaryClick}
-                className="tactile inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 border px-6 text-sm font-semibold sm:flex-none sm:text-base"
+                className="tactile inline-flex min-h-[48px] items-center justify-center gap-1.5 border px-3 text-[13px] font-semibold sm:gap-2 sm:px-6 sm:text-base"
                 style={{
                   borderColor: 'var(--t-line)',
                   backgroundColor: 'var(--t-surface)',
@@ -342,12 +383,14 @@ export function Hero({
                   borderRadius: 'var(--t-radius-button)',
                 }}
               >
-                <span>{hero.secondaryCta}</span>
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                <span className="truncate">{hero.secondaryCta}</span>
+                <ArrowDown className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
               </a>
             </div>
 
-            <p className="mt-4 text-xs" style={{ color: 'var(--t-ink-muted)' }}>
+            {renderClosedReassurance(false)}
+
+            <p className="mt-3.5 text-xs" style={{ color: 'var(--t-ink-muted)' }}>
               {hero.trustNote}
             </p>
           </div>
@@ -428,10 +471,7 @@ export function Hero({
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{hero.eyebrow}</span>
                 <span className="hidden sm:inline" aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1" style={{ color: isOpen ? 'var(--t-success)' : 'var(--t-danger)' }}>
-                  <LiveBeacon isOpen={isOpen} />
-                  <span>{isOpen ? ui.openNow : ui.closedNow}</span>
-                </span>
+                {renderOpenStatusBadge(false)}
               </div>
 
               {business.logo ? renderHeroLogoLockup('default') : renderHeroWordmark(backdropMode)}
@@ -449,25 +489,25 @@ export function Hero({
                 {hero.subheadline}
               </p>
 
-              <div className="anim-hero-rise mt-5 flex flex-wrap items-center gap-3" style={{ animationDelay: '130ms' }}>
+              <div className="anim-hero-rise mt-5 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3" style={{ animationDelay: '130ms' }}>
                 <button
                   type="button"
                   onClick={onStartOrder}
-                  className="tactile btn-sheen btn-sheen-intro inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 px-7 text-sm font-bold sm:flex-none"
+                  className="tactile btn-sheen btn-sheen-intro inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-1.5 px-3 text-[13px] font-bold sm:gap-2 sm:px-7 sm:text-base"
                   style={{
                     backgroundColor: 'var(--t-accent)',
                     color: 'var(--t-accent-ink)',
                     borderRadius: 'var(--t-radius-button)',
                   }}
                 >
-                  <CtaIcon className="h-4 w-4" aria-hidden="true" />
-                  <span>{hero.primaryCta}</span>
+                  <CtaIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{hero.primaryCta}</span>
                 </button>
 
                 <a
                   href={secondaryTarget}
                   onClick={handleSecondaryClick}
-                  className="tactile inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 border px-6 text-sm font-semibold sm:flex-none"
+                  className="tactile inline-flex min-h-[48px] items-center justify-center gap-1.5 border px-3 text-[13px] font-semibold sm:gap-2 sm:px-6 sm:text-base"
                   style={{
                     borderColor: 'var(--t-line)',
                     backgroundColor: 'var(--t-bg)',
@@ -475,12 +515,14 @@ export function Hero({
                     borderRadius: 'var(--t-radius-button)',
                   }}
                 >
-                  <span>{hero.secondaryCta}</span>
-                  <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                  <span className="truncate">{hero.secondaryCta}</span>
+                  <ArrowDown className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
                 </a>
               </div>
 
-              <p className="mt-4 text-xs" style={{ color: 'var(--t-ink-muted)' }}>
+              {renderClosedReassurance(false)}
+
+              <p className="mt-3.5 text-xs" style={{ color: 'var(--t-ink-muted)' }}>
                 {hero.trustNote}
               </p>
             </div>
@@ -532,10 +574,7 @@ export function Hero({
             >
               <span>{hero.eyebrow}</span>
               <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1.5" style={{ color: isOpen ? 'var(--t-success)' : 'var(--t-danger)' }}>
-                <LiveBeacon isOpen={isOpen} />
-                <span>{isOpen ? ui.openNow : ui.closedNow}</span>
-              </span>
+              {renderOpenStatusBadge(false)}
             </div>
 
             {business.logo ? renderHeroLogoLockup('street') : renderHeroWordmark(backdropMode)}
@@ -554,35 +593,37 @@ export function Hero({
               {hero.subheadline}
             </p>
 
-            <div className="anim-hero-rise mt-5 flex flex-wrap items-center gap-3" style={{ animationDelay: '130ms' }}>
+            <div className="anim-hero-rise mt-5 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3" style={{ animationDelay: '130ms' }}>
               <button
                 type="button"
                 onClick={onStartOrder}
-                className="layout-street-btn btn-sheen btn-sheen-intro inline-flex min-h-[50px] flex-1 cursor-pointer items-center justify-center gap-2 px-7 text-base font-black sm:flex-none"
+                className="layout-street-btn btn-sheen btn-sheen-intro inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-1.5 px-3 text-[13px] font-black sm:min-h-[50px] sm:gap-2 sm:px-7 sm:text-base"
                 style={{
                   backgroundColor: 'var(--t-accent)',
                   color: 'var(--t-accent-ink)',
                 }}
               >
-                <CtaIcon className="h-5 w-5" aria-hidden="true" />
-                <span>{hero.primaryCta}</span>
+                <CtaIcon className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" aria-hidden="true" />
+                <span className="truncate">{hero.primaryCta}</span>
               </button>
 
               <a
                 href={secondaryTarget}
                 onClick={handleSecondaryClick}
-                className="layout-street-btn inline-flex min-h-[50px] flex-1 items-center justify-center gap-2 px-6 text-base font-extrabold sm:flex-none"
+                className="layout-street-btn inline-flex min-h-[48px] items-center justify-center gap-1.5 px-3 text-[13px] font-extrabold sm:min-h-[50px] sm:gap-2 sm:px-6 sm:text-base"
                 style={{
                   backgroundColor: 'var(--t-surface)',
                   color: 'var(--t-ink)',
                 }}
               >
-                <span>{hero.secondaryCta}</span>
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                <span className="truncate">{hero.secondaryCta}</span>
+                <ArrowDown className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
               </a>
             </div>
 
-            <p className="mt-4 text-xs font-semibold sm:text-sm" style={{ color: 'var(--t-ink-muted)' }}>
+            {renderClosedReassurance(false)}
+
+            <p className="mt-3.5 text-xs font-semibold sm:text-sm" style={{ color: 'var(--t-ink-muted)' }}>
               {hero.trustNote}
             </p>
           </div>
@@ -633,10 +674,7 @@ export function Hero({
             >
               <span>{hero.eyebrow}</span>
               <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1.5" style={{ color: isOpen ? 'var(--t-success)' : 'var(--t-danger)' }}>
-                <LiveBeacon isOpen={isOpen} />
-                <span>{isOpen ? ui.openNow : ui.closedNow}</span>
-              </span>
+              {renderOpenStatusBadge(false)}
             </div>
 
             {business.logo ? renderHeroLogoLockup('default') : renderHeroWordmark(backdropMode)}
@@ -654,37 +692,39 @@ export function Hero({
               {hero.subheadline}
             </p>
 
-            <div className="anim-hero-rise mt-5 flex flex-wrap items-center gap-3" style={{ animationDelay: '130ms' }}>
+            <div className="anim-hero-rise mt-5 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3" style={{ animationDelay: '130ms' }}>
               <button
                 type="button"
                 onClick={onStartOrder}
-                className="tactile btn-sheen btn-sheen-intro inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 px-7 text-sm font-semibold transition-opacity hover:opacity-85 sm:flex-none"
+                className="tactile btn-sheen btn-sheen-intro inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-1.5 px-3 text-[13px] font-semibold transition-opacity hover:opacity-85 sm:gap-2 sm:px-7 sm:text-base"
                 style={{
                   backgroundColor: 'var(--t-accent)',
                   color: 'var(--t-accent-ink)',
                   borderRadius: 'var(--t-radius-button)',
                 }}
               >
-                <CtaIcon className="h-4 w-4" aria-hidden="true" />
-                <span>{hero.primaryCta}</span>
+                <CtaIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{hero.primaryCta}</span>
               </button>
 
               <a
                 href={secondaryTarget}
                 onClick={handleSecondaryClick}
-                className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 border px-6 text-sm font-medium transition-colors hover:opacity-80 sm:flex-none"
+                className="inline-flex min-h-[48px] items-center justify-center gap-1.5 border px-3 text-[13px] font-medium transition-colors hover:opacity-80 sm:gap-2 sm:px-6 sm:text-base"
                 style={{
                   borderColor: 'var(--t-line)',
                   color: 'var(--t-ink)',
                   borderRadius: 'var(--t-radius-button)',
                 }}
               >
-                <span>{hero.secondaryCta}</span>
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                <span className="truncate">{hero.secondaryCta}</span>
+                <ArrowDown className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
               </a>
             </div>
 
-            <p className="mt-4 text-xs" style={{ color: 'var(--t-ink-muted)' }}>
+            {renderClosedReassurance(false)}
+
+            <p className="mt-3.5 text-xs" style={{ color: 'var(--t-ink-muted)' }}>
               {hero.trustNote}
             </p>
           </div>
@@ -718,14 +758,14 @@ export function Hero({
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(to top, color-mix(in srgb, var(--t-bg) 94%, transparent) 0%, color-mix(in srgb, var(--t-bg) 72%, transparent) 54%, color-mix(in srgb, var(--t-bg) 28%, transparent) 100%)',
+                'linear-gradient(to top, rgba(10, 12, 17, 0.92) 0%, rgba(10, 12, 17, 0.68) 54%, rgba(10, 12, 17, 0.28) 100%)',
             }}
           />
           <div
             className="absolute inset-0 hidden md:block"
             style={{
               background:
-                'linear-gradient(to left, color-mix(in srgb, var(--t-bg) 88%, transparent) 0%, color-mix(in srgb, var(--t-bg) 50%, transparent) 50%, color-mix(in srgb, var(--t-bg) 10%, transparent) 100%)',
+                'linear-gradient(to left, rgba(10, 12, 17, 0.88) 0%, rgba(10, 12, 17, 0.52) 50%, rgba(10, 12, 17, 0.14) 100%)',
             }}
           />
           {showGrillAtmosphere && <EmberAtmosphere dense />}
@@ -751,21 +791,7 @@ export function Hero({
           >
             <span>{hero.eyebrow}</span>
             <span className="hidden sm:inline" aria-hidden="true">·</span>
-            <span
-              className="inline-flex items-center gap-1.5 font-semibold"
-              style={{
-                color: isOpen
-                  ? showImage
-                    ? '#7ae09c'
-                    : 'var(--t-success)'
-                  : showImage
-                    ? '#f59c8c'
-                    : 'var(--t-danger)',
-              }}
-            >
-              <LiveBeacon isOpen={isOpen} />
-              <span>{isOpen ? ui.openNow : ui.closedNow}</span>
-            </span>
+            {renderOpenStatusBadge(showImage)}
             <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span className="hidden sm:inline" style={{ color: showImage ? '#d8cec2' : 'var(--t-ink-muted)' }}>
               {business.workingHours.display}
@@ -791,44 +817,46 @@ export function Hero({
           </p>
 
           <div
-            className="anim-hero-rise mt-5 flex flex-wrap items-center gap-3 sm:mt-6"
+            className="anim-hero-rise mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
             style={{ animationDelay: '130ms' }}
           >
             <button
               type="button"
               onClick={onStartOrder}
-              className="tactile btn-sheen btn-sheen-intro inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 px-6 text-sm font-bold shadow-lg sm:flex-none sm:px-7 sm:text-base"
+              className="tactile btn-sheen btn-sheen-intro inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-1.5 px-3 text-[13px] font-bold shadow-lg sm:gap-2 sm:px-7 sm:text-base"
               style={{
                 backgroundColor: 'var(--t-accent)',
                 color: 'var(--t-accent-ink)',
                 borderRadius: 'var(--t-radius-button)',
               }}
             >
-              <CtaIcon className="h-4.5 w-4.5" aria-hidden="true" />
-              <span>{hero.primaryCta}</span>
+              <CtaIcon className="h-4 w-4 shrink-0 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
+              <span className="truncate">{hero.primaryCta}</span>
             </button>
 
             <a
               href={secondaryTarget}
               onClick={handleSecondaryClick}
-              className="tactile inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 border px-5 text-sm font-semibold backdrop-blur-[4px] hover:opacity-90 sm:flex-none sm:px-6 sm:text-base"
+              className="tactile inline-flex min-h-[48px] items-center justify-center gap-1.5 border px-3 text-[13px] font-semibold backdrop-blur-[4px] hover:opacity-90 sm:gap-2 sm:px-6 sm:text-base"
               style={{
-                borderColor: showImage ? 'rgba(243,236,226,0.42)' : 'var(--t-line)',
+                borderColor: showImage ? 'rgba(243,236,226,0.45)' : 'var(--t-line)',
                 color: showImage ? '#f5efe6' : 'var(--t-ink)',
                 backgroundColor: showImage
-                  ? 'color-mix(in srgb, var(--t-bg) 45%, transparent)'
+                  ? 'rgba(10, 12, 17, 0.56)'
                   : 'var(--t-surface)',
                 borderRadius: 'var(--t-radius-button)',
               }}
             >
-              <span>{hero.secondaryCta}</span>
-              <ArrowDown className="h-4 w-4" aria-hidden="true" />
+              <span className="truncate">{hero.secondaryCta}</span>
+              <ArrowDown className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
             </a>
           </div>
 
+          {renderClosedReassurance(showImage)}
+
           <p
-            className="anim-hero-rise mt-4 text-xs sm:mt-5 sm:text-sm"
-            style={{ color: showImage ? '#c8beb2' : 'var(--t-ink-muted)', animationDelay: '400ms' }}
+            className="anim-hero-rise mt-3.5 text-xs sm:mt-4 sm:text-sm"
+            style={{ color: showImage ? '#d8cec2' : 'var(--t-ink-muted)', animationDelay: '400ms' }}
           >
             {hero.trustNote}
           </p>

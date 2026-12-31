@@ -19,13 +19,41 @@
       "timezone": "Africa/Cairo",
       "display": "يومياً من 12 الضهر لحد 1 بالليل",
       "schedule": [
-        { "day": 0, "open": "12:00", "close": "01:00" },
-        { "day": 1, "open": "12:00", "close": "01:00" },
-        { "day": 2, "open": "12:00", "close": "01:00" },
-        { "day": 3, "open": "12:00", "close": "01:00" },
-        { "day": 4, "open": "12:00", "close": "02:00" },
-        { "day": 5, "open": "13:00", "close": "02:00" },
-        { "day": 6, "open": "12:00", "close": "01:00" }
+        {
+          "day": 0,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 1,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 2,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 3,
+          "open": "12:00",
+          "close": "01:00"
+        },
+        {
+          "day": 4,
+          "open": "12:00",
+          "close": "02:00"
+        },
+        {
+          "day": 5,
+          "open": "13:00",
+          "close": "02:00"
+        },
+        {
+          "day": 6,
+          "open": "12:00",
+          "close": "01:00"
+        }
       ]
     },
     "social": {
@@ -45,9 +73,18 @@
       "image": "assets/menu/fire-banner.webp",
       "imageAlt": "أسياخ مشوية فوق فحم مشتعل داخل مطبخ وقيد",
       "stats": [
-        { "value": "+60", "label": "سنة خبرة في الشوي" },
-        { "value": "35", "label": "دقيقة متوسط التوصيل" },
-        { "value": "100%", "label": "لحمة بلدي يومية" }
+        {
+          "value": "+60",
+          "label": "سنة خبرة في الشوي"
+        },
+        {
+          "value": "35",
+          "label": "دقيقة متوسط التوصيل"
+        },
+        {
+          "value": "100%",
+          "label": "لحمة بلدي يومية"
+        }
       ]
     }
   },
@@ -91,8 +128,23 @@
           "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
           "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap"
         },
-        "radius": { "card": "4px", "button": "4px", "input": "4px", "tab": "2px" },
-        "defaultSections": ["hero", "trust", "featured", "menu", "offers", "story", "reviews", "delivery", "faq"]
+        "radius": {
+          "card": "4px",
+          "button": "4px",
+          "input": "4px",
+          "tab": "2px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
       },
       "street-bold": {
         "label": "جريء (ستريت)",
@@ -120,8 +172,23 @@
           "body": "'Cairo', system-ui, sans-serif",
           "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Readex+Pro:wght@600;700&display=swap"
         },
-        "radius": { "card": "0px", "button": "0px", "input": "0px", "tab": "0px" },
-        "defaultSections": ["hero", "offers", "menu", "featured", "trust", "reviews", "delivery", "story", "faq"]
+        "radius": {
+          "card": "0px",
+          "button": "0px",
+          "input": "0px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "offers",
+          "menu",
+          "featured",
+          "trust",
+          "reviews",
+          "delivery",
+          "story",
+          "faq"
+        ]
       },
       "minimal-clean": {
         "label": "مينيمال فاخر",
@@ -137,7 +204,7 @@
           "accent": "#181816",
           "accentHover": "#32322d",
           "accentInk": "#faf9f7",
-          "secondary": "#8b7355",
+          "secondary": "#6e593e",
           "danger": "#b42318",
           "success": "#1f6a3d",
           "whatsapp": "#1f7a44",
@@ -149,8 +216,23 @@
           "body": "'IBM Plex Sans Arabic', system-ui, sans-serif",
           "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Readex+Pro:wght@400;500;600&display=swap"
         },
-        "radius": { "card": "2px", "button": "2px", "input": "2px", "tab": "0px" },
-        "defaultSections": ["hero", "story", "featured", "menu", "offers", "trust", "delivery", "reviews", "faq"]
+        "radius": {
+          "card": "2px",
+          "button": "2px",
+          "input": "2px",
+          "tab": "0px"
+        },
+        "defaultSections": [
+          "hero",
+          "story",
+          "featured",
+          "menu",
+          "offers",
+          "trust",
+          "delivery",
+          "reviews",
+          "faq"
+        ]
       },
       "warm-street": {
         "label": "ستريت فود دافئ",
@@ -178,8 +260,23 @@
           "body": "'Cairo', system-ui, sans-serif",
           "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Readex+Pro:wght@500;600;700&display=swap"
         },
-        "radius": { "card": "12px", "button": "10px", "input": "10px", "tab": "8px" },
-        "defaultSections": ["hero", "trust", "featured", "menu", "offers", "story", "reviews", "delivery", "faq"]
+        "radius": {
+          "card": "12px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "8px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
       },
       "light-cafe": {
         "label": "كافيه هادئ",
@@ -195,7 +292,7 @@
           "accent": "#4d6150",
           "accentHover": "#3f5042",
           "accentInk": "#faf8f4",
-          "secondary": "#9e774e",
+          "secondary": "#7a5632",
           "danger": "#c24136",
           "success": "#2e6f46",
           "whatsapp": "#1d7a42",
@@ -207,8 +304,23 @@
           "body": "'Tajawal', system-ui, sans-serif",
           "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap"
         },
-        "radius": { "card": "14px", "button": "10px", "input": "10px", "tab": "10px" },
-        "defaultSections": ["hero", "trust", "featured", "menu", "offers", "story", "reviews", "delivery", "faq"]
+        "radius": {
+          "card": "14px",
+          "button": "10px",
+          "input": "10px",
+          "tab": "10px"
+        },
+        "defaultSections": [
+          "hero",
+          "trust",
+          "featured",
+          "menu",
+          "offers",
+          "story",
+          "reviews",
+          "delivery",
+          "faq"
+        ]
       }
     }
   },
@@ -238,16 +350,54 @@
     "trustNote": "الدفع كاش عند الاستلام · من غير حساب أو تسجيل"
   },
   "trustBar": [
-    { "id": "time", "icon": "clock", "title": "توصيل سريع", "subtitle": "30–45 دقيقة جوه إسكندرية" },
-    { "id": "free", "icon": "truck", "title": "توصيل مجاني", "subtitle": "لأي طلب 300 ج أو أكتر" },
-    { "id": "fresh", "icon": "flame", "title": "خامات طازة", "subtitle": "بتتشوي على الفحم وقت الطلب" },
-    { "id": "cash", "icon": "banknote", "title": "دفع كاش", "subtitle": "عند الاستلام أو انستاباي" }
+    {
+      "id": "time",
+      "icon": "clock",
+      "title": "توصيل سريع",
+      "subtitle": "30–45 دقيقة جوه إسكندرية"
+    },
+    {
+      "id": "free",
+      "icon": "truck",
+      "title": "توصيل مجاني",
+      "subtitle": "لأي طلب 300 ج أو أكتر"
+    },
+    {
+      "id": "fresh",
+      "icon": "flame",
+      "title": "خامات طازة",
+      "subtitle": "بتتشوي على الفحم وقت الطلب"
+    },
+    {
+      "id": "cash",
+      "icon": "banknote",
+      "title": "دفع كاش",
+      "subtitle": "كاش أساسياً · أو إنستاباي اختياري"
+    }
   ],
   "menu": {
     "categories": [
-      { "id": "grill", "name": "المشاوي", "description": "لحوم بلدي بتتشوي وقت الطلب على فحم طبيعي.", "bannerImage": "", "bannerAlt": "" },
-      { "id": "mezze", "name": "المقبلات", "description": "سلطات ومقبلات بيتي تكمل السفرة.", "bannerImage": "assets/menu/mezze-banner.webp", "bannerAlt": "طبق طحينة كريمي بالصنوبر المحمص وزيت الزيتون مع بابا غنوج" },
-      { "id": "sides", "name": "العيش والجنب", "description": "حاجات سخنة طالعة جنب المشاوي.", "bannerImage": "", "bannerAlt": "" }
+      {
+        "id": "grill",
+        "name": "المشاوي",
+        "description": "لحوم بلدي بتتشوي وقت الطلب على فحم طبيعي.",
+        "bannerImage": "",
+        "bannerAlt": ""
+      },
+      {
+        "id": "mezze",
+        "name": "المقبلات",
+        "description": "سلطات ومقبلات بيتي تكمل السفرة.",
+        "bannerImage": "assets/menu/mezze-banner.webp",
+        "bannerAlt": "طبق طحينة كريمي بالصنوبر المحمص وزيت الزيتون مع بابا غنوج"
+      },
+      {
+        "id": "sides",
+        "name": "العيش والجنب",
+        "description": "حاجات سخنة طالعة جنب المشاوي.",
+        "bannerImage": "",
+        "bannerAlt": ""
+      }
     ],
     "items": [
       {
@@ -264,15 +414,43 @@
         "duration": "",
         "specialist": "",
         "sizes": [
-          { "id": "quarter", "label": "ربع كيلو", "price": 120 },
-          { "id": "half", "label": "نص كيلو", "price": 220 },
-          { "id": "kilo", "label": "كيلو كامل", "price": 420 }
+          {
+            "id": "quarter",
+            "label": "ربع كيلو",
+            "price": 120
+          },
+          {
+            "id": "half",
+            "label": "نص كيلو",
+            "price": 220
+          },
+          {
+            "id": "kilo",
+            "label": "كيلو كامل",
+            "price": 420
+          }
         ],
         "addons": [
-          { "id": "tahina-cup", "label": "علبة طحينة إضافية", "price": 20 },
-          { "id": "spicy-pepper", "label": "فلفل مشوي حار", "price": 0 },
-          { "id": "baladi-bread-2", "label": "2 رغيف عيش بلدي سخن", "price": 15 },
-          { "id": "sumac-onion", "label": "بصل بالسماق", "price": 0 }
+          {
+            "id": "tahina-cup",
+            "label": "علبة طحينة إضافية",
+            "price": 20
+          },
+          {
+            "id": "spicy-pepper",
+            "label": "فلفل مشوي حار",
+            "price": 0
+          },
+          {
+            "id": "baladi-bread-2",
+            "label": "2 رغيف عيش بلدي سخن",
+            "price": 15
+          },
+          {
+            "id": "sumac-onion",
+            "label": "بصل بالسماق",
+            "price": 0
+          }
         ]
       },
       {
@@ -289,14 +467,38 @@
         "duration": "",
         "specialist": "",
         "sizes": [
-          { "id": "quarter", "label": "ربع كيلو", "price": 145 },
-          { "id": "half", "label": "نص كيلو", "price": 260 },
-          { "id": "kilo", "label": "كيلو كامل", "price": 500 }
+          {
+            "id": "quarter",
+            "label": "ربع كيلو",
+            "price": 145
+          },
+          {
+            "id": "half",
+            "label": "نص كيلو",
+            "price": 260
+          },
+          {
+            "id": "kilo",
+            "label": "كيلو كامل",
+            "price": 500
+          }
         ],
         "addons": [
-          { "id": "grilled-veg", "label": "طماطم وبصل مشوي زيادة", "price": 20 },
-          { "id": "tahina-cup", "label": "علبة طحينة إضافية", "price": 20 },
-          { "id": "no-salt", "label": "ملح خفيف", "price": 0 }
+          {
+            "id": "grilled-veg",
+            "label": "طماطم وبصل مشوي زيادة",
+            "price": 20
+          },
+          {
+            "id": "tahina-cup",
+            "label": "علبة طحينة إضافية",
+            "price": 20
+          },
+          {
+            "id": "no-salt",
+            "label": "ملح خفيف",
+            "price": 0
+          }
         ]
       },
       {
@@ -313,13 +515,33 @@
         "duration": "",
         "specialist": "",
         "sizes": [
-          { "id": "half", "label": "نص كيلو", "price": 340 },
-          { "id": "kilo", "label": "كيلو كامل", "price": 660 }
+          {
+            "id": "half",
+            "label": "نص كيلو",
+            "price": 340
+          },
+          {
+            "id": "kilo",
+            "label": "كيلو كامل",
+            "price": 660
+          }
         ],
         "addons": [
-          { "id": "sea-salt", "label": "رشة ملح بحري وزعتر", "price": 0 },
-          { "id": "baba-cup", "label": "بابا غنوج صغير", "price": 30 },
-          { "id": "rice-side", "label": "طبق أرز بالشعرية", "price": 35 }
+          {
+            "id": "sea-salt",
+            "label": "رشة ملح بحري وزعتر",
+            "price": 0
+          },
+          {
+            "id": "baba-cup",
+            "label": "بابا غنوج صغير",
+            "price": 30
+          },
+          {
+            "id": "rice-side",
+            "label": "طبق أرز بالشعرية",
+            "price": 35
+          }
         ]
       },
       {
@@ -336,13 +558,33 @@
         "duration": "",
         "specialist": "",
         "sizes": [
-          { "id": "for-2", "label": "تكفي 2 أفراد", "price": 480 },
-          { "id": "for-4", "label": "تكفي 4 أفراد", "price": 920 }
+          {
+            "id": "for-2",
+            "label": "تكفي 2 أفراد",
+            "price": 480
+          },
+          {
+            "id": "for-4",
+            "label": "تكفي 4 أفراد",
+            "price": 920
+          }
         ],
         "addons": [
-          { "id": "extra-tahina", "label": "2 علبة طحينة وسلطة بلدي", "price": 45 },
-          { "id": "extra-bread", "label": "4 أرغفة عيش بلدي سخن", "price": 25 },
-          { "id": "no-spicy", "label": "من غير شطة", "price": 0 }
+          {
+            "id": "extra-tahina",
+            "label": "2 علبة طحينة وسلطة بلدي",
+            "price": 45
+          },
+          {
+            "id": "extra-bread",
+            "label": "4 أرغفة عيش بلدي سخن",
+            "price": 25
+          },
+          {
+            "id": "no-spicy",
+            "label": "من غير شطة",
+            "price": 0
+          }
         ]
       },
       {
@@ -359,11 +601,23 @@
         "duration": "",
         "specialist": "",
         "sizes": [
-          { "id": "half", "label": "نص كيلو", "price": 180 },
-          { "id": "kilo", "label": "كيلو كامل", "price": 340 }
+          {
+            "id": "half",
+            "label": "نص كيلو",
+            "price": 180
+          },
+          {
+            "id": "kilo",
+            "label": "كيلو كامل",
+            "price": 340
+          }
         ],
         "addons": [
-          { "id": "toumeya", "label": "ثومية إضافية", "price": 20 }
+          {
+            "id": "toumeya",
+            "label": "ثومية إضافية",
+            "price": 20
+          }
         ]
       },
       {
@@ -381,8 +635,16 @@
         "specialist": "",
         "sizes": [],
         "addons": [
-          { "id": "olive-oil", "label": "زيت زيتون بكر زيادة", "price": 15 },
-          { "id": "no-garlic", "label": "من غير توم", "price": 0 }
+          {
+            "id": "olive-oil",
+            "label": "زيت زيتون بكر زيادة",
+            "price": 15
+          },
+          {
+            "id": "no-garlic",
+            "label": "من غير توم",
+            "price": 0
+          }
         ]
       },
       {
@@ -399,7 +661,13 @@
         "duration": "",
         "specialist": "",
         "sizes": [],
-        "addons": [{ "id": "pomegranate", "label": "دبس رمان", "price": 10 }]
+        "addons": [
+          {
+            "id": "pomegranate",
+            "label": "دبس رمان",
+            "price": 10
+          }
+        ]
       },
       {
         "id": "salata",
@@ -415,7 +683,13 @@
         "duration": "",
         "specialist": "",
         "sizes": [],
-        "addons": [{ "id": "spicy-dressing", "label": "شطة زيادة", "price": 0 }]
+        "addons": [
+          {
+            "id": "spicy-dressing",
+            "label": "شطة زيادة",
+            "price": 0
+          }
+        ]
       },
       {
         "id": "warak",
@@ -495,8 +769,22 @@
       "imageAlt": "نار فحم مشتعلة وأسياخ مشويات"
     },
     "promoCodes": [
-      { "code": "WAQID10", "label": "خصم 10% أول طلب", "type": "percent", "value": 10, "minOrder": 200, "active": true },
-      { "code": "ALEX50", "label": "خصم 50 ج لطلبات العيلة", "type": "fixed", "value": 50, "minOrder": 600, "active": true }
+      {
+        "code": "WAQID10",
+        "label": "خصم 10% أول طلب",
+        "type": "percent",
+        "value": 10,
+        "minOrder": 200,
+        "active": true
+      },
+      {
+        "code": "ALEX50",
+        "label": "خصم 50 ج لطلبات العيلة",
+        "type": "fixed",
+        "value": 50,
+        "minOrder": 600,
+        "active": true
+      }
     ],
     "combos": [
       {
@@ -508,7 +796,11 @@
         "badge": "وفر 170 ج",
         "image": "assets/menu/mixed-grill.webp",
         "imageAlt": "صينية كومبو العيلة مشويات مشكلة",
-        "itemsIncluded": ["1 كيلو مشويات مشكلة", "3 مقبلات بيتي", "6 أرغفة عيش سخن"],
+        "itemsIncluded": [
+          "1 كيلو مشويات مشكلة",
+          "3 مقبلات بيتي",
+          "6 أرغفة عيش سخن"
+        ],
         "expiresNote": "متاح يومياً حتى نفاد الكمية"
       },
       {
@@ -520,7 +812,11 @@
         "badge": "الأكثر مبيعاً",
         "image": "assets/menu/kebab.webp",
         "imageAlt": "كومبو الاتنين كباب وكفتة على الفحم",
-        "itemsIncluded": ["نص كفتة + نص كباب", "طحينة وسلطة بلدي", "4 أرغفة عيش"],
+        "itemsIncluded": [
+          "نص كفتة + نص كباب",
+          "طحينة وسلطة بلدي",
+          "4 أرغفة عيش"
+        ],
         "expiresNote": "توصيل مجاني داخل العرض"
       }
     ]
@@ -536,15 +832,53 @@
     "pickupLabel": "استلام من الفرع",
     "pickupNote": "سموحة — جاهز خلال 25 دقيقة تقريباً",
     "zones": [
-      { "id": "smouha", "name": "سموحة", "fee": 25, "eta": "25–35 دقيقة", "active": true },
-      { "id": "sidi-bishr", "name": "سيدي بشر", "fee": 30, "eta": "35–45 دقيقة", "active": true },
-      { "id": "stanley", "name": "ستانلي", "fee": 30, "eta": "30–40 دقيقة", "active": true },
-      { "id": "montaza", "name": "المنتزه", "fee": 40, "eta": "40–55 دقيقة", "active": true },
-      { "id": "agami", "name": "العجمي", "fee": 50, "eta": "50–70 دقيقة", "active": true }
+      {
+        "id": "smouha",
+        "name": "سموحة",
+        "fee": 25,
+        "eta": "25–35 دقيقة",
+        "active": true
+      },
+      {
+        "id": "sidi-bishr",
+        "name": "سيدي بشر",
+        "fee": 30,
+        "eta": "35–45 دقيقة",
+        "active": true
+      },
+      {
+        "id": "stanley",
+        "name": "ستانلي",
+        "fee": 30,
+        "eta": "30–40 دقيقة",
+        "active": true
+      },
+      {
+        "id": "montaza",
+        "name": "المنتزه",
+        "fee": 40,
+        "eta": "40–55 دقيقة",
+        "active": true
+      },
+      {
+        "id": "agami",
+        "name": "العجمي",
+        "fee": 50,
+        "eta": "50–70 دقيقة",
+        "active": true
+      }
     ],
     "paymentMethods": [
-      { "id": "cash", "label": "كاش عند الاستلام", "sub": "ادفع للمندوب أول ما الأوردر يوصلك" },
-      { "id": "instapay", "label": "إنستاباي", "sub": "تحويل قبل التحرك من الفرع" }
+      {
+        "id": "cash",
+        "label": "كاش عند الاستلام",
+        "sub": "ادفع للمندوب أول ما الأوردر يوصلك"
+      },
+      {
+        "id": "instapay",
+        "label": "إنستاباي",
+        "sub": "اختياري — بعد تأكيد الطلب على واتساب"
+      }
     ],
     "mapEmbedUrl": "https://www.openstreetmap.org/export/embed.html?bbox=29.932%2C31.204%2C29.962%2C31.224&layer=mapnik&marker=31.214%2C29.947",
     "mapDirectionsUrl": "https://maps.google.com/?q=Smouha,Alexandria,Egypt"
@@ -589,18 +923,55 @@
     "reviewCount": "نموذج آراء توضيحي",
     "disclaimer": "التقييمات والأسماء التالية تجريبية للعرض فقط — استبدلها بآراء عملائك الحقيقية في config.json.",
     "reviews": [
-      { "id": "rev-1", "name": "أحمد م.", "area": "سموحة", "rating": 5, "order": "مشكل وقيد + طحينة", "text": "الكفتة وصلت سخنة وطعم الفحم باين فيها بجد، والتغليف الحراري حافظ عليها كأنها لسه نازلة من السيخ." },
-      { "id": "rev-2", "name": "سارة ك.", "area": "ستانلي", "rating": 5, "order": "ريش ضاني + ورق عنب", "text": "الطلب من الموبايل على واتساب خد أقل من دقيقة من غير تسجيل ولا مكالمات، والريش كانت مستوية صح جداً." },
-      { "id": "rev-3", "name": "كريم ع.", "area": "سيدي بشر", "rating": 5, "order": "كومبو العيلة", "text": "طلبنا كومبو العيلة يوم الجمعة، الكمية كفت وزادت والتوصيل كان مجاني ومظبوط في ميعاده." }
+      {
+        "id": "rev-1",
+        "name": "أحمد م.",
+        "area": "سموحة",
+        "rating": 5,
+        "order": "مشكل وقيد + طحينة",
+        "text": "الكفتة وصلت سخنة وطعم الفحم باين فيها بجد، والتغليف الحراري حافظ عليها كأنها لسه نازلة من السيخ."
+      },
+      {
+        "id": "rev-2",
+        "name": "سارة ك.",
+        "area": "ستانلي",
+        "rating": 5,
+        "order": "ريش ضاني + ورق عنب",
+        "text": "الطلب من الموبايل على واتساب خد أقل من دقيقة من غير تسجيل ولا مكالمات، والريش كانت مستوية صح جداً."
+      },
+      {
+        "id": "rev-3",
+        "name": "كريم ع.",
+        "area": "سيدي بشر",
+        "rating": 5,
+        "order": "كومبو العيلة",
+        "text": "طلبنا كومبو العيلة يوم الجمعة، الكمية كفت وزادت والتوصيل كان مجاني ومظبوط في ميعاده."
+      }
     ]
   },
   "faq": {
     "sectionTitle": "أسئلة بتتكرر كتير",
     "items": [
-      { "id": "faq-1", "question": "التوصيل بياخد قد إيه وبيكلف كام؟", "answer": "التوصيل عادة بين 30 و45 دقيقة حسب منطقتك في إسكندرية، والرسوم بتبدأ من 25 ج — ومجاني تماماً لأي أوردر 300 ج أو أكتر." },
-      { "id": "faq-2", "question": "إزاي أأكد طلبي بعد ما أختار من المنيو؟", "answer": "بعد ما تضيف أصنافك في السلة، اكتب اسمك وموبايلك ومنطقتك ودوس «ابعت الطلب على واتساب». رسالتك بتتبعت جاهزة ومترتبة، وبنأكد عليك في ثواني." },
-      { "id": "faq-3", "question": "إيه طرق الدفع المتاحة؟", "answer": "الدفع كاش عند الاستلام هو الأساسي، ومتاح كمان الدفع بإنستاباي لو حابب تحوّل قبل ما المندوب يتحرك." },
-      { "id": "faq-4", "question": "ممكن أطلب تعديل زي بدون شطة أو زيادة طحينة؟", "answer": "أكيد! كل صنف فيه اختيارات وإضافات مجانية وبسعر، وكمان خانة ملاحظات تكتب فيها أي تفاصيل تحبها." }
+      {
+        "id": "faq-1",
+        "question": "التوصيل بياخد قد إيه وبيكلف كام؟",
+        "answer": "التوصيل عادة بين 30 و45 دقيقة حسب منطقتك في إسكندرية، والرسوم بتبدأ من 25 ج — ومجاني تماماً لأي أوردر 300 ج أو أكتر."
+      },
+      {
+        "id": "faq-2",
+        "question": "إزاي أأكد طلبي بعد ما أختار من المنيو؟",
+        "answer": "بعد ما تضيف أصنافك في السلة، اكتب اسمك وموبايلك ومنطقتك ودوس «ابعت الطلب على واتساب». رسالتك بتتبعت جاهزة ومترتبة، وبنأكد عليك في ثواني."
+      },
+      {
+        "id": "faq-3",
+        "question": "إيه طرق الدفع المتاحة؟",
+        "answer": "الدفع كاش عند الاستلام هو الأساسي. ولو حابب، متاح إنستاباي اختيارياً بعد تأكيد طلبك على واتساب — ومفيش أي دفع إلكتروني داخل الصفحة."
+      },
+      {
+        "id": "faq-4",
+        "question": "ممكن أطلب تعديل زي بدون شطة أو زيادة طحينة؟",
+        "answer": "أكيد! كل صنف فيه اختيارات وإضافات مجانية وبسعر، وكمان خانة ملاحظات تكتب فيها أي تفاصيل تحبها."
+      }
     ]
   },
   "ctaBanner": {

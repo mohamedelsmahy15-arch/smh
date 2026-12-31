@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   ArrowRight,
   Check,
@@ -6,6 +6,7 @@ import {
   Clock,
   Copy,
   Flame,
+  ImagePlus,
   LayoutGrid,
   MapPin,
   Megaphone,
@@ -44,12 +45,14 @@ import { loadPreviewLogoData, savePreviewLogoData } from '../../utils/smhComboBu
 import {
   addItemToDemoCart,
   buildCampaignDemoOffer,
+  buildCampaignDemoOffersList,
   buildDemoWhatsAppOrderPreview,
   clearDemoCart,
   DEMO_BRANCHES,
   formatDemoPrice,
   getDemoCartCount,
   getDemoCartTotal,
+  getDemoDeliveryFeeRange,
   getDemoFreeDeliveryProgress,
   getHonestEndOfDayCountdown,
   removeDemoCartItem,
@@ -58,9 +61,12 @@ import {
   type DemoOrderType,
 } from '../../utils/smhDemoCart';
 import {
+  analyzeLogoDataUrl,
   loadPreviewLogoPalette,
+  pickReadableAccentForSurface,
   pickReadableInk,
   savePreviewLogoPalette,
+  type LogoPalette,
 } from '../../utils/smhLogoTheme';
 import {
   buildPackageWhatsAppMessage,
@@ -104,29 +110,49 @@ export function SmhCampaignLandingPage({
 
   // Primary app view: matches the iPhone sister tabs ("المنيو الكامل" | "صفحة العروض")
   const [appTab, setAppTab] = useState<'menu' | 'offers'>(route.appTab || 'menu');
-  const [appTheme, setAppTheme] = useState<'dark' | 'light'>('dark');
+  const [appTheme, setAppTheme] = useState<'dark' | 'light'>(route.appearance || 'dark');
   const [activeOfferKey, setActiveOfferKey] = useState<HeroDemoCategoryKey>(primaryKey);
+  const [activeOfferIdx, setActiveOfferIdx] = useState<number>(0);
   const [activeMenuTabId, setActiveMenuTabId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [logoUrl, setLogoUrl] = useState<string | null>(() => loadPreviewLogoData(route.brand));
+  const [logoPalette, setLogoPalette] = useState<LogoPalette | null>(() =>
+    loadPreviewLogoPalette(route.brand)
+  );
 
   useEffect(() => {
     setAppTab(route.appTab || 'menu');
   }, [route.appTab]);
 
   useEffect(() => {
+    setAppTheme(route.appearance || 'dark');
+  }, [route.appearance]);
+
+  useEffect(() => {
+    setLogoUrl(loadPreviewLogoData(route.brand));
+    setLogoPalette(loadPreviewLogoPalette(route.brand));
+  }, [route.brand]);
+
+  useEffect(() => {
     if (!specialties.includes(activeOfferKey)) {
       setActiveOfferKey(primaryKey);
     }
+    setActiveOfferIdx(0);
   }, [specialties, activeOfferKey, primaryKey]);
-
-  const logoUrl = useMemo(() => loadPreviewLogoData(route.brand), [route.brand]);
-  const logoPalette = useMemo(() => loadPreviewLogoPalette(route.brand), [route.brand]);
 
   const isLight = appTheme === 'light';
   const primaryMeta = getDemoCategoryMeta(primaryKey);
   const activeOfferMeta = getDemoCategoryMeta(activeOfferKey);
   const accent = logoPalette?.accent || (isLight ? '#B45309' : '#DBA434');
   const accentInk = pickReadableInk(accent);
+  const accentText = pickReadableAccentForSurface(
+    accent,
+    isLight ? '#FBF8F1' : '#071630',
+    4.5
+  );
+  const accentPillBg = isLight ? `${accentText}16` : `${accent}24`;
 
   const [brandName, setBrandName] = useState<string>(
     (route.brand || '').trim() || (isMulti ? 'اسم مطعمك' : primaryMeta.defaultBrand.ar)
@@ -168,6 +194,61 @@ export function SmhCampaignLandingPage({
       }
       setToast(`✓ تم تحديث الاسم إلى «${clean}»`);
     }
+  };
+
+  const handleToggleAppTheme = () => {
+    setAppTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        if (next === 'light') {
+          params.set('appearance', 'light');
+        } else {
+          params.delete('appearance');
+        }
+        window.history.replaceState(
+          {},
+          '',
+          `${window.location.pathname}?${params.toString()}${window.location.hash}`
+        );
+      }
+      return next;
+    });
+  };
+
+  const handleLogoFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const validTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+    if (!validTypes.includes(file.type)) {
+      setToast('اختار صورة بصيغة PNG أو JPG أو WebP أو SVG.');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setToast('من فضلك اختار صورة أصغر من 4 ميجا.');
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        const dataUrl = reader.result;
+        const cleanBrand = brandName.trim() || null;
+        setLogoUrl(dataUrl);
+        savePreviewLogoData(dataUrl, cleanBrand);
+        analyzeLogoDataUrl(dataUrl).then((palette) => {
+          setLogoPalette(palette);
+          savePreviewLogoPalette(palette, cleanBrand);
+          setToast(
+            palette
+              ? `✓ تم تحديث اللوجو ومطابقة اللون (${palette.colorNameAr})`
+              : '✓ تم تحديث اللوجو داخل المعاينة'
+          );
+        });
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   // Update URL `?tab=` seamlessly when toggling between Menu and Offers
@@ -279,12 +360,14 @@ export function SmhCampaignLandingPage({
     return mains[mains.length - 1].id;
   }, [isSearching, activeMenuTab.kind, visibleItems]);
 
-  // Active Offer bundle for "صفحة العروض" tab
+  // Active Offer bundles for "صفحة العروض" tab (2-3 swappable variants per specialty!)
   const offerItems = useMemo(() => getDemoItemsForCategory(activeOfferKey), [activeOfferKey]);
-  const offer = useMemo(
-    () => buildCampaignDemoOffer(offerItems, activeOfferKey, 'ar'),
+  const offersList = useMemo(
+    () => buildCampaignDemoOffersList(offerItems, activeOfferKey, 'ar'),
     [offerItems, activeOfferKey]
   );
+  const safeOfferIdx = activeOfferIdx < offersList.length ? activeOfferIdx : 0;
+  const offer = offersList[safeOfferIdx] || null;
 
   // Order simulation state — pre-seed 1st dish so desktop side cart feels alive instantly
   const [orderType, setOrderType] = useState<DemoOrderType>('delivery');
@@ -339,6 +422,24 @@ export function SmhCampaignLandingPage({
   const activeBranch = useMemo(
     () => DEMO_BRANCHES.find((b) => b.id === branchId) || DEMO_BRANCHES[0],
     [branchId]
+  );
+
+  const deliveryRange = useMemo(() => getDemoDeliveryFeeRange(), []);
+  const allSpecialtyOffers = useMemo(
+    () =>
+      specialties
+        .map((specKey) => {
+          const items = getDemoItemsForCategory(specKey);
+          const minPrice = items.length > 0 ? Math.min(...items.map((it) => it.price)) : 0;
+          return {
+            key: specKey,
+            meta: getDemoCategoryMeta(specKey),
+            minPrice,
+            offer: buildCampaignDemoOffer(items, specKey, 'ar'),
+          };
+        })
+        .filter((entry) => entry.offer !== null),
+    [specialties.join('|')]
   );
 
   const cartCount = useMemo(() => getDemoCartCount(cart), [cart]);
@@ -519,7 +620,7 @@ export function SmhCampaignLandingPage({
                   <p className="truncate text-xs font-extrabold">{entry.item.name.ar}</p>
                   <p className={`mt-0.5 text-[11px] tabular-nums ${mutedText}`}>
                     {formatDemoPrice(entry.item.price, 'ar')} × {entry.quantity} ={' '}
-                    <strong style={{ color: accent }}>
+                    <strong style={{ color: accentText }}>
                       {formatDemoPrice(entry.item.price * entry.quantity, 'ar')}
                     </strong>
                   </p>
@@ -616,7 +717,7 @@ export function SmhCampaignLandingPage({
           {/* Smart 1-Tap Upsells */}
           {upsellSuggestions.length > 0 && (
             <div className={`rounded-xl border border-dashed p-2 ${dividerLine}`}>
-              <p className="mb-1.5 text-[10.5px] font-extrabold" style={{ color: accent }}>
+              <p className="mb-1.5 text-[10.5px] font-extrabold" style={{ color: accentText }}>
                 {freeDelivery.unlocked
                   ? 'كمّل طلبك بإضافة سريعة'
                   : 'إضافات تقرّبك للتوصيل المجاني'}
@@ -637,7 +738,7 @@ export function SmhCampaignLandingPage({
                       />
                       <div className="min-w-0">
                         <p className="truncate text-[11px] font-bold">{up.name.ar}</p>
-                        <p className="text-[10px] font-bold tabular-nums" style={{ color: accent }}>
+                        <p className="text-[10px] font-bold tabular-nums" style={{ color: accentText }}>
                           + {formatDemoPrice(up.price, 'ar')}
                         </p>
                       </div>
@@ -682,43 +783,41 @@ export function SmhCampaignLandingPage({
             />
           </div>
 
-          {/* Summary Row */}
-          <div className={`flex items-center justify-between border-t pt-3 ${dividerLine}`}>
-            <div>
-              <p className={`text-[11px] font-semibold ${mutedText}`}>
-                الإجمالي ({cartCount} {cartCount === 1 ? 'صنف' : 'أصناف'}) · فرع{' '}
-                {activeBranch.label.ar}
-              </p>
-              <p className="text-xl font-black tabular-nums">
-                {formatDemoPrice(cartTotal, 'ar')}
-              </p>
-            </div>
-            <span
-              className={`rounded-md px-2 py-1 text-[10px] font-bold ${
-                isLight ? 'bg-black/5 text-[#5A6573]' : 'bg-white/10 text-white/75'
-              }`}
-            >
-              {orderType === 'pickup' ? 'استلام فرع' : 'توصيل'}
-            </span>
-          </div>
+          {inModal && (
+            <>
+              {/* Summary Row */}
+              <div className={`flex items-center justify-between border-t pt-3 ${dividerLine}`}>
+                <div>
+                  <p className={`text-[11px] font-semibold ${mutedText}`}>
+                    الإجمالي ({cartCount} {cartCount === 1 ? 'صنف' : 'أصناف'}) · فرع{' '}
+                    {activeBranch.label.ar}
+                  </p>
+                  <p className="text-xl font-black tabular-nums">
+                    {formatDemoPrice(cartTotal, 'ar')}
+                  </p>
+                </div>
+                <span
+                  className={`rounded-md px-2 py-1 text-[10px] font-bold ${
+                    isLight ? 'bg-black/5 text-[#5A6573]' : 'bg-white/10 text-white/75'
+                  }`}
+                >
+                  {orderType === 'pickup' ? 'استلام فرع' : 'توصيل'}
+                </span>
+              </div>
 
-          {/* Primary WhatsApp CTA */}
-          <button
-            type="button"
-            data-testid={inModal ? 'modal-to-whatsapp-btn' : 'desktop-review-order-btn'}
-            onClick={() => {
-              if (inModal) {
-                setMobileSheetTab('whatsapp');
-              } else {
-                openMobileCheckout('whatsapp');
-              }
-            }}
-            className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-black shadow-lg transition-transform hover:brightness-110 active:scale-[0.98]"
-            style={{ backgroundColor: '#1FA855', color: '#03170B' }}
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>راجع رسالة واتساب</span>
-          </button>
+              {/* Primary WhatsApp CTA */}
+              <button
+                type="button"
+                data-testid="modal-to-whatsapp-btn"
+                onClick={() => setMobileSheetTab('whatsapp')}
+                className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-black shadow-lg transition-transform hover:brightness-110 active:scale-[0.98]"
+                style={{ backgroundColor: '#1FA855', color: '#03170B' }}
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>راجع رسالة واتساب</span>
+              </button>
+            </>
+          )}
         </>
       )}
     </div>
@@ -793,7 +892,7 @@ export function SmhCampaignLandingPage({
         <div
           role="status"
           data-testid="campaign-toast"
-          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full border border-emerald-400/40 bg-[#052E23] px-4 py-1.5 text-xs font-bold text-emerald-100 shadow-xl lg:bottom-6"
+          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full border border-emerald-400/40 bg-[#052E23] px-4 py-1.5 text-xs font-bold text-emerald-100 shadow-xl lg:bottom-4 lg:left-6 lg:translate-x-0"
         >
           {toast}
         </div>
@@ -805,26 +904,43 @@ export function SmhCampaignLandingPage({
           isLight ? 'border-[#E4DAC7] bg-white' : 'border-white/10 bg-[#06152F]'
         }`}
       >
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          {/* Logo + Always-Visible Inline-Editable Brand Name */}
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-3.5 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-3">
+          {/* Logo + Always-Visible Inline-Editable Brand Name & Logo Upload */}
           <div className="flex min-w-0 items-center gap-3">
-            {logoUrl ? (
-              <BrandLogoMark
-                src={logoUrl}
-                alt={displayBrand}
-                surface={logoPalette?.logoSurface}
-                backdropMode={isLight ? 'light' : 'dark'}
-                size="header"
-                dataTestId="campaign-brand-logo"
-              />
-            ) : (
-              <div
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-black shadow-inner"
-                style={{ backgroundColor: accent, color: accentInk }}
-              >
-                {displayBrand.trim().slice(0, 1)}
-              </div>
-            )}
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+              onChange={handleLogoFileSelect}
+              className="sr-only"
+              data-testid="campaign-logo-input"
+              aria-label="رفع أو تغيير لوجو مطعمك"
+            />
+            <button
+              type="button"
+              onClick={() => logoInputRef.current?.click()}
+              title="اضغط لرفع أو تغيير لوجو مطعمك"
+              data-testid="campaign-logo-trigger"
+              className="group relative shrink-0 cursor-pointer rounded-xl focus:outline-none focus:ring-2 focus:ring-[#DBA434]"
+            >
+              {logoUrl ? (
+                <BrandLogoMark
+                  src={logoUrl}
+                  alt={displayBrand}
+                  surface={logoPalette?.logoSurface}
+                  backdropMode={isLight ? 'light' : 'dark'}
+                  size="header"
+                  dataTestId="campaign-brand-logo"
+                />
+              ) : (
+                <div
+                  className="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-black shadow-inner transition-transform group-hover:scale-105"
+                  style={{ backgroundColor: accent, color: accentInk }}
+                >
+                  {displayBrand.trim().slice(0, 1)}
+                </div>
+              )}
+            </button>
 
             <div className="min-w-0">
               {editingBrand ? (
@@ -976,8 +1092,18 @@ export function SmhCampaignLandingPage({
 
             <button
               type="button"
+              data-testid="campaign-change-logo-btn"
+              onClick={() => logoInputRef.current?.click()}
+              className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border px-2.5 text-[11px] font-bold transition-colors ${dividerLine} ${subtleBg} hover:border-[#DBA434]`}
+            >
+              <ImagePlus className="h-3.5 w-3.5 shrink-0" style={{ color: accentText }} aria-hidden="true" />
+              <span>{logoUrl ? 'تغيير اللوجو' : 'غيّر اللوجو'}</span>
+            </button>
+
+            <button
+              type="button"
               data-testid="app-theme-toggle"
-              onClick={() => setAppTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              onClick={handleToggleAppTheme}
               aria-label={isLight ? 'تبديل للوضع الداكن' : 'تبديل للوضع الفاتح'}
               className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border px-2.5 text-[11px] font-bold transition-colors ${dividerLine} ${subtleBg}`}
             >
@@ -998,10 +1124,14 @@ export function SmhCampaignLandingPage({
       </div>
 
       {/* Main App Container */}
-      <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 sm:pt-6 lg:pb-14">
-        {/* Compact Vivid App Banner (mirrors the iPhone header card) */}
-        <section className="relative mb-5 overflow-hidden rounded-2xl border border-white/10 bg-[#020D1E] text-white shadow-xl">
-          <div className="relative h-36 w-full sm:h-44">
+      <main className="mx-auto max-w-6xl px-3.5 pb-28 pt-3 sm:px-4 sm:pt-4 lg:pb-14">
+        {/* Compact Vivid App Banner (mirrors the iPhone header card, extra slim on mobile Offers so the offer photo shows immediately!) */}
+        <section className="relative mb-3 overflow-hidden rounded-2xl border border-white/10 bg-[#020D1E] text-white shadow-xl sm:mb-3.5">
+          <div
+            className={`relative w-full sm:h-36 ${
+              appTab === 'offers' ? 'h-[82px]' : 'h-[112px]'
+            }`}
+          >
             <img
               key={heroBannerMeta.heroImage}
               src={heroBannerMeta.heroImage}
@@ -1011,19 +1141,19 @@ export function SmhCampaignLandingPage({
             />
             <div className="absolute inset-0 bg-gradient-to-l from-[#020D1E]/95 via-[#020D1E]/65 to-[#020D1E]/25" />
 
-            <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-6">
+            <div className="absolute inset-0 flex flex-col justify-between p-3 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1 text-[11px] font-bold text-[#FCD978] backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-0.5 text-[10px] font-bold text-[#FCD978] backdrop-blur-sm sm:px-3 sm:py-1 sm:text-[11px]">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   تطبيق طلب تجريبي · {venueLabel}
                 </span>
-                <span className="rounded-lg bg-black/60 px-2.5 py-1 text-[10px] font-medium text-white/80 backdrop-blur-sm">
+                <span className="hidden rounded-lg bg-black/60 px-2.5 py-1 text-[10px] font-medium text-white/80 backdrop-blur-sm sm:inline-block">
                   أسعار وصور للعرض فقط
                 </span>
               </div>
 
               <div className="max-w-2xl">
-                <h1 className="text-lg font-black leading-tight sm:text-2xl">
+                <h1 className="truncate text-[15px] font-black leading-tight sm:text-2xl">
                   {appTab === 'menu'
                     ? `${displayBrand} — اطلب من المنيو الكامل بسهولة`
                     : `${displayBrand} — عروض ${activeOfferMeta.label.ar} النهاردة`}
@@ -1042,7 +1172,7 @@ export function SmhCampaignLandingPage({
         <div
           role="tablist"
           aria-label="أقسام التطبيق: المنيو الكامل أو صفحة العروض"
-          className={`mb-5 grid grid-cols-2 gap-1.5 rounded-2xl border p-1.5 shadow-sm sm:max-w-md ${surfaceBg}`}
+          className={`mb-3 grid grid-cols-2 gap-1 rounded-2xl border p-1 shadow-sm sm:mb-3.5 sm:max-w-md sm:gap-1.5 sm:p-1.5 ${surfaceBg}`}
         >
           <button
             type="button"
@@ -1050,7 +1180,7 @@ export function SmhCampaignLandingPage({
             aria-selected={appTab === 'menu'}
             data-testid="app-tab-menu"
             onClick={() => switchAppTab('menu')}
-            className={`inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl text-xs font-extrabold transition-all sm:text-sm ${
+            className={`inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold transition-all sm:h-10 sm:gap-2 sm:text-sm ${
               appTab === 'menu' ? 'shadow-md' : `${mutedText} hover:opacity-100`
             }`}
             style={
@@ -1059,7 +1189,7 @@ export function SmhCampaignLandingPage({
                 : undefined
             }
           >
-            <UtensilsCrossed className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <UtensilsCrossed className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
             <span>المنيو الكامل</span>
           </button>
 
@@ -1069,7 +1199,7 @@ export function SmhCampaignLandingPage({
             aria-selected={appTab === 'offers'}
             data-testid="app-tab-offers"
             onClick={() => switchAppTab('offers')}
-            className={`inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl text-xs font-extrabold transition-all sm:text-sm ${
+            className={`inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold transition-all sm:h-10 sm:gap-2 sm:text-sm ${
               appTab === 'offers' ? 'shadow-md' : `${mutedText} hover:opacity-100`
             }`}
             style={
@@ -1078,9 +1208,45 @@ export function SmhCampaignLandingPage({
                 : undefined
             }
           >
-            <Megaphone className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Megaphone className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
             <span>صفحة العروض</span>
           </button>
+        </div>
+
+        {/* Honest Delivery Range & Free Delivery Summary Strip */}
+        <div
+          data-testid="campaign-delivery-summary-bar"
+          className={`mb-3 flex flex-wrap items-center justify-between gap-1.5 rounded-xl border px-3 py-1.5 text-[10.5px] font-bold sm:mb-3.5 sm:gap-2 sm:px-3.5 sm:py-2 sm:text-[11.5px] ${surfaceBg}`}
+        >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-1.5">
+              <Truck className="h-3.5 w-3.5 shrink-0" style={{ color: accentText }} aria-hidden="true" />
+              <span>
+                التوصيل: <strong className="tabular-nums">{deliveryRange.min}–{deliveryRange.max} ج.م</strong>
+              </span>
+            </span>
+            <span className={mutedText}>·</span>
+            <span className={mutedText}>
+              {activeBranch.label.ar}:{' '}
+              <strong className={isLight ? 'text-[#0F172A]' : 'text-white'}>
+                {orderType === 'pickup'
+                  ? `استلام مجاني (${activeBranch.pickupMin} د)`
+                  : `${activeBranch.deliveryFee} ج.م (${activeBranch.etaMin} د)`}
+              </strong>
+            </span>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${
+              isLight
+                ? 'border-emerald-700/25 bg-emerald-50 text-emerald-800'
+                : 'border-emerald-400/30 bg-emerald-500/12 text-emerald-300'
+            }`}
+          >
+            <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span className="tabular-nums">
+              توصيل مجاني فوق {DEMO_FREE_DELIVERY_THRESHOLD} ج.م (مثال)
+            </span>
+          </span>
         </div>
 
         {/* Closed / Pre-order notice banner */}
@@ -1153,7 +1319,7 @@ export function SmhCampaignLandingPage({
                   {isSearching ? (
                     <p
                       className="mt-2.5 text-xs font-extrabold"
-                      style={{ color: accent }}
+                      style={{ color: accentText }}
                       data-testid="app-search-count"
                     >
                       نتائج البحث: {visibleItems.length} {visibleItems.length === 1 ? 'صنف' : 'أصناف'}
@@ -1244,7 +1410,7 @@ export function SmhCampaignLandingPage({
                                 ) : item.tag ? (
                                   <span
                                     className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold"
-                                    style={{ backgroundColor: `${accent}24`, color: accent }}
+                                    style={{ backgroundColor: accentPillBg, color: accentText }}
                                   >
                                     {item.tag.ar}
                                   </span>
@@ -1258,7 +1424,7 @@ export function SmhCampaignLandingPage({
                             <div className="mt-2 flex items-center justify-between gap-2">
                               <span
                                 className="text-sm font-black tabular-nums"
-                                style={{ color: isSoldOut ? undefined : accent }}
+                                style={{ color: isSoldOut ? undefined : accentText }}
                               >
                                 {formatDemoPrice(item.price, 'ar')}
                               </span>
@@ -1348,7 +1514,10 @@ export function SmhCampaignLandingPage({
                           <button
                             key={specKey}
                             type="button"
-                            onClick={() => setActiveOfferKey(specKey)}
+                            onClick={() => {
+                              setActiveOfferKey(specKey);
+                              setActiveOfferIdx(0);
+                            }}
                             className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all ${
                               isSelected
                                 ? 'border-transparent shadow-sm'
@@ -1366,6 +1535,50 @@ export function SmhCampaignLandingPage({
                     <p className={`text-[11px] ${mutedText}`}>
                       اخترت {specialties.length} تخصصات: في <strong>صفحة العروض</strong> كل تخصص ليه عرضه المستقل عشان العميل ما يتشتتش، وفي <strong>المنيو الكامل</strong> بتلاقيهم كلهم مع بعض مع البحث والأقسام.
                     </p>
+                  </div>
+                )}
+
+                {/* Swappable Offer Variants (Works for BOTH single and multiple specialties!) */}
+                {offersList.length > 1 && (
+                  <div
+                    className={`flex flex-nowrap items-center justify-between gap-2 overflow-x-auto rounded-xl border px-2.5 py-2 sm:flex-wrap ${surfaceBg}`}
+                    data-testid="offer-variant-tabs"
+                  >
+                    <span className={`shrink-0 text-[11px] font-bold sm:px-1 sm:text-[11.5px] ${mutedText}`}>
+                      <span className="sm:hidden">بدّل العرض:</span>
+                      <span className="hidden sm:inline">
+                        جرّب تبدّل العرض بضغطة ({activeOfferMeta.label.ar}):
+                      </span>
+                    </span>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {offersList.map((variant, idx) => {
+                        const isActive = idx === safeOfferIdx;
+                        return (
+                          <button
+                            key={variant.id}
+                            type="button"
+                            onClick={() => {
+                              setActiveOfferIdx(idx);
+                              showToast(`✓ ${variant.shortLabel.ar} — ${variant.offerPrice} ج.م`);
+                            }}
+                            aria-pressed={isActive}
+                            className={`cursor-pointer whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-extrabold transition-all active:scale-95 sm:px-3 sm:py-1.5 sm:text-xs ${
+                              isActive
+                                ? 'border-transparent shadow-sm'
+                                : `${dividerLine} ${subtleBg} opacity-85 hover:opacity-100`
+                            }`}
+                            style={
+                              isActive ? { backgroundColor: accent, color: accentInk } : undefined
+                            }
+                          >
+                            {variant.shortLabel.ar}
+                            <span className="mr-1.5 opacity-80 tabular-nums">
+                              {variant.offerPrice} ج
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 
@@ -1411,7 +1624,7 @@ export function SmhCampaignLandingPage({
                               {offer.headline.ar}
                             </h2>
                             <p className={`mt-2 text-xs leading-relaxed ${mutedText}`}>
-                              صفحة مخصّصة لحملات فيسبوك وإنستجرام: الزائر يدخل يلاقي عرض واحد واضح بسعره وصوره، يضيفه بضغطة واحدة، ويبعت طلب واتساب بكود الإعلان.
+                              وجبة جاهزة تُحضَّر طازجة وقت طلبك — أضفها للسلة بضغطة واحدة وأكّد طلبك عبر واتساب مع خصم العرض تلقائياً.
                             </p>
                           </div>
 
@@ -1420,7 +1633,7 @@ export function SmhCampaignLandingPage({
                               <div className="flex items-baseline gap-2">
                                 <span
                                   className="text-3xl font-black tabular-nums"
-                                  style={{ color: accent }}
+                                  style={{ color: accentText }}
                                 >
                                   {offer.offerPrice}
                                   <span className={`mr-1 text-sm font-bold ${mutedText}`}>ج.م</span>
@@ -1429,7 +1642,13 @@ export function SmhCampaignLandingPage({
                                   {offer.originalPrice} ج.م
                                 </span>
                               </div>
-                              <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-500">
+                              <span
+                                className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                                  isLight
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-emerald-500/15 text-emerald-300'
+                                }`}
+                              >
                                 توفير {offer.savings} ج.م
                               </span>
                             </div>
@@ -1487,7 +1706,7 @@ export function SmhCampaignLandingPage({
 
                             <div className={`mt-2.5 flex items-center justify-between border-t pt-2 text-[10px] ${dividerLine} ${mutedText}`}>
                               <span className="inline-flex items-center gap-1 font-bold">
-                                <Tag className="h-3 w-3" style={{ color: accent }} aria-hidden="true" />
+                                <Tag className="h-3 w-3" style={{ color: accentText }} aria-hidden="true" />
                                 كود الإعلان يتسجّل في واتساب
                               </span>
                               <span className="font-mono" dir="ltr">
@@ -1529,7 +1748,7 @@ export function SmhCampaignLandingPage({
                               <p className="truncate text-xs font-extrabold">{item.label.ar}</p>
                               <span
                                 className="mt-1 inline-block rounded px-2 py-0.5 text-[10px] font-bold"
-                                style={{ backgroundColor: `${accent}22`, color: accent }}
+                                style={{ backgroundColor: accentPillBg, color: accentText }}
                               >
                                 {item.qtyLabel.ar}
                               </span>
@@ -1539,11 +1758,102 @@ export function SmhCampaignLandingPage({
                       </div>
                     </section>
 
+                    {/* All Selected Specialties Offers & Menu Starting Prices */}
+                    {specialties.length > 1 && allSpecialtyOffers.length > 1 && (
+                      <section data-testid="campaign-all-offers-grid">
+                        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+                          <div>
+                            <h3 className="text-base font-black">عروض كل أقسامك المختارة</h3>
+                            <p className={`text-xs ${mutedText}`}>
+                              كل قسم ليه عرضه المستقل وسعر بداية المنيو بتاعه — عشان تقارن بين العرض والمنيو الكامل بسهولة.
+                            </p>
+                          </div>
+                          <span className={`rounded-md border px-2.5 py-1 text-[11px] font-bold ${dividerLine} ${mutedText}`}>
+                            {allSpecialtyOffers.length} أقسام
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {allSpecialtyOffers.map(({ key: sKey, meta: sMeta, minPrice, offer: sOffer }) => {
+                            if (!sOffer) return null;
+                            const isCurrent = sKey === activeOfferKey;
+                            const sQty = cart.find((e) => e.item.id === sOffer.bundleItem.id)?.quantity || 0;
+                            return (
+                              <div
+                                key={sKey}
+                                className={`flex flex-col justify-between gap-3 rounded-2xl border p-3.5 transition-all ${surfaceBg}`}
+                                style={isCurrent ? { borderColor: accent } : undefined}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <img
+                                    src={sOffer.bundleItem.image}
+                                    alt={sMeta.label.ar}
+                                    loading="lazy"
+                                    className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center justify-between gap-1.5">
+                                      <span
+                                        className="rounded px-1.5 py-0.5 text-[10px] font-extrabold"
+                                        style={{ backgroundColor: accentPillBg, color: accentText }}
+                                      >
+                                        قسم {sMeta.label.ar}
+                                      </span>
+                                      <span
+                                        className={`text-[10px] font-bold tabular-nums ${
+                                          isLight ? 'text-emerald-800' : 'text-emerald-300'
+                                        }`}
+                                      >
+                                        وفّر {sOffer.savings} ج.م
+                                      </span>
+                                    </div>
+                                    <p className="mt-1 line-clamp-2 text-xs font-extrabold leading-snug">
+                                      {sOffer.headline.ar}
+                                    </p>
+                                    <div className="mt-1 flex flex-wrap items-baseline gap-2 text-[11px]">
+                                      <span className="font-black tabular-nums" style={{ color: accentText }}>
+                                        العرض: {sOffer.offerPrice} ج.م
+                                      </span>
+                                      <span className={`line-through tabular-nums opacity-65 ${mutedText}`}>
+                                        {sOffer.originalPrice} ج.م
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className={`flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 ${dividerLine}`}>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setActiveMenuTabId(`cat-${sKey}`);
+                                      switchAppTab('menu');
+                                    }}
+                                    className={`cursor-pointer text-[11px] font-bold underline underline-offset-4 ${mutedText} hover:opacity-100`}
+                                  >
+                                    المنيو يبدأ من {minPrice} ج.م
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAddItem(sOffer.bundleItem, sOffer.bundleItem.name.ar)}
+                                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-3 text-[11px] font-extrabold transition-transform hover:brightness-110 active:scale-95"
+                                    style={{ backgroundColor: accent, color: accentInk }}
+                                  >
+                                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>{sQty > 0 ? `ضيف تاني (${sQty})` : 'أضف العرض'}</span>
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    )}
+
                     {/* 3 Focused Upsells */}
                     {offer.upsells.length > 0 && (
                       <section>
                         <div className="mb-3">
-                          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold" style={{ color: accent }}>
+                          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold" style={{ color: accentText }}>
                             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>رفع متوسط الطلب بتركيز</span>
                           </div>
@@ -1569,7 +1879,7 @@ export function SmhCampaignLandingPage({
                                   />
                                   <div className="min-w-0">
                                     <p className="truncate text-xs font-extrabold">{up.name.ar}</p>
-                                    <p className="mt-0.5 text-xs font-bold tabular-nums" style={{ color: accent }}>
+                                    <p className="mt-0.5 text-xs font-bold tabular-nums" style={{ color: accentText }}>
                                       + {formatDemoPrice(up.price, 'ar')}
                                     </p>
                                   </div>
@@ -1621,15 +1931,15 @@ export function SmhCampaignLandingPage({
             </section>
           </div>
 
-          {/* STICKY DESKTOP SIDE CART PANEL */}
+          {/* STICKY DESKTOP SIDE CART PANEL (Header & WhatsApp CTA always pinned above the fold!) */}
           <aside className="hidden lg:col-span-4 lg:block">
             <div
               data-testid="desktop-side-cart"
-              className={`sticky top-16 max-h-[calc(100vh-4.75rem)] overflow-y-auto rounded-2xl border p-3.5 shadow-lg ${surfaceBg}`}
+              className={`sticky top-16 flex max-h-[calc(100vh-4.75rem)] flex-col overflow-hidden rounded-2xl border p-3.5 shadow-lg ${surfaceBg}`}
             >
-              <div className={`mb-3 flex items-center justify-between border-b pb-2.5 ${dividerLine}`}>
+              <div className={`mb-2.5 flex shrink-0 items-center justify-between border-b pb-2.5 ${dividerLine}`}>
                 <div className="flex items-center gap-2">
-                  <ShoppingBag className="h-4 w-4" style={{ color: accent }} aria-hidden="true" />
+                  <ShoppingBag className="h-4 w-4" style={{ color: accentText }} aria-hidden="true" />
                   <h2 className="text-sm font-black">سلة الطلب ({cartCount})</h2>
                 </div>
                 {cart.length > 0 && (
@@ -1644,7 +1954,43 @@ export function SmhCampaignLandingPage({
                 )}
               </div>
 
-              {renderCartInner(false)}
+              <div className="min-h-0 flex-1 overflow-y-auto pl-0.5">
+                {renderCartInner(false)}
+              </div>
+
+              {cart.length > 0 && (
+                <div className={`mt-2.5 shrink-0 space-y-2.5 border-t pt-2.5 ${dividerLine}`}>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className={`text-[11px] font-semibold ${mutedText}`}>
+                        الإجمالي ({cartCount} {cartCount === 1 ? 'صنف' : 'أصناف'}) · فرع{' '}
+                        {activeBranch.label.ar}
+                      </p>
+                      <p className="text-xl font-black tabular-nums leading-tight">
+                        {formatDemoPrice(cartTotal, 'ar')}
+                      </p>
+                    </div>
+                    <span
+                      className={`rounded-md px-2 py-1 text-[10px] font-bold ${
+                        isLight ? 'bg-black/5 text-[#5A6573]' : 'bg-white/10 text-white/75'
+                      }`}
+                    >
+                      {orderType === 'pickup' ? 'استلام فرع' : 'توصيل'}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-testid="desktop-review-order-btn"
+                    onClick={() => openMobileCheckout('whatsapp')}
+                    className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-black shadow-lg transition-transform hover:brightness-110 active:scale-[0.98]"
+                    style={{ backgroundColor: '#1FA855', color: '#03170B' }}
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>راجع رسالة واتساب</span>
+                  </button>
+                </div>
+              )}
             </div>
           </aside>
         </div>

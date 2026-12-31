@@ -83,6 +83,7 @@ export function CartDrawer({
   const isMinimal = layout === 'minimal-clean';
 
   const [step, setStep] = useState<'cart' | 'details' | 'review'>('cart');
+  const [isDraftPreview, setIsDraftPreview] = useState(false);
   const [promoInput, setPromoInput] = useState(appliedPromo || '');
   const [promoError, setPromoError] = useState<string>('');
   const [openNoteKey, setOpenNoteKey] = useState<string | null>(null);
@@ -92,6 +93,7 @@ export function CartDrawer({
 
   useEffect(() => {
     setStep('cart');
+    setIsDraftPreview(false);
     setErrors({});
     setPromoError('');
     setPromoInput(appliedPromo || '');
@@ -226,15 +228,39 @@ export function CartDrawer({
 
   const handleReviewOrder = () => {
     if (validateDetails()) {
+      setIsDraftPreview(false);
       setStep('review');
     }
   };
 
+  const handleSkipToPreview = () => {
+    setErrors({});
+    setIsDraftPreview(true);
+    setStep('review');
+  };
+
+  const previewForm: CheckoutForm = isDraftPreview
+    ? {
+        ...form,
+        name: form.name.trim() || 'اسم العميل (معاينة)',
+        phone: form.phone.trim() || '010XXXXXXXX',
+        address:
+          form.mode === 'delivery'
+            ? form.address.trim() || 'العنوان (يتأكد على واتساب)'
+            : form.address,
+      }
+    : form;
+
+  const isInstaPaySelected = /انستا|إنستا|instapay/i.test(
+    `${selectedPayment?.id || ''} ${selectedPayment?.label || ''}`
+  );
+
   const waMessage =
     step === 'review'
-      ? buildWhatsAppOrderMessage({ config, lines, totals, form, utm })
+      ? buildWhatsAppOrderMessage({ config, lines, totals, form: previewForm, utm })
       : '';
-  const waHref = step === 'review' ? buildWhatsAppUrl(business.whatsapp, waMessage) : '#';
+  const waHref =
+    step === 'review' && !isDraftPreview ? buildWhatsAppUrl(business.whatsapp, waMessage) : '#';
 
   const handleWhatsAppSend = () => {
     trackEvent('WhatsAppClick', {
@@ -1218,6 +1244,27 @@ export function CartDrawer({
                     );
                   })}
                 </div>
+                {isInstaPaySelected && (
+                  <div
+                    data-testid="cart-instapay-reassurance"
+                    className="mt-2.5 flex items-start gap-2 border px-3 py-2 text-[11.5px] leading-relaxed"
+                    style={{
+                      borderColor: 'color-mix(in srgb, var(--t-success) 40%, var(--t-line))',
+                      backgroundColor: 'color-mix(in srgb, var(--t-success) 9%, var(--t-surface))',
+                      color: 'var(--t-ink)',
+                      borderRadius: radiusInput,
+                    }}
+                  >
+                    <ShieldCheck
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      style={{ color: 'var(--t-success)' }}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <strong>اختياري تماماً:</strong> مفيش أي تحويل أو دفع جوه الصفحة. الكاش عند الاستلام هو الأساسي، ولو اخترت إنستاباي بيتم فقط بعد تأكيد المطعم معاك على واتساب.
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div>
@@ -1271,10 +1318,16 @@ export function CartDrawer({
                       ملخص الطلب قبل الإرسال
                     </p>
                     <p className="mt-0.5 text-sm font-bold" style={{ color: 'var(--t-ink)' }}>
-                      {form.name} ·{' '}
-                      <span dir="ltr" className="tabular-nums">
-                        {form.phone}
-                      </span>
+                      {isDraftPreview
+                        ? `${previewForm.name} · معاينة بدون بيانات`
+                        : (
+                          <>
+                            {form.name} ·{' '}
+                            <span dir="ltr" className="tabular-nums">
+                              {form.phone}
+                            </span>
+                          </>
+                        )}
                     </p>
                   </div>
                   <span
@@ -1311,17 +1364,24 @@ export function CartDrawer({
 
               {/* Honest Preview-Mode Notice (always visible above the fold) */}
               <div
+                data-testid="cart-review-notice"
                 className="flex items-start gap-2 border px-3 py-2 text-[11px] leading-relaxed"
                 style={{
-                  borderColor: 'var(--t-line)',
-                  backgroundColor: 'var(--t-surface)',
-                  color: 'var(--t-ink-muted)',
+                  borderColor: isDraftPreview
+                    ? 'color-mix(in srgb, var(--t-accent) 45%, var(--t-line))'
+                    : 'var(--t-line)',
+                  backgroundColor: isDraftPreview
+                    ? 'color-mix(in srgb, var(--t-accent) 10%, var(--t-surface))'
+                    : 'var(--t-surface)',
+                  color: isDraftPreview ? 'var(--t-ink)' : 'var(--t-ink-muted)',
                   borderRadius: radiusInput,
                 }}
               >
-                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: 'var(--t-secondary)' }} aria-hidden="true" />
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: isDraftPreview ? 'var(--t-accent)' : 'var(--t-secondary)' }} aria-hidden="true" />
                 <span>
-                  {business.badgeNote || 'وضع معاينة تجريبي'} — رقم الواتساب للعرض فقط؛ عند الإطلاق الفعلي تفتح الرسالة مباشرة على رقم مطعمك لتأكيد الطلب.
+                  {isDraftPreview
+                    ? 'مسودة تجريبية سريعة (بدون ملء البيانات) — ده شكل الرسالة اللي بتوصل على واتساب مطعمك. للإرسال الفعلي اضغط «إكمال البيانات».'
+                    : `${business.badgeNote || 'وضع معاينة تجريبي'} — رقم الواتساب للعرض فقط؛ عند الإطلاق الفعلي تفتح الرسالة مباشرة على رقم مطعمك لتأكيد الطلب.`}
                 </span>
               </div>
 
@@ -1423,61 +1483,100 @@ export function CartDrawer({
                     {totals.total} {currency}
                   </span>
                 </button>
-                <p className="text-center text-[11px]" style={{ color: 'var(--t-ink-muted)' }}>
-                  تأكيد سريع عبر واتساب · لا يوجد دفع إلكتروني داخل الصفحة
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]" style={{ color: 'var(--t-ink-muted)' }}>
+                  <span>تأكيد عبر واتساب · لا يوجد دفع داخل الصفحة</span>
+                  <button
+                    type="button"
+                    onClick={handleSkipToPreview}
+                    data-testid="cart-skip-to-wa-preview-btn"
+                    className="cursor-pointer font-bold underline underline-offset-4 transition-opacity hover:opacity-80"
+                    style={{ color: 'var(--t-accent)' }}
+                  >
+                    عاين رسالة واتساب فوراً ←
+                  </button>
+                </div>
               </div>
             )}
 
             {step === 'details' && (
-              <div className="flex gap-2.5">
+              <div className="space-y-2">
+                <div className="flex gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setStep('cart')}
+                    className="min-h-[50px] cursor-pointer border px-4 text-sm font-semibold"
+                    style={{
+                      borderColor: 'var(--t-line)',
+                      color: 'var(--t-ink)',
+                      borderRadius: 'var(--t-radius-button)',
+                    }}
+                  >
+                    {ui.editCart}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleReviewOrder}
+                    className="flex min-h-[50px] flex-1 cursor-pointer items-center justify-between px-5 text-base font-bold transition-opacity hover:opacity-90"
+                    style={{
+                      backgroundColor: 'var(--t-accent)',
+                      color: 'var(--t-accent-ink)',
+                      borderRadius: 'var(--t-radius-button)',
+                    }}
+                  >
+                    <span>{ui.reviewOrder}</span>
+                    <span className="tabular-nums">
+                      {totals.total} {currency}
+                    </span>
+                  </button>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setStep('cart')}
-                  className="min-h-[52px] cursor-pointer border px-4 text-sm font-semibold"
-                  style={{
-                    borderColor: 'var(--t-line)',
-                    color: 'var(--t-ink)',
-                    borderRadius: 'var(--t-radius-button)',
-                  }}
+                  onClick={handleSkipToPreview}
+                  data-testid="details-skip-to-wa-preview-btn"
+                  className="flex min-h-[34px] w-full cursor-pointer items-center justify-center text-xs font-bold underline underline-offset-4 transition-opacity hover:opacity-80"
+                  style={{ color: 'var(--t-ink-muted)' }}
                 >
-                  {ui.editCart}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleReviewOrder}
-                  className="flex min-h-[52px] flex-1 cursor-pointer items-center justify-between px-5 text-base font-bold transition-opacity hover:opacity-90"
-                  style={{
-                    backgroundColor: 'var(--t-accent)',
-                    color: 'var(--t-accent-ink)',
-                    borderRadius: 'var(--t-radius-button)',
-                  }}
-                >
-                  <span>{ui.reviewOrder}</span>
-                  <span className="tabular-nums">
-                    {totals.total} {currency}
-                  </span>
+                  تخطّي البيانات ومعاينة مسودة رسالة واتساب ←
                 </button>
               </div>
             )}
 
             {step === 'review' && (
               <div className="flex flex-col gap-2.5 sm:flex-row">
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={handleWhatsAppSend}
-                  className="flex min-h-[52px] flex-1 items-center justify-center gap-2 px-5 text-base font-bold transition-opacity hover:opacity-90"
-                  style={{
-                    backgroundColor: 'var(--t-whatsapp)',
-                    color: 'var(--t-whatsapp-ink)',
-                    borderRadius: 'var(--t-radius-button)',
-                  }}
-                >
-                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                  <span>{ui.sendWhatsApp}</span>
-                </a>
+                {isDraftPreview ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsDraftPreview(false);
+                      setStep('details');
+                    }}
+                    className="flex min-h-[52px] flex-1 cursor-pointer items-center justify-center gap-2 px-5 text-sm font-bold transition-opacity hover:opacity-90"
+                    style={{
+                      backgroundColor: 'var(--t-accent)',
+                      color: 'var(--t-accent-ink)',
+                      borderRadius: 'var(--t-radius-button)',
+                    }}
+                  >
+                    <MessageCircle className="h-4.5 w-4.5" aria-hidden="true" />
+                    <span>إكمال البيانات لإرسال فعلي</span>
+                  </button>
+                ) : (
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={handleWhatsAppSend}
+                    className="flex min-h-[52px] flex-1 items-center justify-center gap-2 px-5 text-base font-bold transition-opacity hover:opacity-90"
+                    style={{
+                      backgroundColor: 'var(--t-whatsapp)',
+                      color: 'var(--t-whatsapp-ink)',
+                      borderRadius: 'var(--t-radius-button)',
+                    }}
+                  >
+                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                    <span>{ui.sendWhatsApp}</span>
+                  </a>
+                )}
                 <button
                   type="button"
                   onClick={handleCopyOrder}

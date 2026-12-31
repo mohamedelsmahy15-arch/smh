@@ -27,7 +27,7 @@ export interface DemoMenuItem {
   tag?: Record<SmhLang, string>;
 }
 
-export const DEFAULT_HERO_SPECIALTY: HeroDemoCategoryKey = 'seafood';
+export const DEFAULT_HERO_SPECIALTY: HeroDemoCategoryKey = 'burger';
 export const DEMO_FREE_DELIVERY_THRESHOLD = 350;
 
 export interface DemoCategoryMeta {

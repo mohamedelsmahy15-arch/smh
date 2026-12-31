@@ -22,6 +22,7 @@ import {
   MessageSquareText,
   Minus,
   Moon,
+  Pencil,
   Pizza,
   Plus,
   Sandwich,
@@ -58,11 +59,13 @@ import {
   addItemToDemoCart,
   buildAgencyInquiryFromDemo,
   buildCampaignDemoOffer,
+  buildCampaignDemoOffersList,
   buildDemoWhatsAppOrderPreview,
   clearDemoCart,
   formatDemoPrice,
   getDemoCartCount,
   getDemoCartTotal,
+  getDemoDeliveryFeeRange,
   getDemoFreeDeliveryProgress,
   getHonestEndOfDayCountdown,
   removeDemoCartItem,
@@ -74,6 +77,7 @@ import { captureAndGetUtm, formatUtmLabel } from '../../../js/whatsapp.js';
 import { buildSmhWhatsAppUrl, type SmhLang } from '../../utils/smhSite';
 import {
   getLogoContainerStyle,
+  pickReadableAccentForSurface,
   pickReadableInk,
   type LogoPalette,
 } from '../../utils/smhLogoTheme';
@@ -86,7 +90,10 @@ interface SmhLivePhonePreviewProps {
   logoUrl?: string | null;
   logoPalette?: LogoPalette | null;
   onUploadLogoClick?: () => void;
+  onBrandNameChange?: (name: string) => void;
+  onPhoneThemeChange?: (theme: 'dark' | 'light') => void;
   onOpenFullPreview?: (mode: 'full' | 'campaign', appTab?: 'menu' | 'offers') => void;
+  onPageModeChange?: (mode: 'full' | 'campaign') => void;
 }
 
 type PhoneTab = 'menu' | 'cart' | 'message';
@@ -132,7 +139,10 @@ export function SmhLivePhonePreview({
   logoUrl,
   logoPalette,
   onUploadLogoClick,
+  onBrandNameChange,
+  onPhoneThemeChange,
   onOpenFullPreview,
+  onPageModeChange,
 }: SmhLivePhonePreviewProps) {
   const safeCategories =
     selectedCategories.length > 0
@@ -142,6 +152,10 @@ export function SmhLivePhonePreview({
   const primaryKey = safeCategories[0];
 
   const [phoneTheme, setPhoneTheme] = useState<'dark' | 'light'>('dark');
+  const [editingBrand, setEditingBrand] = useState(false);
+  const [brandDraft, setBrandDraft] = useState(brandName);
+  const [localBrandFallback, setLocalBrandFallback] = useState('');
+  const [activeOfferIdx, setActiveOfferIdx] = useState(0);
   const [activeMenuTabId, setActiveMenuTabId] = useState<string>('main');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<PhoneTab>('menu');
@@ -201,6 +215,10 @@ export function SmhLivePhonePreview({
   const [selectedBranchId, setSelectedBranchId] = useState<string>(DEMO_BRANCHES[0].id);
   const [isStoreOpen, setIsStoreOpen] = useState<boolean>(true);
   const [phonePageMode, setPhonePageMode] = useState<'full' | 'campaign'>('full');
+  const setSyncedPhonePageMode = (next: 'full' | 'campaign') => {
+    setPhonePageMode(next);
+    onPageModeChange?.(next);
+  };
   const [activeCampaignKey, setActiveCampaignKey] = useState<HeroDemoCategoryKey>(primaryKey);
   const [addressOrNote, setAddressOrNote] = useState('');
   const [messageTick, setMessageTick] = useState(0);
@@ -373,7 +391,8 @@ export function SmhLivePhonePreview({
     return getDemoCategoryMeta(primaryKey).defaultBrand[lang];
   }, [isMulti, primaryKey, lang]);
 
-  const displayBrand = brandName.trim() || defaultBrandForVenue;
+  const effectiveBrandInput = onBrandNameChange ? brandName : localBrandFallback || brandName;
+  const displayBrand = effectiveBrandInput.trim() || defaultBrandForVenue;
   const cartCount = getDemoCartCount(cart);
   const cartTotal = getDemoCartTotal(cart);
   const freeDelivery = getDemoFreeDeliveryProgress(cartTotal, DEMO_FREE_DELIVERY_THRESHOLD);
@@ -388,15 +407,65 @@ export function SmhLivePhonePreview({
     if (!safeCategories.includes(activeCampaignKey)) {
       setActiveCampaignKey(primaryKey);
     }
+    setActiveOfferIdx(0);
   }, [selectionKey, primaryKey, activeCampaignKey]);
+
+  const handleTogglePhoneTheme = () => {
+    const next = phoneTheme === 'dark' ? 'light' : 'dark';
+    setPhoneTheme(next);
+    onPhoneThemeChange?.(next);
+    showIslandToast(
+      next === 'light'
+        ? lang === 'ar'
+          ? '☀️ وضع فاتح'
+          : '☀️ Light mode'
+        : lang === 'ar'
+        ? '🌙 وضع داكن'
+        : '🌙 Dark mode'
+    );
+  };
+
+  const commitInlineBrand = () => {
+    const clean = brandDraft.trim().slice(0, 48);
+    setEditingBrand(false);
+    if (onBrandNameChange) {
+      onBrandNameChange(clean);
+    } else {
+      setLocalBrandFallback(clean);
+    }
+    if (clean) {
+      showIslandToast(lang === 'ar' ? `✓ ${clean}` : `✓ ${clean}`);
+    }
+  };
 
   const activeBranch =
     DEMO_BRANCHES.find((b) => b.id === selectedBranchId) || DEMO_BRANCHES[0];
 
-  const campaignOffer = useMemo(
-    () => buildCampaignDemoOffer(getDemoItemsForCategory(safeCampaignKey), safeCampaignKey, lang),
+  const deliveryRange = useMemo(() => getDemoDeliveryFeeRange(), []);
+
+  const campaignOffersList = useMemo(
+    () => buildCampaignDemoOffersList(getDemoItemsForCategory(safeCampaignKey), safeCampaignKey, lang),
     [safeCampaignKey, lang]
   );
+  const safeOfferIdx = activeOfferIdx < campaignOffersList.length ? activeOfferIdx : 0;
+  const campaignOffer = campaignOffersList[safeOfferIdx] || null;
+
+  const otherSectionOffers = useMemo(() => {
+    if (!isMulti) return [];
+    return safeCategories
+      .filter((k) => k !== safeCampaignKey)
+      .map((k) => {
+        const items = getDemoItemsForCategory(k);
+        const minPrice = items.length > 0 ? Math.min(...items.map((it) => it.price)) : 0;
+        return {
+          key: k,
+          meta: getDemoCategoryMeta(k),
+          minPrice,
+          offer: buildCampaignDemoOffer(items, k, lang),
+        };
+      })
+      .filter((entry) => entry.offer !== null);
+  }, [isMulti, selectionKey, safeCampaignKey, lang]);
 
   const countdown = useMemo(
     () => getHonestEndOfDayCountdown(new Date(), lang),
@@ -491,6 +560,12 @@ export function SmhLivePhonePreview({
   const mutedText = isLight ? 'text-[#5A6573]' : 'text-[#D3D3D3]/80';
   const dividerLine = isLight ? 'border-[#E5DCCB]' : 'border-[#D3D3D3]/14';
   const accentColor = logoPalette?.accent || (isLight ? meta.accentLight : meta.accentDark);
+  const accentTextColor = pickReadableAccentForSurface(
+    accentColor,
+    isLight ? '#fbf8f1' : '#081c40',
+    4.5
+  );
+  const accentBadgeBg = isLight ? `${accentTextColor}16` : `${accentColor}24`;
   const accentInkColor = logoPalette?.accent ? pickReadableInk(logoPalette.accent) : '#020D1E';
   const logoFrame = getLogoContainerStyle(logoPalette?.logoSurface);
 
@@ -532,7 +607,7 @@ export function SmhLivePhonePreview({
 
   return (
     <div
-      className="relative mx-auto w-full max-w-[336px] select-none sm:max-w-[350px] md:max-w-[336px] lg:max-w-[338px] xl:max-w-[366px]"
+      className="relative mx-auto w-full max-w-[354px] select-none sm:max-w-[358px] md:max-w-[346px] lg:max-w-[338px] xl:max-w-[366px]"
       data-testid="live-phone-preview"
       data-phone-theme={phoneTheme}
     >
@@ -558,7 +633,7 @@ export function SmhLivePhonePreview({
       <div className="rounded-[3.1rem] border-[2px] border-[#8A94A6]/55 bg-gradient-to-b from-[#2B3240] via-[#121722] to-[#1E2430] p-[9px] shadow-[0_38px_90px_-18px_rgba(2,13,30,0.9),0_0_0_1px_rgba(255,255,255,0.12)_inset]">
         <div className="overflow-hidden rounded-[2.55rem] bg-black p-[4px]">
           <div
-            className={`relative flex h-[564px] flex-col overflow-hidden rounded-[2.3rem] transition-colors duration-300 sm:h-[590px] lg:h-[584px] xl:h-[628px] ${shellBg}`}
+            className={`relative flex h-[584px] flex-col overflow-hidden rounded-[2.3rem] transition-colors duration-150 sm:h-[600px] lg:h-[584px] xl:h-[628px] ${shellBg}`}
           >
             {/* Authentic iOS Status Bar with LIVE device clock + Dynamic Island */}
             <div
@@ -618,7 +693,7 @@ export function SmhLivePhonePreview({
             {activeTab === 'menu' && (
               <>
                 {/* Vivid Specialty Hero Banner inside iPhone */}
-                <div className="relative h-[116px] shrink-0 overflow-hidden bg-[#020D1E]">
+                <div className="relative h-[118px] shrink-0 overflow-hidden bg-[#020D1E] sm:h-[130px]">
                   <img
                     key={meta.heroImage}
                     src={meta.heroImage}
@@ -628,15 +703,16 @@ export function SmhLivePhonePreview({
                     fetchPriority="high"
                     className="smh-fade-in h-full w-full object-cover object-center"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020D1E] via-[#020D1E]/55 to-[#020D1E]/28" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020D1E] via-[#020D1E]/48 to-[#020D1E]/22" />
 
-                  <div className="absolute inset-x-3 top-2 flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#020D1E]/78 px-2 py-0.5 text-[9px] font-bold text-[#FCD978] backdrop-blur-sm">
+                  <div className="absolute inset-x-3 top-2.5 flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#020D1E]/80 px-2.5 py-0.5 text-[9.5px] font-bold text-[#FCD978] backdrop-blur-sm">
                       {lang === 'ar' ? `منيو تجريبي · ${venueLabel}` : `Demo · ${venueLabel}`}
                     </span>
                     <button
                       type="button"
-                      onClick={() => setPhoneTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+                      onClick={handleTogglePhoneTheme}
+                      data-testid="phone-theme-toggle"
                       aria-label={
                         lang === 'ar'
                           ? isLight
@@ -647,17 +723,21 @@ export function SmhLivePhonePreview({
                           : 'Switch phone menu to light mode'
                       }
                       aria-pressed={isLight}
-                      className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full border border-white/25 bg-[#020D1E]/75 px-2 text-[9px] font-bold text-[#FCD978] backdrop-blur-sm transition-colors hover:bg-[#081C40]"
+                      className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[10px] font-extrabold shadow-md backdrop-blur-sm transition-colors ${
+                        isLight
+                          ? 'border-[#020D1E]/30 bg-white/95 text-[#020D1E] hover:bg-white'
+                          : 'border-[#FCD978]/60 bg-[#020D1E]/88 text-[#FCD978] hover:bg-[#DBA434] hover:text-[#020D1E]'
+                      }`}
                     >
                       {isLight ? (
                         <>
-                          <Moon className="h-2.5 w-2.5" aria-hidden="true" />
+                          <Moon className="h-3 w-3" aria-hidden="true" />
                           <span>{lang === 'ar' ? 'داكن' : 'Dark'}</span>
                         </>
                       ) : (
                         <>
-                          <Sun className="h-2.5 w-2.5" aria-hidden="true" />
-                          <span>{lang === 'ar' ? 'فاتح' : 'Light'}</span>
+                          <Sun className="h-3 w-3" aria-hidden="true" />
+                          <span>{lang === 'ar' ? 'جرّب فاتح' : 'Try Light'}</span>
                         </>
                       )}
                     </button>
@@ -687,14 +767,72 @@ export function SmhLivePhonePreview({
                       </button>
 
                       <div className="min-w-0 flex-1 pb-0.5 text-white">
-                        <h3
-                          className={`truncate text-[14.5px] font-extrabold leading-tight transition-colors duration-300 [text-shadow:0_2px_8px_rgba(2,13,30,0.9)] ${
-                            identityPulse ? 'text-[#FCD978]' : 'text-white'
-                          }`}
-                          data-testid="phone-brand-heading"
-                        >
-                          {displayBrand}
-                        </h3>
+                        {editingBrand ? (
+                          <div className="flex items-center gap-1">
+                            <input
+                              type="text"
+                              autoFocus
+                              maxLength={48}
+                              value={brandDraft}
+                              onChange={(e) => {
+                                setBrandDraft(e.target.value);
+                                if (onBrandNameChange) {
+                                  onBrandNameChange(e.target.value);
+                                } else {
+                                  setLocalBrandFallback(e.target.value);
+                                }
+                              }}
+                              onBlur={commitInlineBrand}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  commitInlineBrand();
+                                } else if (e.key === 'Escape') {
+                                  setBrandDraft(effectiveBrandInput);
+                                  setEditingBrand(false);
+                                }
+                              }}
+                              data-testid="phone-inline-brand-input"
+                              aria-label={lang === 'ar' ? 'عدّل اسم مطعمك داخل الآيفون' : 'Edit brand name'}
+                              className="h-7 w-full min-w-0 rounded-md border border-[#FCD978] bg-[#020D1E]/95 px-2 text-[12px] font-extrabold text-white placeholder-white/50 focus:outline-none"
+                              placeholder={defaultBrandForVenue}
+                            />
+                            <button
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                commitInlineBrand();
+                              }}
+                              aria-label={lang === 'ar' ? 'حفظ' : 'Save'}
+                              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-emerald-500 text-[#020D1E]"
+                            >
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setBrandDraft(effectiveBrandInput);
+                              setEditingBrand(true);
+                            }}
+                            title={lang === 'ar' ? 'اضغط لتعديل اسم مطعمك فوراً' : 'Tap to edit your brand name'}
+                            data-testid="phone-brand-heading"
+                            className="group flex max-w-full cursor-pointer items-center gap-1 text-start"
+                          >
+                            <h3
+                              className={`truncate text-[14.5px] font-extrabold leading-tight transition-colors duration-300 [text-shadow:0_2px_8px_rgba(2,13,30,0.9)] group-hover:text-[#FCD978] ${
+                                identityPulse ? 'text-[#FCD978]' : 'text-white'
+                              }`}
+                            >
+                              {displayBrand}
+                            </h3>
+                            <Pencil
+                              className="h-3 w-3 shrink-0 text-[#FCD978]/85 transition-transform group-hover:scale-110"
+                              aria-hidden="true"
+                            />
+                          </button>
+                        )}
                         <p className="mt-0.5 truncate text-[10px] text-[#E6EBF0]/90">
                           {isMulti ? specialtyLabels.join(' · ') : meta.tagline[lang]}
                         </p>
@@ -765,7 +903,11 @@ export function SmhLivePhonePreview({
                     </div>
 
                     <label className="relative inline-flex min-w-0 items-center gap-1 rounded-lg border border-current/15 px-1.5 py-0.5 text-[9.5px] font-bold">
-                      <MapPin className="h-2.5 w-2.5 shrink-0 text-[#DBA434]" aria-hidden="true" />
+                      <MapPin
+                        className="h-2.5 w-2.5 shrink-0"
+                        style={{ color: accentTextColor }}
+                        aria-hidden="true"
+                      />
                       <select
                         value={selectedBranchId}
                         onChange={(e) => {
@@ -790,7 +932,7 @@ export function SmhLivePhonePreview({
                           <option
                             key={branch.id}
                             value={branch.id}
-                            className="bg-[#081C40] text-white"
+                            className={isLight ? 'bg-white text-[#17202B]' : 'bg-[#081C40] text-white'}
                           >
                             {branch.label[lang]}
                           </option>
@@ -872,6 +1014,35 @@ export function SmhLivePhonePreview({
                     </div>
                   )}
 
+                  {/* Compact Honest Delivery Fee Range & Free Delivery Threshold (Calm Hairline Strip) */}
+                  <div
+                    data-testid="phone-delivery-fee-line"
+                    className={`mt-1.5 flex items-center justify-between gap-1 border-t border-dashed pt-1 text-[8.75px] font-bold ${
+                      isLight
+                        ? 'border-[#DFD5C3] text-[#475569]'
+                        : 'border-white/12 text-[#CBD5E1]'
+                    }`}
+                  >
+                    <span className="truncate tabular-nums">
+                      {orderType === 'pickup'
+                        ? lang === 'ar'
+                          ? `استلام مجاني · ${activeBranch.pickupMin} د`
+                          : `Free pickup · ${activeBranch.pickupMin}m`
+                        : lang === 'ar'
+                        ? `توصيل ${deliveryRange.min}–${deliveryRange.max} ج (${activeBranch.label.ar}: ${activeBranch.deliveryFee} ج)`
+                        : `Delivery ${deliveryRange.min}–${deliveryRange.max} EGP`}
+                    </span>
+                    <span
+                      className={`shrink-0 tabular-nums ${
+                        isLight ? 'text-emerald-800' : 'text-emerald-300'
+                      }`}
+                    >
+                      {lang === 'ar'
+                        ? `مجاني فوق ${DEMO_FREE_DELIVERY_THRESHOLD} ج`
+                        : `Free ${DEMO_FREE_DELIVERY_THRESHOLD}+`}
+                    </span>
+                  </div>
+
                   {/* Full Site vs Single-Offer Campaign Page Mode Switcher */}
                   <div
                     className={`mt-1.5 grid grid-cols-2 gap-1 rounded-lg p-0.5 ${
@@ -884,7 +1055,7 @@ export function SmhLivePhonePreview({
                       type="button"
                       role="tab"
                       aria-selected={phonePageMode === 'full'}
-                      onClick={() => setPhonePageMode('full')}
+                      onClick={() => setSyncedPhonePageMode('full')}
                       data-testid="phone-mode-full"
                       className={`inline-flex min-h-[24px] cursor-pointer items-center justify-center gap-1 rounded-md text-[9.5px] font-extrabold transition-colors ${
                         phonePageMode === 'full'
@@ -901,7 +1072,7 @@ export function SmhLivePhonePreview({
                       type="button"
                       role="tab"
                       aria-selected={phonePageMode === 'campaign'}
-                      onClick={() => setPhonePageMode('campaign')}
+                      onClick={() => setSyncedPhonePageMode('campaign')}
                       data-testid="phone-mode-campaign"
                       className={`inline-flex min-h-[24px] cursor-pointer items-center justify-center gap-1 rounded-md text-[9.5px] font-extrabold transition-colors ${
                         phonePageMode === 'campaign'
@@ -952,8 +1123,9 @@ export function SmhLivePhonePreview({
                       aria-selected={false}
                       onClick={() => setActiveTab('cart')}
                       className={`min-h-[29px] cursor-pointer rounded-lg text-[10.5px] font-bold tabular-nums transition-colors ${
-                        cartPulse ? 'smh-pop text-[#FCD978]' : mutedText
+                        cartPulse ? 'smh-pop' : mutedText
                       }`}
+                      style={cartPulse ? { color: accentTextColor } : undefined}
                     >
                       {lang === 'ar' ? `٢. السلة (${cartCount})` : `2. Cart (${cartCount})`}
                     </button>
@@ -1017,7 +1189,7 @@ export function SmhLivePhonePreview({
                   {isSearching ? (
                     <p
                       className="mt-1.5 text-[10px] font-bold"
-                      style={{ color: accentColor }}
+                      style={{ color: accentTextColor }}
                       data-testid="phone-search-count"
                     >
                       {lang === 'ar'
@@ -1070,8 +1242,8 @@ export function SmhLivePhonePreview({
                                 selected && !isLight && logoPalette?.accent
                                   ? {
                                       borderColor: accentColor,
-                                      backgroundColor: `${accentColor}44`,
-                                      color: '#ffffff',
+                                      backgroundColor: accentColor,
+                                      color: accentInkColor,
                                     }
                                   : undefined
                               }
@@ -1108,6 +1280,7 @@ export function SmhLivePhonePreview({
                               type="button"
                               onClick={() => {
                                 setActiveCampaignKey(catKey);
+                                setActiveOfferIdx(0);
                                 showIslandToast(
                                   lang === 'ar'
                                     ? `عرض ${catMeta.label.ar}`
@@ -1124,6 +1297,40 @@ export function SmhLivePhonePreview({
                               }`}
                             >
                               {lang === 'ar' ? `عرض ${catMeta.label.ar}` : `${catMeta.label.en} Offer`}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Single-specialty swappable offer variants (Duo / Solo / Feast / Value) */}
+                    {campaignOffersList.length > 1 && (
+                      <div
+                        className="smh-no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
+                        data-testid="phone-offer-variant-tabs"
+                      >
+                        {campaignOffersList.map((variant, idx) => {
+                          const isSelected = idx === safeOfferIdx;
+                          return (
+                            <button
+                              key={variant.id}
+                              type="button"
+                              onClick={() => {
+                                setActiveOfferIdx(idx);
+                                showIslandToast(variant.shortLabel[lang]);
+                              }}
+                              aria-pressed={isSelected}
+                              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-lg border px-2 py-0.5 text-[9.5px] font-extrabold transition-all active:scale-95 ${
+                                isSelected
+                                  ? isLight
+                                    ? 'border-[#020D1E] bg-[#020D1E] text-[#FCD978]'
+                                    : 'border-[#FCD978] bg-[#FCD978]/18 text-[#FCD978]'
+                                  : isLight
+                                  ? 'border-[#D7CCB8] bg-white text-[#4A5563]'
+                                  : 'border-white/15 bg-white/[0.04] text-[#D3D3D3]'
+                              }`}
+                            >
+                              {variant.shortLabel[lang]}
                             </button>
                           );
                         })}
@@ -1169,7 +1376,7 @@ export function SmhLivePhonePreview({
                           <div className="flex items-baseline gap-1.5">
                             <span
                               className="text-[19px] font-extrabold leading-none tabular-nums"
-                              style={{ color: accentColor }}
+                              style={{ color: accentTextColor }}
                             >
                               {formatDemoPrice(campaignOffer.offerPrice, lang)}
                             </span>
@@ -1179,7 +1386,7 @@ export function SmhLivePhonePreview({
                           </div>
                           <span
                             className={`rounded px-1.5 py-0.5 text-[8px] font-bold ${
-                              isLight ? 'bg-black/5 text-[#5A6573]' : 'bg-white/10 text-[#D3D3D3]'
+                              isLight ? 'bg-black/5 text-[#4A5563]' : 'bg-white/10 text-[#D3D3D3]'
                             }`}
                           >
                             {lang === 'ar' ? 'أسعار تجريبية' : 'Demo prices'}
@@ -1189,12 +1396,16 @@ export function SmhLivePhonePreview({
                         <div
                           className={`mt-1.5 flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[9.5px] font-bold ${
                             isLight
-                              ? 'border-[#D7CCB8] bg-[#FBF8F1] text-[#334155]'
+                              ? 'border-[#D7CCB8] bg-[#FBF8F1] text-[#1E293B]'
                               : 'border-white/10 bg-[#020D1E]/85 text-[#E6EBF0]'
                           }`}
                           data-testid="campaign-honest-countdown"
                         >
-                          <Clock className="h-3 w-3 shrink-0 text-[#DBA434]" aria-hidden="true" />
+                          <Clock
+                            className="h-3 w-3 shrink-0"
+                            style={{ color: accentTextColor }}
+                            aria-hidden="true"
+                          />
                           <span className="tabular-nums">{countdown.label}</span>
                         </div>
 
@@ -1220,7 +1431,7 @@ export function SmhLivePhonePreview({
 
                     {/* What's Inside the Offer (with real dish thumbnails!) */}
                     <div className={`rounded-xl border p-2.5 ${cardBg}`}>
-                      <p className="text-[10px] font-extrabold" style={{ color: accentColor }}>
+                      <p className="text-[10px] font-extrabold" style={{ color: accentTextColor }}>
                         {lang === 'ar' ? 'اللي جوه العرض' : 'What is inside'}
                       </p>
                       <ul className="mt-1.5 space-y-1.5 text-[10px]">
@@ -1230,7 +1441,9 @@ export function SmhLivePhonePreview({
                               <img
                                 src={row.image}
                                 alt={row.label[lang]}
-                                className="h-7 w-7 shrink-0 rounded-md border border-white/10 object-cover"
+                                className={`h-7 w-7 shrink-0 rounded-md border object-cover ${
+                                  isLight ? 'border-[#E4DAC7]' : 'border-white/10'
+                                }`}
                               />
                               <span className="truncate font-semibold">{row.label[lang]}</span>
                             </div>
@@ -1245,7 +1458,7 @@ export function SmhLivePhonePreview({
                     {/* Max 3 Quick Add-ons */}
                     {campaignOffer.upsells.length > 0 && (
                       <div className={`rounded-xl border p-2.5 ${cardBg}`}>
-                        <p className="text-[10px] font-extrabold" style={{ color: accentColor }}>
+                        <p className="text-[10px] font-extrabold" style={{ color: accentTextColor }}>
                           {lang === 'ar'
                             ? 'ناس بتطلب معاها (3 أصناف بس)'
                             : 'Often added (3 quick picks)'}
@@ -1265,7 +1478,7 @@ export function SmhLivePhonePreview({
                                 <span className="truncate font-bold">{up.name[lang]}</span>
                               </div>
                               <div className="flex shrink-0 items-center gap-1.5">
-                                <span className="font-extrabold tabular-nums" style={{ color: accentColor }}>
+                                <span className="font-extrabold tabular-nums" style={{ color: accentTextColor }}>
                                   {formatDemoPrice(up.price, lang)}
                                 </span>
                                 <button
@@ -1283,9 +1496,58 @@ export function SmhLivePhonePreview({
                       </div>
                     )}
 
+                    {/* Multi-Specialty Other Offers & Menu Starting Prices */}
+                    {isMulti && otherSectionOffers.length > 0 && (
+                      <div className={`rounded-xl border p-2.5 ${cardBg}`} data-testid="phone-other-offers-list">
+                        <p className="text-[10px] font-extrabold" style={{ color: accentTextColor }}>
+                          {lang === 'ar' ? 'عروض أقسامك التانية' : 'Other section offers'}
+                        </p>
+                        <div className="mt-1.5 space-y-1.5">
+                          {otherSectionOffers.map(({ key: sKey, meta: sMeta, minPrice, offer: sOffer }) => {
+                            if (!sOffer) return null;
+                            return (
+                              <button
+                                key={sKey}
+                                type="button"
+                                onClick={() => setActiveCampaignKey(sKey)}
+                                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-2 py-1.5 text-start transition-colors hover:border-[#DBA434] ${dividerLine}`}
+                              >
+                                <div className="flex min-w-0 items-center gap-2">
+                                  <img
+                                    src={sOffer.bundleItem.image}
+                                    alt={sMeta.label[lang]}
+                                    className="h-7 w-7 shrink-0 rounded-md object-cover"
+                                  />
+                                  <div className="min-w-0">
+                                    <p className="truncate text-[10px] font-extrabold">
+                                      {lang === 'ar' ? `عرض ${sMeta.label.ar}` : `${sMeta.label.en} offer`}
+                                    </p>
+                                    <p className={`truncate text-[8.5px] font-semibold ${mutedText}`}>
+                                      {lang === 'ar'
+                                        ? `المنيو من ${minPrice} ج`
+                                        : `Menu from ${minPrice} EGP`}
+                                    </p>
+                                  </div>
+                                </div>
+                                <span
+                                  className="shrink-0 text-[10px] font-extrabold tabular-nums"
+                                  style={{ color: accentTextColor }}
+                                >
+                                  {formatDemoPrice(sOffer.offerPrice, lang)}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Source code transparency */}
                     <div className={`rounded-lg border border-dashed px-2.5 py-1.5 text-[9px] leading-relaxed ${dividerLine} ${mutedText}`}>
-                      <span className="inline-flex items-center gap-1 font-bold text-[#DBA434]">
+                      <span
+                        className="inline-flex items-center gap-1 font-bold"
+                        style={{ color: accentTextColor }}
+                      >
                         <Tag className="h-2.5 w-2.5" aria-hidden="true" />
                         <span>
                           {lang === 'ar'
@@ -1317,7 +1579,7 @@ export function SmhLivePhonePreview({
                       )}
                       <button
                         type="button"
-                        onClick={() => setPhonePageMode('full')}
+                        onClick={() => setSyncedPhonePageMode('full')}
                         className={`w-full cursor-pointer rounded-lg border py-1.5 text-[10px] font-bold transition-colors hover:border-[#DBA434] ${dividerLine} ${mutedText}`}
                       >
                         {lang === 'ar' ? 'شوف المنيو كامل' : 'Browse full menu'}
@@ -1392,8 +1654,8 @@ export function SmhLivePhonePreview({
                                   <span
                                     className="shrink-0 rounded px-1.5 py-0.5 text-[8.5px] font-bold"
                                     style={{
-                                      backgroundColor: `${accentColor}24`,
-                                      color: accentColor,
+                                      backgroundColor: accentBadgeBg,
+                                      color: accentTextColor,
                                     }}
                                   >
                                     {item.tag[lang]}
@@ -1410,7 +1672,7 @@ export function SmhLivePhonePreview({
                             <div className="mt-1 flex items-center justify-between gap-2">
                               <span
                                 className="text-[11.5px] font-extrabold tabular-nums"
-                                style={{ color: isSoldOut ? undefined : accentColor }}
+                                style={{ color: isSoldOut ? undefined : accentTextColor }}
                               >
                                 {formatDemoPrice(item.price, lang)}
                               </span>
@@ -1564,7 +1826,7 @@ export function SmhLivePhonePreview({
                               </p>
                               <p className={`text-[10px] tabular-nums ${mutedText}`}>
                                 {formatDemoPrice(entry.item.price, lang)} × {entry.quantity} ={' '}
-                                <strong style={{ color: accentColor }}>
+                                <strong style={{ color: accentTextColor }}>
                                   {formatDemoPrice(entry.item.price * entry.quantity, lang)}
                                 </strong>
                               </p>
@@ -1685,7 +1947,7 @@ export function SmhLivePhonePreview({
                           <div className="mb-2 flex items-center justify-between gap-2">
                             <p
                               className="text-[10.5px] font-extrabold"
-                              style={{ color: accentColor }}
+                              style={{ color: accentTextColor }}
                             >
                               {freeDelivery.unlocked
                                 ? lang === 'ar'
@@ -1720,7 +1982,7 @@ export function SmhLivePhonePreview({
                                   </p>
                                   <p
                                     className="text-[10px] font-extrabold tabular-nums"
-                                    style={{ color: accentColor }}
+                                    style={{ color: accentTextColor }}
                                   >
                                     {formatDemoPrice(suggested.price, lang)}
                                   </p>
@@ -1760,7 +2022,7 @@ export function SmhLivePhonePreview({
                       {/* Frictionless Optional Quick Details */}
                       <div className={`rounded-xl border p-2.5 ${cardBg}`}>
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-[11px] font-extrabold" style={{ color: accentColor }}>
+                          <p className="text-[11px] font-extrabold" style={{ color: accentTextColor }}>
                             {lang === 'ar'
                               ? 'بيانات سريعة (كلها اختيارية)'
                               : 'Quick details (all optional)'}
@@ -1980,7 +2242,7 @@ export function SmhLivePhonePreview({
                     <p
                       className={`text-sm font-extrabold tabular-nums ${cartPulse ? 'smh-pop' : ''}`}
                       data-testid="phone-total-amount"
-                      style={{ color: accentColor }}
+                      style={{ color: accentTextColor }}
                     >
                       {formatDemoPrice(cartTotal, lang)}
                     </p>
@@ -1997,13 +2259,16 @@ export function SmhLivePhonePreview({
                   >
                     {activeTab === 'menu' ? (
                       <>
-                        <ShoppingBag className="h-3.5 w-3.5 text-[#FCD978]" aria-hidden="true" />
+                        <ShoppingBag
+                          className={`h-3.5 w-3.5 ${logoPalette?.accent ? '' : 'text-[#FCD978]'}`}
+                          aria-hidden="true"
+                        />
                         <span>{lang === 'ar' ? 'كمّل الطلب' : 'Continue'}</span>
                       </>
                     ) : (
                       <>
                         <MessageSquareText
-                          className="h-3.5 w-3.5 text-[#FCD978]"
+                          className={`h-3.5 w-3.5 ${logoPalette?.accent ? '' : 'text-[#FCD978]'}`}
                           aria-hidden="true"
                         />
                         <span>{lang === 'ar' ? 'جهّز رسالة واتساب' : 'Send Preview'}</span>

@@ -229,25 +229,25 @@
         ]
       },
       "velvet-roma": {
-        "label": "روما ليلي · نبيتي",
+        "label": "نابولي ليلي · فرن فحم",
         "layout": "editorial",
         "mode": "dark",
         "colors": {
-          "bg": "#0f080a",
-          "surface": "#1b0f13",
-          "surfaceElevated": "#29171d",
-          "line": "rgba(246, 232, 232, 0.14)",
-          "ink": "#f7efef",
-          "inkMuted": "#bda6aa",
-          "accent": "#d94854",
-          "accentHover": "#e9606c",
-          "accentInk": "#fff6f7",
-          "secondary": "#e0b875",
+          "bg": "#120b07",
+          "surface": "#1d120c",
+          "surfaceElevated": "#2a1a11",
+          "line": "rgba(250, 232, 214, 0.14)",
+          "ink": "#f8efe6",
+          "inkMuted": "#c4ae99",
+          "accent": "#e0632a",
+          "accentHover": "#f07c45",
+          "accentInk": "#140702",
+          "secondary": "#e4be73",
           "danger": "#f26b6b",
           "success": "#4ab772",
           "whatsapp": "#1fa855",
           "whatsappInk": "#04180c",
-          "heroVeil": "rgba(15, 8, 10, 0.92)"
+          "heroVeil": "rgba(18, 11, 7, 0.91)"
         },
         "fonts": {
           "display": "'Cairo', system-ui, sans-serif",

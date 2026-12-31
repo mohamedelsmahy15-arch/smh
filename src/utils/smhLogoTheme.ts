@@ -147,6 +147,47 @@ export function pickReadableInk(bgHex: string): string {
   return cLight >= cDark ? lightInk : darkInk;
 }
 
+/**
+ * Adjusts ONLY lightness of a brand accent (keeping hue & richness) until it achieves
+ * at least `minContrast` against `surfaceHex` — prevents bright yellow/gold/cyan logos
+ * from becoming unreadable text on white or cream light-mode cards.
+ */
+export function pickReadableAccentForSurface(
+  accentHex: string,
+  surfaceHex: string,
+  minContrast = 4.5
+): string {
+  const rgb = hexToRgb(accentHex);
+  const surfRgb = hexToRgb(surfaceHex);
+  if (!rgb || !surfRgb) return accentHex;
+  if (contrastRatio(accentHex, surfaceHex) >= minContrast) return accentHex;
+
+  const hsl = rgbToHsl(rgb);
+  const isLightSurface = relativeLuminance(surfRgb) > 0.45;
+  const step = isLightSurface ? -0.04 : 0.04;
+  let candidateL = hsl.l;
+  let bestHex = accentHex;
+  let bestRatio = contrastRatio(accentHex, surfaceHex);
+
+  for (let i = 0; i < 20; i++) {
+    candidateL = clamp(candidateL + step, 0.14, 0.92);
+    const candidateHex = hslToHex({
+      h: hsl.h,
+      s: clamp(hsl.s, isLightSurface ? 0.45 : 0.38, 0.95),
+      l: candidateL,
+    });
+    const ratio = contrastRatio(candidateHex, surfaceHex);
+    if (ratio > bestRatio) {
+      bestRatio = ratio;
+      bestHex = candidateHex;
+    }
+    if (ratio >= minContrast) {
+      return candidateHex;
+    }
+  }
+  return bestHex;
+}
+
 export function getHueDistance(a: number, b: number): number {
   const diff = Math.abs((((a % 360) + 360) % 360) - (((b % 360) + 360) % 360));
   return Math.min(diff, 360 - diff);
@@ -440,7 +481,7 @@ export function detectLogoForegroundTone(
   height: number
 ): LogoForegroundTone {
   let opaqueCount = 0;
-  let lightNeutral = 0;
+  let lightInk = 0;
   let darkNeutral = 0;
   let vividOrMid = 0;
 
@@ -457,8 +498,8 @@ export function detectLogoForegroundTone(
     const hsl = rgbToHsl({ r, g, b });
     opaqueCount++;
 
-    if (lum >= 0.72 && (spread < 38 || hsl.s < 0.25)) {
-      lightNeutral++;
+    if (lum >= 0.72) {
+      lightInk++;
     } else if (lum <= 0.19 && (spread < 36 || hsl.s < 0.28)) {
       darkNeutral++;
     } else {
@@ -467,7 +508,7 @@ export function detectLogoForegroundTone(
   }
 
   if (opaqueCount === 0) return 'vivid';
-  if (lightNeutral / opaqueCount >= 0.62 && vividOrMid / opaqueCount < 0.28) {
+  if (lightInk / opaqueCount >= 0.30) {
     return 'light';
   }
   if (darkNeutral / opaqueCount >= 0.62 && vividOrMid / opaqueCount < 0.28) {

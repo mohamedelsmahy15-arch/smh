@@ -83,13 +83,22 @@ export const DEMO_BRANCHES: Array<{
   label: Record<SmhLang, string>;
   etaMin: number;
   pickupMin: number;
+  deliveryFee: number;
 }> = [
-  { id: 'smouha', label: { ar: 'سموحة', en: 'Smouha' }, etaMin: 40, pickupMin: 20 },
-  { id: 'kafr-abdou', label: { ar: 'كفر عبده', en: 'Kafr Abdou' }, etaMin: 35, pickupMin: 20 },
-  { id: 'raml', label: { ar: 'محطة الرمل', en: 'Raml Station' }, etaMin: 30, pickupMin: 15 },
-  { id: 'louran', label: { ar: 'لوران', en: 'Louran' }, etaMin: 45, pickupMin: 20 },
-  { id: 'miami', label: { ar: 'ميامي', en: 'Miami' }, etaMin: 50, pickupMin: 25 },
+  { id: 'smouha', label: { ar: 'سموحة', en: 'Smouha' }, etaMin: 40, pickupMin: 20, deliveryFee: 25 },
+  { id: 'kafr-abdou', label: { ar: 'كفر عبده', en: 'Kafr Abdou' }, etaMin: 35, pickupMin: 20, deliveryFee: 25 },
+  { id: 'raml', label: { ar: 'محطة الرمل', en: 'Raml Station' }, etaMin: 30, pickupMin: 15, deliveryFee: 20 },
+  { id: 'louran', label: { ar: 'لوران', en: 'Louran' }, etaMin: 45, pickupMin: 20, deliveryFee: 30 },
+  { id: 'miami', label: { ar: 'ميامي', en: 'Miami' }, etaMin: 50, pickupMin: 25, deliveryFee: 35 },
 ];
+
+export function getDemoDeliveryFeeRange(): { min: number; max: number } {
+  const fees = DEMO_BRANCHES.map((b) => b.deliveryFee);
+  return {
+    min: Math.min(...fees),
+    max: Math.max(...fees),
+  };
+}
 
 export interface HonestCountdown {
   hours: number;
@@ -130,6 +139,7 @@ export function getHonestEndOfDayCountdown(
 
 export interface CampaignDemoOffer {
   id: string;
+  shortLabel: Record<SmhLang, string>;
   headline: Record<SmhLang, string>;
   bundleItem: DemoMenuItem;
   originalPrice: number;
@@ -144,45 +154,51 @@ export interface CampaignDemoOffer {
   sourceCode: string;
 }
 
-/**
- * Builds an illustrative single-offer campaign bundle directly from real demo menu items
- * so the campaign page never invents disconnected prices or fake dishes.
- */
-export function buildCampaignDemoOffer(
-  categoryItems: DemoMenuItem[],
-  specialtyKey: string,
-  lang: SmhLang
-): CampaignDemoOffer | null {
-  const mains = categoryItems.filter((i) => i.subTab === 'main');
-  const sides = categoryItems.filter((i) => i.subTab === 'sides');
-  const primary = mains[0] || categoryItems[0];
-  if (!primary) return null;
-
-  const secondMain = mains[1] || primary;
-  const side = sides[0];
-  const originalPrice = primary.price + secondMain.price + (side ? side.price : 0);
-  // Demo illustrative 12% bundle discount rounded cleanly to nearest 5 EGP
-  const rawOffer = Math.round((originalPrice * 0.88) / 5) * 5;
-  const offerPrice = Math.max(10, Math.min(originalPrice - 10, rawOffer));
-  const savings = originalPrice - offerPrice;
-
+function makeOfferFromParts(options: {
+  id: string;
+  shortLabel: Record<SmhLang, string>;
+  sourceCode: string;
+  primary: DemoMenuItem;
+  secondMain?: DemoMenuItem;
+  extraMain?: DemoMenuItem;
+  side?: DemoMenuItem;
+  discountRate: number;
+  allItems: DemoMenuItem[];
+  lang: SmhLang;
+  forceQty2?: boolean;
+}): CampaignDemoOffer {
+  const { id, shortLabel, sourceCode, primary, secondMain, extraMain, side, discountRate, allItems, lang, forceQty2 } = options;
+  const usedIds = new Set([primary.id]);
   const contents: CampaignDemoOffer['contents'] = [
     {
       label: primary.name,
-      qtyLabel: { ar: 'قطعة كاملة', en: '1 full' },
+      qtyLabel: forceQty2 ? { ar: '× 2', en: '× 2' } : { ar: 'قطعة كاملة', en: '1 full' },
       image: primary.image,
     },
   ];
-  if (secondMain.id !== primary.id) {
+  let originalPrice = forceQty2 ? primary.price * 2 : primary.price;
+
+  if (secondMain && secondMain.id !== primary.id) {
+    usedIds.add(secondMain.id);
+    originalPrice += secondMain.price;
     contents.push({
       label: secondMain.name,
       qtyLabel: { ar: 'قطعة كاملة', en: '1 full' },
       image: secondMain.image,
     });
-  } else {
-    contents[0].qtyLabel = { ar: '× 2', en: '× 2' };
   }
-  if (side) {
+  if (extraMain && !usedIds.has(extraMain.id)) {
+    usedIds.add(extraMain.id);
+    originalPrice += extraMain.price;
+    contents.push({
+      label: extraMain.name,
+      qtyLabel: { ar: 'قطعة كاملة', en: '1 full' },
+      image: extraMain.image,
+    });
+  }
+  if (side && !usedIds.has(side.id)) {
+    usedIds.add(side.id);
+    originalPrice += side.price;
     contents.push({
       label: side.name,
       qtyLabel: { ar: 'جانبي', en: 'Side' },
@@ -190,17 +206,35 @@ export function buildCampaignDemoOffer(
     });
   }
 
-  const upsells = sides.filter((s) => s.id !== side?.id).slice(0, 3);
-  const fallbackUpsells =
-    upsells.length >= 2 ? upsells : categoryItems.filter((i) => i.id !== primary.id && i.id !== secondMain.id).slice(0, 3);
+  const rawOffer = Math.round((originalPrice * (1 - discountRate)) / 5) * 5;
+  const offerPrice = Math.max(10, Math.min(originalPrice - 10, rawOffer));
+  const savings = originalPrice - offerPrice;
+
+  const sideCandidates = allItems.filter((i) => i.subTab === 'sides' && !usedIds.has(i.id));
+  const upsells =
+    sideCandidates.length >= 2
+      ? sideCandidates.slice(0, 3)
+      : allItems.filter((i) => !usedIds.has(i.id)).slice(0, 3);
+
+  const bundleTitleAr =
+    forceQty2
+      ? `${primary.name.ar} × 2${side ? ` + ${side.name.ar}` : ''}`
+      : extraMain && !usedIds.has('__none') && contents.length >= 3 && (!secondMain || extraMain.id !== secondMain.id)
+      ? `${primary.name.ar} + ${secondMain?.name.ar || ''} + ${extraMain.name.ar}`
+      : `${primary.name.ar}${secondMain && secondMain.id !== primary.id ? ` + ${secondMain.name.ar}` : ''}${side && (!secondMain || secondMain.id === primary.id) ? ` + ${side.name.ar}` : ''}`;
+
+  const bundleTitleEn =
+    forceQty2
+      ? `${primary.name.en} × 2${side ? ` + ${side.name.en}` : ''}`
+      : `${primary.name.en}${secondMain && secondMain.id !== primary.id ? ` + ${secondMain.name.en}` : ''}`;
 
   const bundleItem: DemoMenuItem = {
-    id: `campaign-bundle-${specialtyKey}`,
+    id,
     category: primary.category,
     subTab: 'main',
     name: {
-      ar: `عرض النهاردة — ${primary.name.ar}`,
-      en: `Today's Offer — ${primary.name.en}`,
+      ar: `${shortLabel.ar} — ${primary.name.ar}`,
+      en: `${shortLabel.en} — ${primary.name.en}`,
     },
     desc: {
       ar: `وجبة عرض كاملة شاملة التجهيز (${lang === 'ar' ? `توفير ${savings} ج.م` : `save ${savings} EGP`})`,
@@ -212,19 +246,119 @@ export function buildCampaignDemoOffer(
   };
 
   return {
-    id: bundleItem.id,
+    id,
+    shortLabel,
     headline: {
-      ar: `${primary.name.ar}${secondMain.id !== primary.id ? ` + ${secondMain.name.ar}` : ' × 2'} بـ ${offerPrice} ج.م بدل ${originalPrice}`,
-      en: `${primary.name.en}${secondMain.id !== primary.id ? ` + ${secondMain.name.en}` : ' × 2'} for ${offerPrice} EGP instead of ${originalPrice}`,
+      ar: `${bundleTitleAr} بـ ${offerPrice} ج.م بدل ${originalPrice}`,
+      en: `${bundleTitleEn} for ${offerPrice} EGP instead of ${originalPrice}`,
     },
     bundleItem,
     originalPrice,
     offerPrice,
     savings,
     contents,
-    upsells: fallbackUpsells.slice(0, 3),
-    sourceCode: `ad-${specialtyKey}-offer`,
+    upsells: upsells.slice(0, 3),
+    sourceCode,
   };
+}
+
+/**
+ * Generates 2-3 swappable illustrative ad-campaign bundles strictly from real demo items.
+ */
+export function buildCampaignDemoOffersList(
+  categoryItems: DemoMenuItem[],
+  specialtyKey: string,
+  lang: SmhLang
+): CampaignDemoOffer[] {
+  const mains = categoryItems.filter((i) => i.subTab === 'main');
+  const sides = categoryItems.filter((i) => i.subTab === 'sides');
+  const primary = mains[0] || categoryItems[0];
+  if (!primary) return [];
+
+  const secondMain = mains[1];
+  const thirdMain = mains[2];
+  const side0 = sides[0];
+  const side1 = sides[1] || sides[0];
+
+  const offers: CampaignDemoOffer[] = [];
+
+  // Offer 1: Duo / Signature bundle (matches legacy primary offer)
+  offers.push(
+    makeOfferFromParts({
+      id: `campaign-bundle-${specialtyKey}`,
+      shortLabel: { ar: 'عرض الثنائي', en: 'Duo Deal' },
+      sourceCode: `ad-${specialtyKey}-duo`,
+      primary,
+      secondMain: secondMain || primary,
+      side: side0,
+      discountRate: 0.12,
+      allItems: categoryItems,
+      lang,
+      forceQty2: !secondMain,
+    })
+  );
+
+  // Offer 2: Solo combo (fast lower-ticket ad hook)
+  if (side0 || side1) {
+    offers.push(
+      makeOfferFromParts({
+        id: `campaign-bundle-${specialtyKey}-solo`,
+        shortLabel: { ar: 'كومبو فردي', en: 'Solo Combo' },
+        sourceCode: `ad-${specialtyKey}-solo`,
+        primary: secondMain || primary,
+        side: side1 || side0,
+        discountRate: 0.1,
+        allItems: categoryItems,
+        lang,
+      })
+    );
+  }
+
+  // Offer 3: Family / Gatherings feast when enough mains exist
+  if (thirdMain && secondMain) {
+    offers.push(
+      makeOfferFromParts({
+        id: `campaign-bundle-${specialtyKey}-family`,
+        shortLabel: { ar: 'عرض السهرة', en: 'Feast Box' },
+        sourceCode: `ad-${specialtyKey}-feast`,
+        primary,
+        secondMain,
+        extraMain: thirdMain,
+        side: side0,
+        discountRate: 0.15,
+        allItems: categoryItems,
+        lang,
+      })
+    );
+  } else if (mains.length >= 2) {
+    offers.push(
+      makeOfferFromParts({
+        id: `campaign-bundle-${specialtyKey}-double`,
+        shortLabel: { ar: 'بوكس التوفير', en: 'Value Box' },
+        sourceCode: `ad-${specialtyKey}-value`,
+        primary: mains[0],
+        side: side0,
+        discountRate: 0.14,
+        allItems: categoryItems,
+        lang,
+        forceQty2: true,
+      })
+    );
+  }
+
+  return offers;
+}
+
+/**
+ * Builds an illustrative single-offer campaign bundle directly from real demo menu items
+ * so the campaign page never invents disconnected prices or fake dishes.
+ */
+export function buildCampaignDemoOffer(
+  categoryItems: DemoMenuItem[],
+  specialtyKey: string,
+  lang: SmhLang
+): CampaignDemoOffer | null {
+  return buildCampaignDemoOffersList(categoryItems, specialtyKey, lang)[0] || null;
 }
 
 export function buildDemoWhatsAppOrderPreview(options: {

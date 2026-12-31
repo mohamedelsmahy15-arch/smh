@@ -19,6 +19,7 @@ export interface SmhRouteState {
   hubTab: 'showcase' | 'overview' | 'menu' | 'qr';
   pageMode: 'full' | 'campaign';
   appTab: 'menu' | 'offers';
+  appearance: 'dark' | 'light';
 }
 
 export interface SmhInquiryForm {
@@ -57,6 +58,8 @@ export function parseRouteState(pathname: string, search: string, hash = ''): Sm
   const pageMode: 'full' | 'campaign' = modeParam === 'campaign' ? 'campaign' : 'full';
   const appTabParam = params.get('tab');
   const appTab: 'menu' | 'offers' = appTabParam === 'offers' ? 'offers' : 'menu';
+  const appearanceParam = params.get('appearance');
+  const appearance: 'dark' | 'light' = appearanceParam === 'light' ? 'light' : 'dark';
 
   const normalizedPath = (pathname || '/').replace(/\/+$/, '') || '/';
   const isPreview =
@@ -83,6 +86,7 @@ export function parseRouteState(pathname: string, search: string, hash = ''): Sm
     hubTab: isMerchantHub ? 'overview' : 'showcase',
     pageMode,
     appTab,
+    appearance,
   };
 }
 
@@ -97,6 +101,7 @@ export function buildPreviewUrl(options: {
   theme?: string;
   mode?: 'full' | 'campaign';
   appTab?: 'menu' | 'offers';
+  appearance?: 'dark' | 'light';
 }): string {
   const params = new URLSearchParams();
   params.set('demo', options.sample);
@@ -106,6 +111,7 @@ export function buildPreviewUrl(options: {
   if (options.venue) params.set('venue', options.venue);
   if (options.tier) params.set('tier', options.tier);
   if (options.theme) params.set('theme', options.theme);
+  if (options.appearance === 'light') params.set('appearance', 'light');
   if (options.mode === 'campaign') {
     params.set('mode', 'campaign');
     if (options.appTab === 'offers') params.set('tab', 'offers');

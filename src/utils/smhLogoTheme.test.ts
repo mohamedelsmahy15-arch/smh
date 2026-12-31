@@ -160,3 +160,28 @@ test('removeSolidEdgeBackground clears tinted dark charcoal/navy JPEG background
   assert.equal(res.data[3], 0);
   assert.equal(res.data[(8 * 16 + 8) * 4 + 3], 255);
 });
+
+test('pickReadableAccentForSurface guarantees WCAG AA >= 4.5:1 for bright logos on light surfaces and dark logos on dark surfaces', async () => {
+  const { pickReadableAccentForSurface } = await import('./smhLogoTheme');
+
+  // Bright yellow/gold logo on white and cream light-mode cards
+  for (const bright of ['#dba434', '#facc15', '#38e8ff', '#a3e635']) {
+    const onWhite = pickReadableAccentForSurface(bright, '#ffffff', 4.5);
+    assert.ok(
+      contrastRatio(onWhite, '#ffffff') >= 4.5,
+      `${bright} adjusted to ${onWhite} should reach >= 4.5 on white, got ${contrastRatio(onWhite, '#ffffff').toFixed(2)}`
+    );
+    const onCream = pickReadableAccentForSurface(bright, '#fbf8f1', 4.5);
+    assert.ok(
+      contrastRatio(onCream, '#fbf8f1') >= 4.5,
+      `${bright} adjusted to ${onCream} should reach >= 4.5 on cream, got ${contrastRatio(onCream, '#fbf8f1').toFixed(2)}`
+    );
+  }
+
+  // Deep maroon / navy logo on dark mode card
+  const onDark = pickReadableAccentForSurface('#3b1218', '#081c40', 4.5);
+  assert.ok(contrastRatio(onDark, '#081c40') >= 4.5);
+
+  // Already accessible color stays untouched
+  assert.equal(pickReadableAccentForSurface('#b45309', '#ffffff', 4.5), '#b45309');
+});

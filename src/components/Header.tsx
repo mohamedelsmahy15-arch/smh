@@ -169,7 +169,7 @@ export function Header({
                 />
                 <span
                   data-testid="preview-header-brand-name"
-                  className="font-display max-w-[125px] truncate text-sm font-bold leading-tight sm:max-w-[200px] sm:text-lg"
+                  className="font-display max-w-[104px] truncate text-sm font-bold leading-tight sm:max-w-[164px] sm:text-lg"
                 >
                   {business.name}
                 </span>

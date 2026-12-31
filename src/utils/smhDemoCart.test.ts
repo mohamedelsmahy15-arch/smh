@@ -197,7 +197,7 @@ test('smart upsells match cart specialty, never mix savory with cafe, and free d
   } = await import('../data/smhDemoMenuData');
   const { getDemoFreeDeliveryProgress } = await import('./smhDemoCart');
 
-  assert.equal(DEFAULT_HERO_SPECIALTY, 'seafood');
+  assert.equal(DEFAULT_HERO_SPECIALTY, 'burger');
   assert.equal(DEMO_FREE_DELIVERY_THRESHOLD, 350);
 
   // Every specialty has at least 5 balanced items
@@ -285,7 +285,15 @@ test('honest midnight countdown, campaign bundle builder, branch/source/pre-orde
   assert.ok(offer!.contents.length >= 2);
   assert.ok(offer!.contents.every((c) => typeof c.image === 'string' && c.image.length > 0));
   assert.ok(offer!.upsells.length <= 3);
-  assert.equal(offer!.sourceCode, 'ad-waqid-offer');
+  assert.equal(offer!.sourceCode, 'ad-waqid-duo');
+
+  const { buildCampaignDemoOffersList } = await import('./smhDemoCart');
+  const offersList = buildCampaignDemoOffersList(grillItems, 'waqid', 'ar');
+  assert.ok(offersList.length >= 2, 'Should generate at least 2 swappable offers for a single specialty');
+  const uniqueIds = new Set(offersList.map((o) => o.id));
+  assert.equal(uniqueIds.size, offersList.length);
+  assert.ok(offersList.every((o) => o.offerPrice < o.originalPrice && o.savings > 0));
+  assert.ok(offersList.every((o) => o.shortLabel.ar.length > 0 && o.shortLabel.en.length > 0));
 
   const cart = addItemToDemoCart([], offer!.bundleItem);
   const waMsg = buildDemoWhatsAppOrderPreview({
@@ -300,5 +308,5 @@ test('honest midnight countdown, campaign bundle builder, branch/source/pre-orde
   assert.match(waMsg, /طلب مسبق/);
   assert.match(waMsg, /الفرع: سموحة/);
   assert.match(waMsg, /كاش عند الاستلام/);
-  assert.match(waMsg, /كود المصدر: ad-waqid-offer/);
+  assert.match(waMsg, /كود المصدر: ad-waqid-duo/);
 });

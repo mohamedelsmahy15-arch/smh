@@ -37,15 +37,31 @@ export default function RootApp() {
   const handleSwitchMode = useCallback(
     (mode: 'full' | 'campaign', hash = '', appTab?: 'menu' | 'offers') => {
       const liveRoute = readCurrentRoute();
+      let nextTheme = liveRoute.theme || undefined;
+      if (mode === 'full' && liveRoute.appearance === 'light' && !nextTheme) {
+        const primarySpec = liveRoute.specialties[0];
+        if (liveRoute.sample === 'seafood' || primarySpec === 'seafood') {
+          nextTheme = 'alex-sea';
+        } else if (
+          liveRoute.sample === 'cafe' ||
+          primarySpec === 'cafe' ||
+          primarySpec === 'gelato'
+        ) {
+          nextTheme = 'light-cafe';
+        } else {
+          nextTheme = 'minimal-clean';
+        }
+      }
       const nextUrl = buildPreviewUrl({
         sample: liveRoute.sample,
         specialties: liveRoute.specialties.length > 0 ? liveRoute.specialties : undefined,
         venue: liveRoute.venue,
         tier: liveRoute.tier || undefined,
-        theme: liveRoute.theme || undefined,
+        theme: nextTheme,
         brand: liveRoute.brand || undefined,
         mode,
         appTab: mode === 'campaign' ? appTab : undefined,
+        appearance: liveRoute.appearance,
       });
       navigateTo(`${nextUrl}${hash}`);
     },
@@ -64,7 +80,7 @@ export default function RootApp() {
   }
 
   if (route.view === 'preview') {
-    const previewKey = `${route.sample}-${route.tier || 'default'}-${route.startChallenge ? 'c' : 'n'}-${route.brand || 'nobrand'}-${route.openHub ? route.hubRole : 'nohub'}`;
+    const previewKey = `${route.sample}-${route.tier || 'default'}-${route.theme || route.appearance}-${route.startChallenge ? 'c' : 'n'}-${route.brand || 'nobrand'}-${route.openHub ? route.hubRole : 'nohub'}`;
     return (
       <App
         key={previewKey}
